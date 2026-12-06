@@ -111,8 +111,8 @@ function buildWorld(){
 }
 function loadWarehouse(){
  const loader=new GLTFLoader();
- loader.load("https://tevy.dev/models/abandoned-warehouse/v2/lod2.glb",gltf=>{
-  const model=gltf.scene;model.scale.setScalar(1.2);model.position.set(0,0,-3);scene.add(model);
+ loader.load("https://tevy.dev/models/abandoned-warehouse/v2/lod0.glb",gltf=>{
+  const model=gltf.scene;model.scale.setScalar(.95);model.position.set(0,0,-3);scene.add(model);
   model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;if(o.material){o.material.side=THREE.DoubleSide;o.material.needsUpdate=true}}});
   scene.traverse(o=>{if(o.isMesh&&!targets.includes(o)&&!model.getObjectById(o.id))o.visible=false});
   scene.background=new THREE.Color(0x171b19);scene.fog=new THREE.Fog(0x171b19,18, fiftyFive());
