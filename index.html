@@ -1,135 +1,134 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#171b1b"><title>ESCAPE FROM THE NIGHTMARE FORGE</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#111817">
+<title>ESCAPE FROM THE NIGHTMARE FORGE</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;color:#eee;font-family:system-ui,Arial;touch-action:none}canvas{display:block}
-#hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;top:env(safe-area-inset-top,12px);left:15px;text-shadow:0 2px 8px #000}.brand b{font-size:12px;letter-spacing:.19em}.brand small{display:block;color:#d4b8a0;font-size:9px;letter-spacing:.16em;margin-top:4px}
-#objective{position:absolute;top:62px;left:14px;max-width:75vw;padding:9px 12px;background:#101514bb;border:1px solid #c7b29b55;border-radius:8px;font-size:12px}
-#hint{position:absolute;top:16px;right:14px;font-size:9px;letter-spacing:.15em;color:#d5b99d}
-#cross{position:absolute;left:50%;top:50%;width:8px;height:8px;border:1px solid #eee9;border-radius:50%;transform:translate(-50%,-50%)}
-#toast{position:absolute;left:50%;bottom:23%;transform:translateX(-50%);background:#121615eF;border:1px solid #bda58a;padding:12px 16px;border-radius:8px;max-width:85vw;text-align:center;font-size:13px;display:none}
-#stickBase{position:absolute;left:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:142px;height:142px;border-radius:50%;border:2px solid #d9c5ad99;background:#11191788;box-shadow:inset 0 0 24px #0008;pointer-events:auto;touch-action:none}
-#stickBase:before{content:"";position:absolute;inset:22px;border:1px solid #d9c5ad44;border-radius:50%}
-#stickKnob{position:absolute;left:43px;top:43px;width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#d9c4a8,#8e745a);border:2px solid #f0dfc8;box-shadow:0 4px 14px #0009;pointer-events:none}
-#stickLabel{position:absolute;left:0;right:0;bottom:-20px;text-align:center;font-size:8px;letter-spacing:.15em;color:#d9c5ad;opacity:.8}
-#buttons{position:absolute;right:15px;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;gap:9px;pointer-events:auto}
-.act{height:58px;min-width:62px;padding:0 12px;border-radius:15px;border:1px solid #d9c5ad99;background:#171c1be8;color:#fff;font-weight:800;font-size:10px;letter-spacing:.08em;touch-action:none}
-#start{position:fixed;inset:0;z-index:4;display:grid;place-items:center;padding:22px;text-align:center;background:radial-gradient(ellipse at 50% 45%,#59402e 0,#252622 38%,#111716 100%)}
-#panel{width:min(460px,100%);padding:28px 22px;border:1px solid #c3a88b77;background:#121817e8;box-shadow:0 20px 80px #000b;border-radius:14px}
-#panel small{letter-spacing:.3em;color:#d2b18e;font-size:9px}h1{font-size:clamp(28px,8vw,48px);line-height:1.05;letter-spacing:.09em;margin:14px 0;color:#eee4d5}#panel p{font-size:13px;line-height:1.6;color:#c9c8bd;margin:18px 0 22px}
-#enter{border:0;background:#b98b5c;color:#171512;padding:15px 25px;border-radius:7px;font-weight:900;letter-spacing:.13em}#panel .note{display:block;margin-top:15px;font-size:9px;letter-spacing:.08em;color:#aaa99e}
-@media(min-width:800px){#stickBase{left:30px;bottom:28px}#buttons{right:28px;bottom:25px}}
-</style></head>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111817;color:#eee;font-family:Arial,system-ui,sans-serif;touch-action:none}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:15px;text-shadow:0 2px 8px #000}.brand b{font-size:11px;letter-spacing:.2em}.brand small{display:block;color:#c9a77f;font-size:9px;letter-spacing:.17em;margin-top:5px}
+#objective{position:absolute;top:58px;left:14px;max-width:76vw;padding:10px 12px;background:#101615d9;border:1px solid #c4a78366;border-radius:5px;font-size:12px;line-height:1.4}
+#sector{position:absolute;top:17px;right:14px;font-size:9px;letter-spacing:.16em;color:#d1b18c}
+#cross{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #e9e4d9aa;border-radius:50%;transform:translate(-50%,-50%)}
+#prompt{position:absolute;left:50%;top:57%;transform:translateX(-50%);padding:8px 12px;background:#0b100fe8;border:1px solid #b99a7455;border-radius:4px;font-size:11px;display:none;white-space:nowrap}
+#toast{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);max-width:86vw;padding:12px 16px;background:#101514f2;border:1px solid #b99a74;border-radius:5px;text-align:center;font-size:12px;display:none}
+#stick{position:absolute;left:18px;bottom:calc(24px + env(safe-area-inset-bottom));width:136px;height:136px;border:1px solid #d1b18c88;border-radius:50%;background:#11181799;pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:42px;top:42px;width:50px;height:50px;border-radius:50%;background:linear-gradient(145deg,#d2b48e,#74604b);border:2px solid #e4d1b7;box-shadow:0 4px 12px #0009;pointer-events:none}
+#stick:after{content:"MOVE";position:absolute;left:0;right:0;bottom:-18px;text-align:center;color:#d1b18c;font-size:8px;letter-spacing:.18em}
+#actions{position:absolute;right:15px;bottom:calc(25px + env(safe-area-inset-bottom));display:flex;gap:9px;pointer-events:auto}
+.act{height:56px;min-width:66px;padding:0 12px;border:1px solid #c9ad8b99;border-radius:8px;background:#111817eF;color:#eee;font-weight:800;font-size:10px;letter-spacing:.1em;touch-action:none}
+#start{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:22px;text-align:center;background:radial-gradient(ellipse at 50% 40%,#4a4135 0,#222925 42%,#0c1211 100%)}
+#panel{width:min(470px,100%);padding:30px 23px;background:#101716ed;border:1px solid #b99a7466;box-shadow:0 25px 90px #000b;border-radius:8px}
+#panel small{color:#c8a77e;letter-spacing:.25em;font-size:9px}h1{font-size:clamp(28px,8vw,46px);line-height:1.02;letter-spacing:.09em;margin:16px 0;color:#eee5d8}#panel p{font-size:13px;line-height:1.65;color:#c7c8c0;margin:18px 0 23px}
+#enter{border:0;border-radius:4px;padding:15px 25px;background:#b68d60;color:#171512;font-weight:900;letter-spacing:.16em}
+#panel .help{display:block;margin-top:16px;color:#aaa99f;font-size:9px;line-height:1.5;letter-spacing:.08em}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:3;transition:opacity .4s}
+@media(min-width:800px){#stick{left:28px;bottom:28px}#actions{right:28px;bottom:28px}}
+</style>
+</head>
 <body>
-<div id="hud"><div class="brand"><b>ESCAPE FROM THE NIGHTMARE FORGE</b><small>THE FORGE IS AWAKE</small></div><div id="objective">Find a way into the foundry.</div><div id="hint">SECTOR 01 · THE INTAKE</div><div id="cross"></div><div id="toast"></div>
-<div id="stickBase"><div id="stickKnob"></div><div id="stickLabel">MOVE</div></div>
-<div id="buttons"><button class="act" id="sprint">SPRINT</button><button class="act" id="use">INTERACT</button></div></div>
-<div id="start"><div id="panel"><small>A FIRST-PERSON SURVIVAL HORROR EXPERIENCE</small><h1>ESCAPE FROM<br>THE NIGHTMARE FORGE</h1><p>You wake beneath an abandoned industrial complex. The furnaces are still burning. Something inside the foundry has learned how to hunt.</p><button id="enter">ENTER THE FORGE</button><span class="note">MOBILE: LEFT THUMB JOYSTICK TO MOVE · DRAG RIGHT SIDE TO LOOK</span></div></div>
+<div id="hud">
+ <div class="brand"><b>ESCAPE FROM THE NIGHTMARE FORGE</b><small>CHAPTER 01 · THE INTAKE</small></div>
+ <div id="sector">SUBLEVEL 00</div>
+ <div id="objective">Objective: Find a replacement fuse in the maintenance room.</div>
+ <div id="cross"></div><div id="prompt"></div><div id="toast"></div>
+ <div id="stick"><div id="knob"></div></div>
+ <div id="actions"><button class="act" id="sprint">SPRINT</button><button class="act" id="use">INTERACT</button></div>
+</div>
+<div id="fade"></div>
+<div id="start"><div id="panel">
+ <small>A FIRST-PERSON SURVIVAL HORROR EXPERIENCE</small>
+ <h1>ESCAPE FROM<br>THE NIGHTMARE FORGE</h1>
+ <p>You regain consciousness inside an underground freight intake. The lift has stopped. Somewhere beyond the service corridor, the foundry is still running.</p>
+ <button id="enter">BEGIN DESCENT</button>
+ <span class="help">MOBILE: LEFT THUMB TO MOVE · DRAG THE RIGHT SIDE TO LOOK<br>DESKTOP: WASD TO MOVE · MOUSE TO LOOK · E TO INTERACT · SHIFT TO SPRINT</span>
+</div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-(()=>{'use strict';
-const toast=document.getElementById('toast'),objective=document.getElementById('objective');
-let scene,camera,renderer,clock,started=false,toastTimer=0,locked=false;
-const held={f:false,b:false,l:false,r:false};let moveX=0,moveY=0,sprint=false,yaw=0,pitch=0,velY=0;
-const blockers=[],interactables=[];const player={x:0,y:1.7,z:10};let stalker=null,stalkerAwake=false;
-function say(t){toast.textContent=t;toast.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display='none',3200)}
-function mat(color,rough=.85,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
-function box(x,y,z,sx,sy,sz,m,collide=true){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);scene.add(o);if(collide)blockers.push({x,z,hx:sx/2,hz:sz/2});return o}
-function build(){
- scene=new THREE.Scene();scene.background=new THREE.Color(0x303a38);scene.fog=new THREE.Fog(0x303a38,12, sixty());
- camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,100);camera.position.set(player.x,player.y,player.z);
- renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.insertBefore(renderer.domElement,document.body.firstChild);
- scene.add(new THREE.HemisphereLight(0x9caeaa,0x29211b,1.15));
- const key=new THREE.DirectionalLight(0xffd2a0,1.7);key.position.set(-5,10,6);scene.add(key);
- const floor=mat(0x55534a),wall=mat(0x454844),dark=mat(0x252b29),rust=mat(0x76503a,.7,.45),metal=mat(0x68716c,.35,.7);
- box(0,-.35,0,24,.7,42,floor,false);
- // foundry hall, with a clear central route
- box(-12,4,0,.8,8,42,wall);box(12,4,0,.8,8,42,wall);
- box(0,4,-21,24,8,.8,wall);box(0,4,21,24,8,.8,wall);
- for(let z=-16;z<=16;z+=8){box(-8,4,z,.55,8,.55,metal);box(8,4,z,.55,8,.55,metal);box(0,7.7,z,16,.45,.5,dark,false)}
- // industrial machinery, pipes and furnace glow
- for(let z=-13;z<=11;z+=8){
-  const furnace=box(-5.4,2,z,3.1,4.2,2.6,dark);box(-5.4,1.8,z+1.34,2.1,2.4,.08,rust,false);
-  const glow=new THREE.PointLight(0xff6b25,3.2,9);glow.position.set(-5.4,2,z+1.8);scene.add(glow);
-  box(5.4,1.5,z,3,3,2.5,metal);box(5.4,3.2,z,3.3,.3,2.8,rust);
- }
- for(let i=0;i<7;i++){const pipe= new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,16,10),metal);pipe.rotation.z=Math.PI/2;pipe.position.set(0,6.7,-15+i*5);scene.add(pipe)}
- // far blast door
- box(0,3,-19.8,6,6,.45,rust);const door=box(0,3,-19.4,5.4,5.5,.25,dark,false);interactables.push({mesh:door,kind:'door'});
- // overhead chains and warning lamps
- for(let x=-9;x<=9;x+=6){const chain=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,3,6),metal);chain.position.set(x,6.1,-4);scene.add(chain);const lamp=new THREE.PointLight(0xffa04b,1.4,8);lamp.position.set(x,4.5,-4);scene.add(lamp);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),mat(0xff9b45,.3));bulb.position.copy(lamp.position);scene.add(bulb)}
- // debris crates along edges
- for(let i=0;i<10;i++){const x=(i%2?1:-1)*(9.3+(i%3)*.3),z=-16+Math.floor(i/2)*6;box(x,.65,z,1.3,1.3,1.3,i%2?rust:dark)}
- const ambient=new THREE.PointLight(0x9bb3ac,.55,28);ambient.position.set(0,5,8);scene.add(ambient);
- // The Forge Stalker: a heavy, grounded, ragged humanoid silhouette
- stalker=new THREE.Group();
- const hide=mat(0x292a25,.98),cloth=mat(0x34332d,1),rustCloth=mat(0x49352a,1),bone=mat(0x625d50,.9),eyeMat=new THREE.MeshBasicMaterial({color:0x9b321b});
- function part(geo,m,x,y,z,sx=1,sy=1,sz=1,rz=0){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.z=rz;stalker.add(o);return o}
- // Broad hunched torso, narrow waist and a crooked, lowered head
- part(new THREE.SphereGeometry(.62,16,12),hide,0,2.05,0,.86,1.48,.68,-.12);
- part(new THREE.CylinderGeometry(.34,.48,.65,12),cloth,0,1.22,.02,1,1,.8);
- part(new THREE.SphereGeometry(.34,14,10),hide,-.08,3.22,-.02,.82,1.12,.78);
- // Hood and broken, hanging strips of work-coat fabric
- part(new THREE.SphereGeometry(.42,14,10),cloth,-.08,3.34,.04,1,1.05,.94);
- for(let i=0;i<5;i++){const x=-.48+i*.23;part(new THREE.BoxGeometry(.16,1.35+(i%2)*.35,.07),i%2?rustCloth:cloth,x,1.18,.27,.8,1,.7,(i-2)*-.045)}
- // Deep-set eyes: faint ember glints, not cartoon lamps
- for(const x of [-.145,.105]){part(new THREE.SphereGeometry(.045,8,8),eyeMat,x,3.22,-.345,.8,.55,.45)}
- // Long asymmetrical arms with visible shoulder, elbow and heavy hands
- const arms=[];
- for(const side of [-1,1]){
-  const shoulder=part(new THREE.SphereGeometry(.28,12,10),hide,side*.57,2.62,0,.95,1.15,.95);
-  const upper=part(new THREE.CylinderGeometry(.13,.19,.92,10),hide,side*.68,2.05,.02,1,1,1,side*.13);
-  const elbow=part(new THREE.SphereGeometry(.17,10,8),hide,side*.76,1.58,.02);
-  const fore=part(new THREE.CylinderGeometry(.09,.14,.88,10),hide,side*.82,1.13,-.03,1,1,1,side*.08);
-  const hand=part(new THREE.SphereGeometry(.16,10,8),bone,side*.88,.66,-.07,.7,1.4,.7);
-  for(let f=0;f<3;f++)part(new THREE.CylinderGeometry(.025,.04,.28,6),bone,side*(.82+(f-1)*.09),.43,-.1,.8,1,.8,side*.1);
-  arms.push({upper,fore,side});
- }
- // Bent legs, knees and broad boots visibly resting on the floor
- for(const side of [-1,1]){
-  part(new THREE.SphereGeometry(.28,12,10),hide,side*.27,.91,.02,.9,1.25,1);
-  part(new THREE.CylinderGeometry(.15,.22,.78,10),hide,side*.3,.48,.03,1,1,1,side*.12);
-  part(new THREE.SphereGeometry(.22,12,8),bone,side*.3,.16,-.13,1.25,.55,1.8);
-  part(new THREE.BoxGeometry(.36,.18,.58),hide,side*.3,.1,-.25,1,1,1);
- }
- // Flat contact shadow anchors the creature to the concrete
- const shadow=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:0x080a09,transparent:true,opacity:.72,depthWrite:false}));
- shadow.rotation.x=-Math.PI/2;shadow.position.set(0,.018,0);shadow.scale.set(1.05,.58,1);stalker.add(shadow);
- stalker.position.set(0,0,-13);scene.add(stalker);
- const stalkerGlow=new THREE.PointLight(0x6d2418,.45,3);stalkerGlow.position.set(0,2.7,-13.2);scene.add(stalkerGlow);
- stalker.userData.arms=arms;stalker.userData.shadow=shadow;
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+let scene,camera,renderer,clock,started=false,yaw=0,pitch=0,moveX=0,moveY=0,sprinting=false;
+let hasFuse=false,powerOn=false,exitOpen=false,toastTimer=0,lastPrompt="";
+const player={x:0,y:1.68,z:8.5},colliders=[],targets=[];
+const held={w:false,s:false,a:false,d:false};
+const toast=t=>{$("toast").textContent=t;$("toast").style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",3000)};
+function material(color,roughness,metalness){return new THREE.MeshStandardMaterial({color:color,roughness:roughness===undefined?.82:roughness,metalness:metalness||0})}
+function addBox(x,y,z,w,h,d,mat,solid=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);scene.add(m);if(solid)colliders.push({x:x,z:z,hx:w/2,hz:d/2});return m}
+function addLight(color,intensity,range,x,y,z){const l=new THREE.PointLight(color,intensity,range);l.position.set(x,y,z);scene.add(l);return l}
+function addTarget(mesh,label,action){mesh.userData.target=true;mesh.userData.label=label;mesh.userData.action=action;targets.push(mesh);return mesh}
+function buildWorld(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x252c29);scene.fog=new THREE.Fog(0x252c29,13, fortyFive());
+ camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,90);camera.position.set(player.x,player.y,player.z);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;document.body.insertBefore(renderer.domElement,document.body.firstChild);
+ scene.add(new THREE.HemisphereLight(0xb4c0b7,0x24211d,.95));
+ const key=new THREE.DirectionalLight(0xd8c4a3,1.15);key.position.set(-6,10,7);scene.add(key);
+ const concrete=material(0x555750),wall=material(0x424944),dark=material(0x242b29),steel=material(0x65706b,.38,.72),rust=material(0x76533c,.78,.35),paint=material(0x8b7659),rubber=material(0x171b19);
+ // Main intake hall, deliberately open down the centre for reliable movement.
+ addBox(0,-.35,-4,22,.7,42,concrete,false);
+ addBox(-11,3.5,-4,.65,7,42,wall);addBox(11,3.5,-4,.65,7,42,wall);
+ addBox(0,3.5,-24,22,7,.65,wall);addBox(0,3.5,16,22,7,.65,wall);
+ // Ceiling beams and industrial roof structure.
+ for(let z=-21;z<=12;z+=5){addBox(0,6.65,z,21,.35,.45,steel,false);for(let x of [-9,9])addBox(x,3.5,z,.42,7,.42,steel)}
+ for(let x of [-5,-2,2,5]){const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,34,10),steel);pipe.rotation.x=Math.PI/2;pipe.position.set(x,6.1,-4);scene.add(pipe)}
+ // Freight lift behind the player.
+ addBox(0,1.4,12,7,.18,5,steel);addBox(-3.45,2.8,12,.18,2.8,5,rust);addBox(3.45,2.8,12,.18,2.8,5,rust);
+ addBox(0,4.15,12,7,.18,5,steel,false);
+ for(let x=-2.6;x<=2.6;x+=1.3){addBox(x,2.5,14.45,.08,2.5,.08,steel,false)}
+ // Intake machinery on side walls, outside the walking lane.
+ for(let z of [-16,-9,-2,5]){addBox(-8.8,1.7,z,2.5,3,2.3,dark);addBox(-8.8,3.25,z,2.8,.22,2.5,rust);addLight(0xff8b43,1.25,6,-8.4,2,z+1.4)}
+ for(let z of [-13,-5,3]){addBox(8.8,1.45,z,2.5,2.5,2.3,steel);addBox(8.8,2.8,z,2.8,.2,2.5,rust)}
+ // Maintenance room to the left, with a clear doorway at x=-5.5.
+ addBox(-8,3,-20,6,.4,8,steel,false);addBox(-11,1.5,-20,.3,3,8,wall);addBox(-5,1.5,-22,.3,3,4,wall);addBox(-5,1.5,-17,.3,3,2,wall);
+ addBox(-8,3,-16,6,.4,.3,steel,false);
+ const fuseBox=addBox(-8,1.25,-20,1.05,1.25,.65,rust,false);addTarget(fuseBox,"TAKE FUSE",()=>{if(!hasFuse){hasFuse=true;$("objective").textContent="Objective: Return to the breaker panel and restore power.";toast("Replacement fuse collected.");fuseBox.material=material(0x292c29);fuseBox.scale.set(.72,.72,.72)}else toast("The fuse holder is empty.")});
+ // Fuse label and overhead task lamp.
+ addBox(-8,2.05,-19.62,.75,.12,.05,paint,false);addLight(0xffbd72,1.8,7,-8,3,-19);
+ // Breaker panel on the right wall of the main corridor.
+ const panel=addBox(9.9,1.75,-2, .28,1.7,1.25,rust,false);panel.rotation.y=Math.PI/2;addTarget(panel,"USE BREAKER",()=>{if(!hasFuse){toast("The breaker is missing its main fuse.");return}if(!powerOn){powerOn=true;$("objective").textContent="Objective: Reach the blast door at the far end of the intake.";toast("Power restored. The blast door is unlocking.");exitLamp.material=material(0x52c77a,.3);exitLamp.material.emissive=new THREE.Color(0x174b2c);exitLamp.material.emissiveIntensity=1.2;door.rotation.y=-.95;door.position.x=3.1;exitOpen=true}else toast("The breaker is already live.")});
+ const panelLight=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.12),material(0x9c3027,.3));panelLight.position.set(9.68,2.25,-2);scene.add(panelLight);
+ // Exit door with a visible, moving leaf.
+ addBox(0,3,-23.55,7,.3,.5,steel,false);
+ const door=addBox(0,2.5,-23.3,5.8,5,.35,dark,false);door.userData.isDoor=true;addTarget(door,"INSPECT BLAST DOOR",()=>{if(!powerOn){toast("No power. The blast door is sealed.");return}if(!exitOpen){exitOpen=true;door.position.x=3.1;toast("The blast door grinds open.")}else{toast("The way out is open. Chapter 01 complete.");$("objective").textContent="Chapter 01 complete: The Intake. The nightmare begins below.";started=false;$("start").style.display="grid";$("panel").querySelector("h1").innerHTML="CHAPTER 01<br>COMPLETE";$("panel").querySelector("p").textContent="You forced the intake door open. Something far below has heard you."; $("enter").textContent="RETURN TO THE INTAKE";}});
+ const exitLamp=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),material(0x9b3027,.3));exitLamp.position.set(0,5.7,-22.7);scene.add(exitLamp);addLight(0xff7139,1.4,7,0,5.5,-21.8);
+ // Floor markings, drains, grates and restrained set dressing.
+ for(let z=-21;z<=10;z+=4){addBox(0,.012,z,5,.02,.045,paint,false);for(let x of [-9.6,9.6])addBox(x,.02,z,.12,.03,1.2,steel,false)}
+ for(let x of [-1.6,1.6]){addBox(x,.025,-5,.08,.03,28,rubber,false)}
+ for(let i=0;i<9;i++){const x=(i%2?1:-1)*9.5,z=-20+Math.floor(i/2)*5;addBox(x,.6,z,1.2,1.2,1.2,i%2?rust:dark)}
+ addLight(0xffb16b,1.1,10,0,5,7);addLight(0x91a59d,.7,12,0,4,-12);
 }
-function sixty(){return 60}
-function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
-addEventListener('resize',resize);
-const stick=document.getElementById('stickBase'),knob=document.getElementById('stickKnob');let stickPointer=null;
-function resetStick(){moveX=0;moveY=0;knob.style.transform='translate(0px,0px)';stickPointer=null}
-function steer(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=48,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}moveX=dx/max;moveY=dy/max;knob.style.transform='translate('+dx+'px,'+dy+'px)'}
-stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);steer(e)});
-stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer){e.preventDefault();steer(e)}});
-stick.addEventListener('pointerup',e=>{if(e.pointerId===stickPointer)resetStick()});
-stick.addEventListener('pointercancel',resetStick);stick.addEventListener('lostpointercapture',resetStick);
-const sprintBtn=document.getElementById('sprint');sprintBtn.addEventListener('pointerdown',e=>{e.preventDefault();sprint=true});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>sprintBtn.addEventListener(ev,()=>sprint=false));
-let lastX=0,lastY=0,looking=false;
-rendererlessTouchSetup();
-function rendererlessTouchSetup(){document.addEventListener('pointerdown',e=>{if(!started||e.pointerType==='mouse'||e.clientX<innerWidth*.40||e.target.closest('#stickBase,button'))return;looking=true;lastX=e.clientX;lastY=e.clientY;e.target.setPointerCapture?.(e.pointerId)});document.addEventListener('pointermove',e=>{if(!looking)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.0045;pitch=Math.max(-1.2,Math.min(1.2,pitch-dy*.0038))});document.addEventListener('pointerup',()=>looking=false);document.addEventListener('pointercancel',()=>looking=false)}
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')held.f=true;if(k==='s'||k==='arrowdown')held.b=true;if(k==='a'||k==='arrowleft')held.l=true;if(k==='d'||k==='arrowright')held.r=true;if(k==='shift')sprint=true;if(k==='e')interact()});
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')held.f=false;if(k==='s'||k==='arrowdown')held.b=false;if(k==='a'||k==='arrowleft')held.l=false;if(k==='d'||k==='arrowright')held.r=false;if(k==='shift')sprint=false});
-function blocked(x,z){for(const b of blockers){if(Math.abs(x-b.x)<b.hx+.38&&Math.abs(z-b.z)<b.hz+.38)return true}return false}
-function interact(){if(!started)return;const d=Math.hypot(camera.position.x,camera.position.z+19);if(d<5){objective.textContent='The blast door is sealed. Find the release lever.';say('The door mechanism groans. A manual release is somewhere in this hall.')}else say('Only the furnace answers. Keep moving.')}
-document.getElementById('use').addEventListener('click',interact);
-document.getElementById('enter').addEventListener('click',()=>{started=true;document.getElementById('start').style.display='none';say('The intake door slams shut behind you. Find a way deeper into the foundry.')});
-function nowSeconds(){return performance.now()/1000}\nfunction update(dt){
- if(stalker){const dx=player.x-stalker.position.x,dz=player.z-stalker.position.z,dist=Math.hypot(dx,dz);
-  if(dist<15){if(!stalkerAwake){stalkerAwake=true;say('SOMETHING MOVED IN THE FURNACE SMOKE. RUN.');objective.textContent='The Forge Stalker is hunting you. Reach the sealed blast door.'}
-   if(dist>1.45){stalker.position.x+=dx/dist*1.05*dt;stalker.position.z+=dz/dist*1.05*dt;stalker.rotation.y=Math.atan2(dx,dz);const gait=nowSeconds()*7;for(const a of stalker.userData.arms){a.upper.rotation.z=a.side*(.12+Math.sin(gait+(a.side>0?Math.PI:0))*.13);a.fore.rotation.z=a.side*.08} }
-   else{say('IT FOUND YOU. The Stalker retreats into the smoke… for now.');player.x=0;player.z=10;stalker.position.set(0,0,-13);stalkerAwake=false;objective.textContent='Find a way into the foundry.'}
-  }
- }
- const forward=Math.max(-1,Math.min(1,-moveY+(held.f?1:0)-(held.b?1:0))),side=Math.max(-1,Math.min(1,moveX+(held.r?1:0)-(held.l?1:0)));if(forward||side){const norm=Math.hypot(forward,side)||1;const speed=(sprint?6.2:3.6)*dt;const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);const nx=player.x+(fx*forward+rx*side)/norm*speed,nz=player.z+(fz*forward+rz*side)/norm*speed;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz}camera.position.set(player.x,player.y,player.z);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
-let prev=performance.now();function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-prev)/1000,.04);prev=now;if(started)update(dt);if(renderer)renderer.render(scene,camera)}
-try{build();requestAnimationFrame(loop)}catch(err){document.getElementById('objective').textContent='The 3D scene could not start. Check that your browser has WebGL enabled.';console.error(err)}
+function fortyFive(){return 45}
+function collides(x,z){for(const b of colliders){if(Math.abs(x-b.x)<b.hx+.34&&Math.abs(z-b.z)<b.hz+.34)return true}return false}
+function rayTarget(){const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects(targets,false);return hits.length&&hits[0].distance<3.25?hits[0].object:null}
+function interact(){if(!started)return;const t=rayTarget();if(t&&t.userData.action){t.userData.action();return}toast("Nothing within reach. Look directly at an object to interact.")}
+$("use").addEventListener("click",interact);
+function updatePrompt(){const t=rayTarget();const p=$("prompt");if(t){p.textContent="E / INTERACT  ·  "+t.userData.label;p.style.display="block"}else p.style.display="none"}
+function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener("resize",resize);
+const stick=$("stick"),knob=$("knob");let stickId=null;
+function resetStick(){moveX=0;moveY=0;knob.style.transform="translate(0px,0px)";stickId=null}
+function steer(e){const r=stick.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=43;if(len>max){dx=dx/len*max;dy=dy/len*max}moveX=dx/max;moveY=dy/max;knob.style.transform="translate("+dx+"px,"+dy+"px)"}
+stick.addEventListener("pointerdown",e=>{e.preventDefault();stickId=e.pointerId;stick.setPointerCapture(e.pointerId);steer(e)});stick.addEventListener("pointermove",e=>{if(e.pointerId===stickId)steer(e)});stick.addEventListener("pointerup",e=>{if(e.pointerId===stickId)resetStick()});stick.addEventListener("pointercancel",resetStick);
+$("sprint").addEventListener("pointerdown",e=>{e.preventDefault();sprinting=true});["pointerup","pointercancel","pointerleave"].forEach(ev=>$("sprint").addEventListener(ev,()=>sprinting=false));
+let lookId=null,lastX=0,lastY=0;
+document.addEventListener("pointerdown",e=>{if(!started||e.pointerType==="mouse"||e.clientX<innerWidth*.42||e.target.closest("#stick,button"))return;lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY});
+document.addEventListener("pointermove",e=>{if(e.pointerId!==lookId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.0042;pitch=Math.max(-1.05,Math.min(1.05,pitch-dy*.0035))});
+document.addEventListener("pointerup",e=>{if(e.pointerId===lookId)lookId=null});document.addEventListener("pointercancel",()=>lookId=null);
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(k in held)held[k]=true;if(k==="shift")sprinting=true;if(k==="e")interact()});
+addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k in held)held[k]=false;if(k==="shift")sprinting=false});
+let mouseLook=false,mouseX=0,mouseY=0;
+document.addEventListener("mousedown",e=>{if(started&&e.button===0&&innerWidth>700){mouseLook=true;mouseX=e.clientX;mouseY=e.clientY}});
+document.addEventListener("mousemove",e=>{if(!mouseLook)return;yaw-=(e.clientX-mouseX)*.0035;pitch=Math.max(-1.05,Math.min(1.05,pitch-(e.clientY-mouseY)*.003));mouseX=e.clientX;mouseY=e.clientY});
+document.addEventListener("mouseup",()=>mouseLook=false);
+function update(dt){
+ let f=Math.max(-1,Math.min(1,-moveY+(held.w?1:0)-(held.s?1:0))),s=Math.max(-1,Math.min(1,moveX+(held.d?1:0)-(held.a?1:0)));
+ if(f||s){const n=Math.hypot(f,s)||1,spd=(sprinting?5.5:3.15)*dt,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);const nx=player.x+(fx*f+rx*s)/n*spd,nz=player.z+(fz*f+rz*s)/n*spd;if(!collides(nx,player.z))player.x=nx;if(!collides(player.x,nz))player.z=nz}
+ camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;updatePrompt();
+}
+let previous=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.04);previous=now;if(started)update(dt);renderer.render(scene,camera)}
+$("enter").addEventListener("click",()=>{if(!scene)return;started=true;$("start").style.display="none";toast("Find the replacement fuse in the maintenance room.");});
+try{buildWorld();requestAnimationFrame(frame)}catch(err){$("objective").textContent="The 3D scene could not start. Please use a browser with WebGL enabled.";console.error(err)}
 })();
-</script></body></html>
+</script>
+</body>
+</html>
