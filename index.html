@@ -66,7 +66,7 @@ let w=0,h=0,dpr=1;
 function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
 addEventListener('resize',resize);resize();
 const world={w:1800,h:1300};
-const player={x:900,y:1000,r:13,speed:2.7};
+const player={x:900,y:1000,r:13,speed:2.7,faceX:0,faceY:1,walk:0,moving:false};
 let started=false,step=0,run=false,toastTicks=0,elapsed=0;
 const held={up:false,down:false,left:false,right:false};
 const keys={};
@@ -128,6 +128,8 @@ function move(){
  let dy=(held.down||keys.s||keys.arrowdown?1:0)-(held.up||keys.w||keys.arrowup?1:0);
  if(dx&&dy){dx*=.7071;dy*=.7071}
  const speed=player.speed*((run||keys.shift)?1.75:1);
+ player.moving=!!(dx||dy);
+ if(player.moving){player.faceX=dx;player.faceY=dy;player.walk+=((run||keys.shift)?0.30:0.19);}
  const nx=player.x+dx*speed,ny=player.y+dy*speed;
  if(!collides(nx,player.y))player.x=nx;
  if(!collides(player.x,ny))player.y=ny;
@@ -172,11 +174,27 @@ function render(){
  // disruption marks, altered lane
  if(step>=3){ctx.fillStyle='#7c8d83';ctx.fillRect(1160,160,95,370);ctx.strokeStyle='#dce7d8';ctx.lineWidth=4;ctx.setLineDash([8,12]);ctx.strokeRect(1160,160,95,370);ctx.setLineDash([])}
  targets.forEach(drawTarget);
- // player shadow and avatar
- ctx.fillStyle='#33423b55';ctx.beginPath();ctx.ellipse(player.x,player.y+12,17,9,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#263d42';ctx.beginPath();ctx.arc(player.x,player.y,14,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#e4d7bd';ctx.beginPath();ctx.arc(player.x,player.y-3,8,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#d7e5d9';ctx.fillRect(player.x-9,player.y+9,18,15);
+ // animated, readable overhead player character
+ ctx.fillStyle='#26352f55';ctx.beginPath();ctx.ellipse(player.x,player.y+13,17,9,0,0,Math.PI*2);ctx.fill();
+ ctx.save();ctx.translate(player.x,player.y);
+ const angle=Math.atan2(player.faceY,player.faceX)-Math.PI/2;
+ ctx.rotate(angle);
+ const stride=player.moving?Math.sin(player.walk)*4:0;
+ // legs and boots
+ ctx.strokeStyle='#27343a';ctx.lineWidth=5;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(-5,7);ctx.lineTo(-6+stride,15);ctx.moveTo(5,7);ctx.lineTo(6-stride,15);ctx.stroke();
+ ctx.fillStyle='#303b3d';ctx.beginPath();ctx.ellipse(-6+stride,16,4,2.8,0,0,Math.PI*2);ctx.ellipse(6-stride,16,4,2.8,0,0,Math.PI*2);ctx.fill();
+ // coat and shoulders
+ ctx.fillStyle='#314f52';ctx.beginPath();ctx.roundRect(-9,-2,18,15,5);ctx.fill();
+ ctx.fillStyle='#b8c9b7';ctx.fillRect(-1,-1,2,13);
+ // arms swing with steps
+ ctx.strokeStyle='#d7c6a8';ctx.lineWidth=4;
+ ctx.beginPath();ctx.moveTo(-8,1);ctx.lineTo(-11-stride*.45,8);ctx.moveTo(8,1);ctx.lineTo(11+stride*.45,8);ctx.stroke();
+ // head, hair and face
+ ctx.fillStyle='#c89f7d';ctx.beginPath();ctx.arc(0,-9,7,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#463b35';ctx.beginPath();ctx.arc(0,-12,7,Math.PI,Math.PI*2);ctx.lineTo(6,-8);ctx.lineTo(-6,-8);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#f0e4ce';ctx.fillRect(-4,-8,8,2);
+ ctx.restore();
  if(step>=2){ctx.globalAlpha=.45;ctx.fillStyle='#263b40';ctx.beginPath();ctx.arc(1450,390,15,0,Math.PI*2);ctx.fill();ctx.fillRect(1438,402,24,38);ctx.globalAlpha=1}
  ctx.restore();
  // soft edge shade
