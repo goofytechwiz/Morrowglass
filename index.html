@@ -45,6 +45,7 @@
  <span class="help">MOBILE: LEFT THUMB TO MOVE · DRAG THE RIGHT SIDE TO LOOK<br>DESKTOP: WASD TO MOVE · MOUSE TO LOOK · E TO INTERACT · SHIFT TO SPRINT</span>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 (function(){
 "use strict";
@@ -98,6 +99,17 @@ function buildWorld(){
  for(let i=0;i<9;i++){const x=(i%2?1:-1)*9.5,z=-20+Math.floor(i/2)*5;addBox(x,.6,z,1.2,1.2,1.2,i%2?rust:dark)}
  addLight(0xffb16b,1.1,10,0,5,7);addLight(0x91a59d,.7,12,0,4,-12);
 }
+function loadWarehouse(){
+ const loader=new THREE.GLTFLoader();
+ loader.load("https://tevy.dev/models/abandoned-warehouse/v2/lod2.glb",gltf=>{
+  const model=gltf.scene;model.scale.setScalar(1.2);model.position.set(0,0,-3);scene.add(model);
+  model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;if(o.material){o.material.side=THREE.DoubleSide;o.material.needsUpdate=true}}});
+  scene.traverse(o=>{if(o.isMesh&&!targets.includes(o)&&!model.getObjectById(o.id))o.visible=false});
+  scene.background=new THREE.Color(0x171b19);scene.fog=new THREE.Fog(0x171b19,18, fiftyFive());
+  toast("The abandoned foundry has loaded.");
+ },undefined,err=>{console.warn("Warehouse asset could not load; retaining fallback environment.",err);});
+}
+function fiftyFive(){return 55}
 function fortyFive(){return 45}
 function collides(x,z){for(const b of colliders){if(Math.abs(x-b.x)<b.hx+.34&&Math.abs(z-b.z)<b.hz+.34)return true}return false}
 function rayTarget(){const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects(targets,false);return hits.length&&hits[0].distance<3.25?hits[0].object:null}
@@ -127,7 +139,7 @@ function update(dt){
 }
 let previous=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.04);previous=now;if(started)update(dt);renderer.render(scene,camera)}
 $("enter").addEventListener("click",()=>{if(!scene)return;started=true;$("start").style.display="none";toast("Find the replacement fuse in the maintenance room.");});
-try{buildWorld();requestAnimationFrame(frame)}catch(err){$("objective").textContent="The 3D scene could not start. Please use a browser with WebGL enabled.";console.error(err)}
+try{buildWorld();loadWarehouse();requestAnimationFrame(frame)}catch(err){$("objective").textContent="The 3D scene could not start. Please use a browser with WebGL enabled.";console.error(err)}
 })();
 </script>
 </body>
