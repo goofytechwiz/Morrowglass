@@ -3,166 +3,181 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101411">
-<title>ESCAPE FROM THE NIGHTMARE FORGE — The Hollow Mine</title>
+<meta name="theme-color" content="#111a1b">
+<title>WHITEOUT: THE DEAD FREQUENCY</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090d0b;color:#eee8dc;font-family:Arial,system-ui,sans-serif;touch-action:none}canvas{display:block}
+:root{--ice:#c5d5d2;--amber:#d19a5e;--panel:rgba(8,15,17,.88)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10191b;color:#e4e9e5;font-family:Arial,Helvetica,sans-serif;touch-action:none}canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none}
-#top{position:absolute;top:calc(env(safe-area-inset-top) + 13px);left:15px;right:15px;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 9px #000}
-#brand{font-size:10px;font-weight:900;letter-spacing:.22em}#chapter{display:block;margin-top:5px;color:#c5a47b;font-size:8px;letter-spacing:.2em}
-#sector{font-size:8px;letter-spacing:.17em;text-align:right;color:#d7c3a3;border:1px solid #b99b704d;background:#0d130fc9;padding:8px 10px}
-#mission{position:absolute;top:70px;left:15px;width:min(265px,73vw);padding:11px 13px;background:#0c120fdb;border-left:2px solid #c18d58;box-shadow:0 8px 25px #0008}
-#mission small{font-size:8px;letter-spacing:.2em;color:#c9a277}#objective{font-size:12px;line-height:1.4;margin-top:6px}
-#reticle{position:absolute;left:50%;top:50%;width:8px;height:8px;border:1px solid #eee8d8c9;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 7px #000}
-#hint{display:none;position:absolute;left:50%;top:57%;transform:translateX(-50%);padding:9px 13px;background:#0a100df2;border:1px solid #c5a47b77;font-size:10px;letter-spacing:.08em;white-space:nowrap}
-#notice{display:none;position:absolute;left:50%;bottom:25%;transform:translateX(-50%);max-width:86vw;padding:11px 15px;background:#0c120ff2;border:1px solid #c5a47b99;font-size:11px;text-align:center}
-#stick{position:absolute;left:20px;bottom:calc(32px + env(safe-area-inset-bottom));width:126px;height:126px;border:1px solid #d1bea077;border-radius:50%;background:#0b120fa8;pointer-events:auto;touch-action:none}
-#stick:after{content:"MOVE";position:absolute;left:0;right:0;bottom:-18px;text-align:center;color:#c7a47c;font-size:8px;letter-spacing:.2em}
-#knob{position:absolute;left:38px;top:38px;width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#c3a47d,#61513e);border:1px solid #e4cfad;box-shadow:0 5px 15px #000b;pointer-events:none}
-#buttons{position:absolute;right:14px;bottom:calc(30px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;pointer-events:auto}
-.control{min-width:94px;height:43px;padding:0 12px;background:#101713ed;color:#eee8dc;border:1px solid #b99a7777;border-radius:3px;font-size:9px;font-weight:800;letter-spacing:.12em;touch-action:none}
-#use{background:#b78555;color:#17110c;border-color:#d6ad81}
-#splash{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 38%,#454a3d 0,#1b241e 42%,#080d0b 100%)}
-#card{width:min(490px,100%);padding:clamp(23px,6vw,39px);background:#0a100eed;border:1px solid #b99a705e;box-shadow:0 25px 100px #000d;position:relative}
-#card:before{content:"";position:absolute;left:0;top:0;width:62px;height:2px;background:#c18d58}
-#eyebrow{font-size:8px;letter-spacing:.28em;color:#c9a277}
-h1{font-size:clamp(29px,8vw,48px);line-height:.98;letter-spacing:.055em;margin:17px 0 14px;color:#eee8dc}
-#desc{font-size:12px;line-height:1.7;color:#c0c1b7;max-width:380px}
-#chapterTag{display:flex;justify-content:space-between;margin:22px 0 15px;padding:12px 0;border-top:1px solid #b99a7040;border-bottom:1px solid #b99a7040;font-size:8px;letter-spacing:.16em;color:#c7ae8c}
-#begin{width:100%;height:49px;border:0;background:#bc8958;color:#17120d;font-weight:900;letter-spacing:.19em;font-size:10px}#begin:disabled{opacity:.55;filter:grayscale(.6)}
-#help{display:block;margin-top:14px;color:#92978e;font-size:8px;line-height:1.7;letter-spacing:.08em}
-@media(min-width:800px){#stick{left:28px;bottom:28px}#buttons{right:28px;bottom:28px;flex-direction:row}#mission{top:82px;left:22px}}
+#header{position:absolute;top:calc(env(safe-area-inset-top) + 15px);left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 8px #000}
+#gameName{font-size:10px;font-weight:900;letter-spacing:.24em;color:#e2e9e5}
+#chapter{display:block;margin-top:5px;font-size:8px;letter-spacing:.22em;color:#b8c9c5}
+#location{padding:8px 10px;border:1px solid #b8d1c655;background:#091315d9;color:#c8d7d3;font-size:8px;letter-spacing:.16em;text-align:right;line-height:1.5}
+#objective{position:absolute;top:74px;left:16px;width:min(275px,75vw);padding:12px 14px;background:var(--panel);border-left:2px solid var(--amber);box-shadow:0 8px 26px #0008}
+#objective small{font-size:8px;letter-spacing:.22em;color:var(--amber)}
+#task{font-size:12px;line-height:1.45;margin-top:6px}
+#crosshair{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #f0f3e8;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 8px #000}
+#prompt{display:none;position:absolute;left:50%;top:57%;transform:translateX(-50%);padding:9px 13px;background:#071012ed;border:1px solid #d19a5e99;font-size:9px;letter-spacing:.12em;white-space:nowrap}
+#message{display:none;position:absolute;left:50%;bottom:24%;transform:translateX(-50%);max-width:88vw;padding:11px 15px;background:#081114f2;border:1px solid #b5c7c077;font-size:11px;text-align:center;line-height:1.45}
+#stick{position:absolute;left:20px;bottom:calc(34px + env(safe-area-inset-bottom));width:124px;height:124px;border:1px solid #d5e3df77;border-radius:50%;background:#0913169c;pointer-events:auto;touch-action:none}
+#stick:after{content:"MOVE";position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:8px;letter-spacing:.2em;color:#c3d2cf}
+#knob{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:linear-gradient(145deg,#d7e0dc,#60706d);border:1px solid #eff5ef;box-shadow:0 4px 14px #000a;pointer-events:none}
+#actions{position:absolute;right:14px;bottom:calc(30px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.action{min-width:100px;height:43px;padding:0 12px;background:#0a1518ed;color:#e7efeb;border:1px solid #b8d1c677;border-radius:3px;font-size:9px;font-weight:800;letter-spacing:.1em;touch-action:none}
+#interact{background:#bd8750;color:#17120e;border-color:#e1b47f}
+#splash{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:linear-gradient(180deg,rgba(12,24,27,.48),rgba(5,10,12,.94)),radial-gradient(ellipse at 52% 28%,#6b8586,#1b3032 48%,#081012 100%)}
+#card{position:relative;width:min(500px,100%);padding:clamp(24px,6vw,42px);background:rgba(5,12,14,.92);border:1px solid #b6cfca55;box-shadow:0 25px 100px #000d}
+#card:before{content:"";position:absolute;left:0;top:0;width:70px;height:2px;background:var(--amber)}
+#eyebrow{font-size:8px;letter-spacing:.27em;color:#d6a36d}
+h1{font-size:clamp(34px,9vw,54px);line-height:.91;letter-spacing:.045em;margin:17px 0 13px;color:#e6eeea}
+#description{font-size:12px;line-height:1.7;color:#bdcbc6;max-width:390px}
+#meta{display:flex;justify-content:space-between;gap:8px;margin:22px 0 15px;padding:12px 0;border-top:1px solid #b6cfca36;border-bottom:1px solid #b6cfca36;font-size:8px;letter-spacing:.14em;color:#b8c9c5}
+#start{width:100%;height:49px;border:0;background:#c18a53;color:#17120d;font-weight:900;letter-spacing:.18em;font-size:10px}
+#start:disabled{opacity:.55;filter:grayscale(.6)}
+#help{display:block;margin-top:14px;color:#879b97;font-size:8px;line-height:1.7;letter-spacing:.08em}
+#loading{position:fixed;inset:0;z-index:4;display:none;place-items:center;background:#071012;color:#c5d5d2;font-size:10px;letter-spacing:.22em}
+@media(min-width:800px){#stick{left:28px;bottom:28px}#actions{right:28px;bottom:28px;flex-direction:row}#objective{top:85px;left:22px}}
 </style>
 </head>
 <body>
 <div id="hud">
- <div id="top"><div><div id="brand">ESCAPE FROM THE NIGHTMARE FORGE</div><span id="chapter">CHAPTER 01 · THE HOLLOW MINE</span></div><div id="sector">LOWER EXCAVATION<br>DEPTH 640M</div></div>
- <div id="mission"><small>YOUR OBJECTIVE</small><div id="objective">Find the mine foreman's key.</div></div>
- <div id="reticle"></div><div id="hint"></div><div id="notice"></div>
+ <div id="header"><div><div id="gameName">WHITEOUT · THE DEAD FREQUENCY</div><span id="chapter">CHAPTER 01 · THE WEATHER STATION</span></div><div id="location">NORTH RIDGE<br>ALTITUDE 2,840 M</div></div>
+ <div id="objective"><small>CURRENT OBJECTIVE</small><div id="task">Reach the station and restore the emergency transmitter.</div></div>
+ <div id="crosshair"></div><div id="prompt"></div><div id="message"></div>
  <div id="stick"><div id="knob"></div></div>
- <div id="buttons"><button class="control" id="light">🔦 FLASHLIGHT ON</button><button class="control" id="sprint">SPRINT</button><button class="control" id="use">INTERACT</button></div>
+ <div id="actions"><button class="action" id="flashlight">🔦 LIGHT ON</button><button class="action" id="run">SPRINT</button><button class="action" id="interact">INTERACT</button></div>
 </div>
+<div id="loading">LOADING WEATHER STATION</div>
 <div id="splash"><div id="card">
- <div id="eyebrow">A FIRST-PERSON SURVIVAL HORROR EXPERIENCE</div>
- <h1>THE HOLLOW<br>MINE</h1>
- <div id="desc">Loading the underground mine environment…</div>
- <div id="chapterTag"><span>CHAPTER 01</span><span>LOWER EXCAVATION</span><span>640 METRES DOWN</span></div>
- <button id="begin" disabled>LOADING MINE…</button>
- <span id="help">PHONE: LEFT THUMB TO MOVE · DRAG THE RIGHT SIDE TO LOOK<br>PC: WASD MOVE · MOUSE LOOK · E INTERACT · F FLASHLIGHT · SHIFT SPRINT</span>
+ <div id="eyebrow">A CINEMATIC FIRST-PERSON HORROR EXPERIENCE</div>
+ <h1>WHITEOUT:<br>THE DEAD<br>FREQUENCY</h1>
+ <div id="description">A storm has swallowed the mountain. The weather station is still transmitting — but the voice on the emergency channel is not asking for help. It is warning you not to come inside.</div>
+ <div id="meta"><span>CHAPTER 01</span><span>NORTH RIDGE</span><span>NO SIGNAL</span></div>
+ <button id="start" disabled>PREPARING THE STORM…</button>
+ <span id="help">PHONE: LEFT THUMB TO MOVE · DRAG RIGHT SIDE TO LOOK<br>PC: WASD · MOUSE LOOK · E INTERACT · F FLASHLIGHT · SHIFT SPRINT</span>
 </div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from "three";
-import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
+import {GLTFLoader} from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id);
-let scene,camera,renderer,started=false,yaw=0,pitch=0,moveX=0,moveY=0,sprinting=false,torchOn=true,beam,torchBody;
-let keyTaken=false,powerOn=false,gateOpen=false,noticeTimer,lookId=null,lastX=0,lastY=0;
-const player={x:0,y:1.68,z:11.8},held={w:false,a:false,s:false,d:false},colliders=[],targets=[];
-const toast=t=>{$("notice").textContent=t;$("notice").style.display="block";clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$("notice").style.display="none",2800)};
-const mat=(color,rough=.86,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-function addBox(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
-function addCylinder(parent,x,y,z,r1,r2,len,m,axis="z"){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,12),m);o.position.set(x,y,z);if(axis==="z")o.rotation.x=Math.PI/2;if(axis==="x")o.rotation.z=Math.PI/2;parent.add(o);return o}
-function light(x,y,z,color,intensity,range){const l=new THREE.PointLight(color,intensity,range,2);l.position.set(x,y,z);scene.add(l);return l}
-function addTarget(mesh,label,action){mesh.userData.label=label;mesh.userData.action=action;targets.push(mesh);return mesh}
-function arch(z){
- const wood=mat(0x493b2c,.94),iron=mat(0x343a35,.55,.78);
- const pts=[[-4.65,.15],[-4.82,1.8],[-4.3,3.25],[-3.1,4.55],[-1.5,5.05],[0,5.2],[1.5,5.05],[3.1,4.55],[4.3,3.25],[4.82,1.8],[4.65,.15]].map(p=>new THREE.Vector3(p[0],p[1],z));
- const curve=new THREE.CatmullRomCurve3(pts);const frame=new THREE.Mesh(new THREE.TubeGeometry(curve,36,.14,8,false),wood);scene.add(frame);
- for(const x of [-4.55,4.55]){const brace=addBox(scene,x,1.45,z,.18,2.9,.22,iron);brace.rotation.z=x<0?-.04:.04}
- for(const x of [-4.2,4.2]){const bolt=addCylinder(scene,x,3.15,z,.055,.055,.28,iron,"z");}
+let scene,camera,renderer,station,started=false,ready=false,yaw=0,pitch=0,moveX=0,moveY=0,sprinting=false,torchOn=true,beam,torchModel;
+let powerRestored=false,frequencySet=false,signalSent=false,lookPointer=null,lastX=0,lastY=0,toastTimer,windAudio=null,lightningAt=0;
+const player={x:0,y:1.68,z:11.5},held={w:false,a:false,s:false,d:false},targets=[],colliders=[];
+const message=t=>{$("message").textContent=t;$("message").style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("message").style.display="none",3000)};
+const material=(c,r=.82,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+function box(parent,x,y,z,w,h,d,mat){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function cylinder(parent,x,y,z,r1,r2,h,mat,axis="y"){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,16),mat);o.position.set(x,y,z);if(axis==="x")o.rotation.z=Math.PI/2;if(axis==="z")o.rotation.x=Math.PI/2;o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function point(x,y,z,color,power,range){const l=new THREE.PointLight(color,power,range,2);l.position.set(x,y,z);scene.add(l);return l}
+function target(mesh,label,fn){mesh.userData.action=fn;mesh.userData.label=label;targets.push(mesh);return mesh}
+function createStorm(){
+ // Distant mountain silhouettes and a snow-covered approach surround the real station asset.
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),material(0x9ba9a5,.98));ground.rotation.x=-Math.PI/2;ground.position.y=-.06;ground.receiveShadow=true;scene.add(ground);
+ const mountainMat=material(0x354447,.98);
+ for(let i=0;i<14;i++){const a=i/14*Math.PI*2,r=34+(i%4)*5,h=12+(i%5)*4;const m=new THREE.Mesh(new THREE.ConeGeometry(9+(i%3)*3,h,7),mountainMat);m.position.set(Math.cos(a)*r,h/2-1,Math.sin(a)*r);m.rotation.y=i*.7;scene.add(m)}
+ const snowCount=560,positions=new Float32Array(snowCount*3),vel=new Float32Array(snowCount*3);
+ for(let i=0;i<snowCount;i++){positions[i*3]=(Math.random()-.5)*48;positions[i*3+1]=Math.random()*17;positions[i*3+2]=(Math.random()-.5)*48;vel[i*3]=-.6-Math.random()*.8;vel[i*3+1]=-(1.2+Math.random()*2.6);vel[i*3+2]=-.9-Math.random()*.8}
+ const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(positions,3));
+ const snow=new THREE.Points(geo,new THREE.PointsMaterial({color:0xe1ebe8,size:.075,transparent:true,opacity:.8,depthWrite:false}));scene.add(snow);
+ return {snow,vel};
 }
-function rock(x,y,z,sx,sy,sz,seed){
- const g=new THREE.IcosahedronGeometry(1,1),p=g.attributes.position;
- for(let i=0;i<p.count;i++){const v=Math.sin((i+1)*(seed+1)*12.9898)*.5+Math.cos((i+3)*(seed+4)*4.1414)*.25;p.setXYZ(i,p.getX(i)*(1+v*.22),p.getY(i)*(1+v*.22),p.getZ(i)*(1+v*.22))}
- g.computeVertexNormals();const m=new THREE.Mesh(g,mat(seed%3===0?0x373c35:seed%3===1?0x4b4a40:0x292f2b,.98));m.position.set(x,y,z);m.scale.set(sx,sy,sz);scene.add(m);return m;
+let storm;
+function createConsole(){
+ // Purpose-built objective props: a battery switch and analogue radio console.
+ const body=material(0x333d3b,.56,.68),edge=material(0x65716d,.4,.76),dark=material(0x151e1d,.58,.45),amber=material(0xd18c4e,.38,.28),red=material(0x922f25,.36,.25);
+ const g=new THREE.Group();g.position.set(-2.1,0,1.1);scene.add(g);
+ box(g,0,.8,0,1.05,1.6,.7,body);box(g,0,1.67,-.02,1.1,.12,.75,edge);
+ const screen=box(g,0,1.18,-.365,.58,.32,.025,dark);screen.material.emissive=new THREE.Color(0x071b20);screen.material.emissiveIntensity=.3;
+ const button= cylinder(g,.36,1.15,-.39,.085,.085,.08,red);button.rotation.x=Math.PI/2;
+ const switchBase=box(g,-.32,1.12,-.39,.19,.13,.08,dark);
+ const lever=cylinder(g,-.32,1.29,-.39,.035,.035,.31,edge);lever.rotation.z=-.35;
+ const battery=box(g,0,.22,.42,.65,.38,.46,amber);
+ target(battery,"TAKE BACKUP BATTERY",()=>{if(powerRestored){message("The spare battery compartment is empty.");return}powerRestored=true;battery.visible=false;$("task").textContent="Restore power at the transmitter console.";message("Backup battery secured. The receiver is still dead.");});
+ target(screen,"RESTORE TRANSMITTER POWER",()=>{if(!powerRestored){message("No power. Find the backup battery first.");return}if(!frequencySet){frequencySet=true;screen.material.emissive.set(0x164b35);lever.rotation.z=.35;$("task").textContent="Tune the emergency receiver to 104.7 MHz.";message("Power restored. A voice whispers through the speaker: 'You came back.'");}else message("The transmitter is powered. Set the emergency frequency.");});
+ const dial=cylinder(g,.28,1.18,-.42,.12,.12,.07,amber);dial.rotation.x=Math.PI/2;
+ const radio=box(g,1.0,.7,-.05,.72,1.2,.58,body);
+ for(let i=0;i<4;i++)box(g,.76+i*.15,1.05,-.35,.06,.035,.02,edge);
+ const freqKnob=cylinder(g,1.02,.52,-.36,.12,.12,.08,edge);freqKnob.rotation.x=Math.PI/2;
+ target(radio,"TUNE EMERGENCY RECEIVER",()=>{if(!frequencySet){message("The receiver has no power.");return}if(!signalSent){signalSent=true;freqKnob.rotation.z=.9;$("task").textContent="Get out of the station. Something is approaching through the storm.";message("104.7 MHz locked. A second voice answers from outside the station.");}else message("The emergency signal is broadcasting.");});
+ return g;
 }
-function stalactite(x,y,z,len,seed){
- const m=mat(seed%2?0x393d36:0x4b493e,.98);const o=new THREE.Mesh(new THREE.ConeGeometry(.16+seed%3*.045,len,7),m);o.position.set(x,y-len/2,z);scene.add(o);
+function createExteriorDetails(){
+ const wet=material(0x343d3b,.36,.6),rust=material(0x6e4b36,.78,.35),ice=material(0xa7b9b5,.26,.15);
+ // Snow-covered generator, cable runs and a warning lamp near the station entrance.
+ const gen=new THREE.Group();gen.position.set(4.2,0,1.8);scene.add(gen);
+ box(gen,0,.68,0,1.3,1.25,.9,wet);box(gen,0,1.33,0,1.12,.08,.75,rust);
+ for(let i=0;i<5;i++)box(gen,-.45+i*.22,.72,-.47,.07,.62,.035,ice);
+ for(const x of [-.48,.48])for(const z of [-.3,.3])cylinder(gen,x,.13,z,.11,.11,.25,wet);
+ const lamp=box(gen,0,1.55,-.1,.22,.1,.16,material(0xe2b06b,.3,.1));lamp.material.emissive=new THREE.Color(0x8b3f16);lamp.material.emissiveIntensity=1;
+ const warm=point(0,0,0,0xffa95c,1.2,6);warm.position.set(4.2,1.9,1.5);
+ // Snow drifts: irregular shallow mounds rather than a flat blank floor.
+ const driftMat=material(0xb6c3bf,.98);
+ for(let i=0;i<24;i++){const r=.6+(i%4)*.25;const d=new THREE.Mesh(new THREE.SphereGeometry(r,10,7),driftMat);d.scale.y=.22;d.position.set(Math.sin(i*8.2)*14,.02,Math.cos(i*5.3)*14);scene.add(d)}
 }
-function buildWorld(){
- scene=new THREE.Scene();scene.background=new THREE.Color(0x111713);scene.fog=new THREE.FogExp2(0x111713,.018);
- camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,100);camera.position.set(player.x,player.y,player.z);scene.add(camera);
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.insertBefore(renderer.domElement,document.body.firstChild);
- scene.add(new THREE.HemisphereLight(0x9ca99d,0x17130f,.52));
- const ambient=new THREE.AmbientLight(0x9aa394,.18);scene.add(ambient);
- const workFill=new THREE.DirectionalLight(0xb5b09a,.35);workFill.position.set(-4,9,5);workFill.castShadow=true;workFill.shadow.mapSize.set(1024,1024);scene.add(workFill);
- // Real, modular mine geometry: a complete shaft-bottom station scene, not primitive cave shapes.
+function createFlashlight(){
+ beam=new THREE.SpotLight(0xe7f2ec,185,48,Math.PI/6,.62,1.15);
+ const aim=new THREE.Object3D();aim.position.set(0,0,-13);camera.add(beam,aim);beam.position.set(.07,-.07,-.17);beam.target=aim;
+ torchModel=new THREE.Group();const dark=material(0x171d1b,.3,.82),steel=material(0x78827d,.3,.82);
+ cylinder(torchModel,.31,-.3,-.43,.055,.07,.38,dark);cylinder(torchModel,.31,-.3,-.22,.095,.07,.12,steel);
+ const lens=new THREE.Mesh(new THREE.CircleGeometry(.068,20),new THREE.MeshBasicMaterial({color:0xeaf4e9}));lens.position.set(.31,-.3,-.15);torchModel.add(lens);camera.add(torchModel);
+}
+function loadStation(){
  const loader=new GLTFLoader();
- const loadLabel=$("desc");
- loader.load("https://cdn.3dassets.dev/assets/24522/v1/model.glb",gltf=>{
-   const mine=gltf.scene;mine.position.set(0,0,0);scene.add(mine);
-   mine.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(Array.isArray(o.material)){o.material.forEach(m=>{if(m){m.roughness=Math.max(.58,m.roughness??.8);m.needsUpdate=true}})}else if(o.material){o.material.roughness=Math.max(.58,o.material.roughness??.8);o.material.needsUpdate=true}}});
-   // Add scanned rock surface detail only to rock/stone/shotcrete materials; metal and timber stay intact.
-   const texLoader=new THREE.TextureLoader();
-   texLoader.load("https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/rock_3/rock_3_diff_1k.png",texture=>{
-     texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(2,2);
-     texLoader.load("https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/rock_3/rock_3_nor_gl_1k.png",normal=>{
-       normal.wrapS=normal.wrapT=THREE.RepeatWrapping;normal.repeat.copy(texture.repeat);
-       mine.traverse(o=>{if(!o.isMesh)return;const materials=Array.isArray(o.material)?o.material:[o.material];materials.forEach(m=>{const n=(m.name||"").toLowerCase();if(/rock|stone|shotcrete|concrete/.test(n)){m.map=texture;m.normalMap=normal;m.normalScale.set(.55,.55);m.needsUpdate=true}})});
-     },undefined,()=>{});
-   },undefined,()=>{});
-   // Player path is kept clear; the mine walls and machinery are part of the imported scene.
-   colliders.push({x:0,z:12.5,hx:4.1,hz:.3},{x:0,z:-12.8,hx:4.1,hz:.35});
-   // Small interactable props placed inside the actual mine station.
-   const steel=mat(0x454b47,.48,.72),dark=mat(0x202622,.62,.55),rust=mat(0x76503a,.76,.45),amber=mat(0xc58c4e,.4,.25);
-   const locker=addBox(scene,-2.75,1.12,4.1,.72,1.65,.62,rust);addBox(scene,-2.35,1.1,4.1,.08,1.4,.5,steel);
-   addBox(scene,-2.73,1.25,3.77,.12,.2,.06,amber);
-   const keyMesh=addCylinder(scene,-2.72,1.3,3.72,.045,.045,.34,amber,"z");keyMesh.rotation.z=Math.PI/2;keyMesh.visible=false;
-   addTarget(locker,"SEARCH FOREMAN'S LOCKER",()=>{if(keyTaken){toast("The locker is empty.");return}keyTaken=true;keyMesh.visible=true;$("objective").textContent="Take the key to the pump control panel.";toast("Foreman's key found. A metallic bang echoes through the shaft.");});
-   const panel=addBox(scene,2.72,1.48,-3.6,.26,1.5,.9,steel);
-   addBox(scene,2.55,1.85,-3.6,.08,.28,.42,dark);
-   const indicator=addBox(scene,2.5,2.0,-3.6,.06,.13,.18,mat(0x982f27,.35,.1));
-   addTarget(panel,"ACTIVATE PUMP CONTROL",()=>{if(!keyTaken){toast("The panel is locked. Search the foreman's locker.");return}if(!powerOn){powerOn=true;indicator.material=mat(0x55b67b,.3,.1);indicator.material.emissive=new THREE.Color(0x145a30);indicator.material.emissiveIntensity=1.3;$("objective").textContent="Reach the sealed ore gate at the far end of the station.";toast("Pump pressure restored. The gate mechanisms begin to move.");}else toast("The pump is running.");});
-   // Exit gate is built as a heavy steel bulkhead in the station's far drift.
-   const gateFrame=mat(0x59615a,.42,.82),gateMat=mat(0x252c28,.58,.72);
-   addBox(scene,0,3.35,-11.55,6.8,.24,.5,gateFrame);addBox(scene,-3.25,1.75,-11.55,.24,3.5,.5,gateFrame);addBox(scene,3.25,1.75,-11.55,.24,3.5,.5,gateFrame);
-   const gate=addBox(scene,0,1.72,-11.25,6.1,3.1,.3,gateMat);
-   const gateCollider={x:0,z:-11.25,hx:3.05,hz:.22};colliders.push(gateCollider);
-   for(let x=-2.4;x<=2.4;x+=1.2)addBox(scene,x,1.75,-11.05,.07,2.85,.07,steel);
-   const beacon=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),mat(0xb33a25,.3));beacon.position.set(0,3.8,-10.9);scene.add(beacon);
-   const alarm=light(0,3.7,-10.7,0xff573b,1.7,8);
-   addTarget(gate,"INSPECT ORE GATE",()=>{if(!powerOn){toast("The gate is sealed. Restore pump pressure first.");return}if(!gateOpen){gateOpen=true;gate.position.y=5.2;colliders.splice(colliders.indexOf(gateCollider),1);$("objective").textContent="Escape through the open ore gate.";toast("The bulkhead rises. Something shifts in the darkness beyond.");}else toast("The gate is open. Keep moving.");});
-   // Work lights are subtle fill only; the flashlight remains the main light source.
-   for(const [x,y,z] of [[-2.8,3.1,7],[2.8,3.1,0],[-2.8,3.1,-7]]){const lamp=light(x,y,z,0xffc58b,.72,7);lamp.decay=2}
-   $("desc").textContent="The mine is ready. The lift has left you at the bottom of a working shaft station. Find the foreman's locker.";
-   $("begin").disabled=false;$("begin").textContent="DESCEND INTO THE MINE";
- },undefined,error=>{
-   console.error("Mine model failed to load",error);$("desc").textContent="The mine model could not load. Check your connection and reload the game."; $("begin").disabled=true;$("begin").textContent="MINE UNAVAILABLE";
+ loader.load("https://cdn.3dassets.dev/assets/31054/v1/model.glb",gltf=>{
+   station=gltf.scene;
+   const bounds=new THREE.Box3().setFromObject(station),center=bounds.getCenter(new THREE.Vector3());
+   station.position.set(-center.x,-bounds.min.y,-center.z);
+   station.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m){m.roughness=Math.max(m.roughness??.7,.55);m.needsUpdate=true}})}}});
+   scene.add(station);
+   createConsole();createExteriorDetails();
+   // Place the player just outside the central approach, looking toward the station.
+   player.x=0;player.z=11.2;yaw=0;pitch=0;
+   $("description").textContent="The station is here. Snow is swallowing the access road. Restore the transmitter before the storm buries the ridge.";
+   $("start").disabled=false;$("start").textContent="ENTER THE WHITEOUT";ready=true;
+ },undefined,err=>{
+   console.error("Station scene failed to load",err);
+   $("description").textContent="The weather station could not load. Check your connection and reload. The game will not substitute a fake scene.";
+   $("start").disabled=true;$("start").textContent="STATION UNAVAILABLE";
  });
- // Camera-mounted high-intensity flashlight; attached directly to the player's view.
- beam=new THREE.SpotLight(0xe8f2dc,220,43,Math.PI/6.1,.58,1.2);const aim=new THREE.Object3D();aim.position.set(0,0,-12);camera.add(beam,aim);beam.position.set(.08,-.08,-.16);beam.target=aim;
- torchBody=new THREE.Group();const black=mat(0x171b18,.28,.8),steel=mat(0x707970,.3,.8);
- addCylinder(torchBody,.31,-.29,-.43,.055,.07,.38,black);addCylinder(torchBody,.31,-.29,-.22,.09,.065,.12,steel);const lens=new THREE.Mesh(new THREE.CircleGeometry(.067,18),new THREE.MeshBasicMaterial({color:0xe7f2d9}));lens.position.set(.31,-.29,-.15);torchBody.add(lens);camera.add(torchBody);
 }
-function blocked(x,z){if(x<-3.65||x>3.65||z>11.9||z<-12.2)return true;for(const b of colliders)if(Math.abs(x-b.x)<b.hx+.34&&Math.abs(z-b.z)<b.hz+.34)return true;return false}
-function rayTarget(){const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects(targets,false);return hits.length&&hits[0].distance<3.6?hits[0].object:null}
-function interact(){if(!started)return;const t=rayTarget();if(t){t.userData.action();return}toast("Move closer and look directly at the object.");}
-function toggleTorch(){torchOn=!torchOn;beam.visible=torchOn;torchBody.visible=torchOn;$("light").textContent=torchOn?"🔦 FLASHLIGHT ON":"🔦 FLASHLIGHT OFF";if(started)toast(torchOn?"The flashlight cuts into the mine dust.":"The tunnel disappears into darkness.");}
-$("light").addEventListener("click",toggleTorch);$("use").addEventListener("click",interact);
-$("sprint").addEventListener("pointerdown",e=>{e.preventDefault();sprinting=true});["pointerup","pointercancel","pointerleave"].forEach(ev=>$("sprint").addEventListener(ev,()=>sprinting=false));
+function build(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x839594);scene.fog=new THREE.FogExp2(0x839594,.018);
+ camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,160);camera.position.set(0,1.68,11.2);scene.add(camera);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.13;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.insertBefore(renderer.domElement,document.body.firstChild);
+ scene.add(new THREE.HemisphereLight(0xcbd9d7,0x303a39,.85));
+ const sun=new THREE.DirectionalLight(0xe1e8e3,1.0);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-22;sun.shadow.camera.right=22;sun.shadow.camera.top=22;sun.shadow.camera.bottom=-22;scene.add(sun);
+ storm=createStorm();createFlashlight();loadStation();
+}
+function rayTarget(){const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects(targets,false);return hits.length&&hits[0].distance<3.3?hits[0].object:null}
+function use(){if(!started)return;const t=rayTarget();if(t){t.userData.action();return}message("Look directly at the equipment and move closer.");}
+function toggleLight(){torchOn=!torchOn;beam.visible=torchOn;torchModel.visible=torchOn;$("flashlight").textContent=torchOn?"🔦 LIGHT ON":"🔦 LIGHT OFF";if(started)message(torchOn?"Your flashlight cuts through the snow.":"The storm swallows the last of the light.");}
+$("flashlight").addEventListener("click",toggleLight);$("interact").addEventListener("click",use);
+$("run").addEventListener("pointerdown",e=>{e.preventDefault();sprinting=true});["pointerup","pointercancel","pointerleave"].forEach(ev=>$("run").addEventListener(ev,()=>sprinting=false));
 const stick=$("stick"),knob=$("knob");let stickId=null;
 function resetStick(){moveX=0;moveY=0;knob.style.transform="translate(0,0)";stickId=null}
 function steer(e){const r=stick.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,len=Math.hypot(dx,dy),max=40;if(len>max){dx=dx/len*max;dy=dy/len*max}moveX=dx/max;moveY=dy/max;knob.style.transform="translate("+dx+"px,"+dy+"px)"}
 stick.addEventListener("pointerdown",e=>{e.preventDefault();stickId=e.pointerId;stick.setPointerCapture(e.pointerId);steer(e)});stick.addEventListener("pointermove",e=>{if(e.pointerId===stickId)steer(e)});stick.addEventListener("pointerup",e=>{if(e.pointerId===stickId)resetStick()});stick.addEventListener("pointercancel",resetStick);
-document.addEventListener("pointerdown",e=>{if(!started||e.pointerType==="mouse"||e.clientX<innerWidth*.42||e.target.closest("#stick,#buttons,button"))return;lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY});
-document.addEventListener("pointermove",e=>{if(e.pointerId!==lookId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.0042;pitch=Math.max(-1.03,Math.min(1.03,pitch-dy*.0034))});
-document.addEventListener("pointerup",e=>{if(e.pointerId===lookId)lookId=null});document.addEventListener("pointercancel",()=>lookId=null);
-addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(k in held)held[k]=true;if(k==="shift")sprinting=true;if(k==="e")interact();if(k==="f")toggleTorch()});
+document.addEventListener("pointerdown",e=>{if(!started||e.pointerType==="mouse"||e.clientX<innerWidth*.42||e.target.closest("#stick,#actions,button"))return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY});
+document.addEventListener("pointermove",e=>{if(e.pointerId!==lookPointer)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.0042;pitch=Math.max(-1.05,Math.min(1.05,pitch-dy*.0035))});
+document.addEventListener("pointerup",e=>{if(e.pointerId===lookPointer)lookPointer=null});document.addEventListener("pointercancel",()=>lookPointer=null);
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(k in held)held[k]=true;if(k==="shift")sprinting=true;if(k==="e")use();if(k==="f")toggleLight()});
 addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k in held)held[k]=false;if(k==="shift")sprinting=false});
-let mouseLook=false,mx=0,my=0;document.addEventListener("mousedown",e=>{if(started&&e.button===0&&innerWidth>700){mouseLook=true;mx=e.clientX;my=e.clientY}});document.addEventListener("mousemove",e=>{if(!mouseLook)return;yaw-=(e.clientX-mx)*.0035;pitch=Math.max(-1.03,Math.min(1.03,pitch-(e.clientY-my)*.003));mx=e.clientX;my=e.clientY});document.addEventListener("mouseup",()=>mouseLook=false);
-function update(dt){
+let mouseLook=false,mx=0,my=0;document.addEventListener("mousedown",e=>{if(started&&e.button===0&&innerWidth>700){mouseLook=true;mx=e.clientX;my=e.clientY}});document.addEventListener("mousemove",e=>{if(!mouseLook)return;yaw-=(e.clientX-mx)*.0035;pitch=Math.max(-1.05,Math.min(1.05,pitch-(e.clientY-my)*.003));mx=e.clientX;my=e.clientY});document.addEventListener("mouseup",()=>mouseLook=false);
+function update(dt,now){
  const f=Math.max(-1,Math.min(1,-moveY+(held.w?1:0)-(held.s?1:0))),s=Math.max(-1,Math.min(1,moveX+(held.d?1:0)-(held.a?1:0)));
- if(f||s){const n=Math.hypot(f,s)||1,step=(sprinting?5.1:2.9)*dt,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw),nx=player.x+(fx*f+rx*s)/n*step,nz=player.z+(fz*f+rz*s)/n*step;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz}
+ if(f||s){const n=Math.hypot(f,s)||1,step=(sprinting?4.8:2.65)*dt,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);player.x+=((fx*f+rx*s)/n)*step;player.z+=((fz*f+rz*s)/n)*step;player.x=Math.max(-24,Math.min(24,player.x));player.z=Math.max(-24,Math.min(28,player.z))}
  camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;
- const t=rayTarget(),hint=$("hint");if(t){hint.textContent="INTERACT · "+t.userData.label;hint.style.display="block"}else hint.style.display="none";
- if(gateOpen&&player.z<-12.0){started=false;$("eyebrow").textContent="CHAPTER 01 COMPLETE";$("desc").textContent="You passed through the ore gate. Far below, something has begun to answer."; $("begin").textContent="RESTART DESCENT";$("splash").style.display="grid";}
+ const t=rayTarget(),p=$("prompt");if(t){p.textContent="INTERACT · "+t.userData.label;p.style.display="block"}else p.style.display="none";
+ const a=storm.snow.geometry.attributes.position.array,v=storm.vel;for(let i=0;i<a.length/3;i++){a[i*3]+=v[i*3]*dt;a[i*3+1]+=v[i*3+1]*dt;a[i*3+2]+=v[i*3+2]*dt;if(a[i*3+1]<0){a[i*3]=(Math.random()-.5)*48;a[i*3+1]=16+Math.random()*4;a[i*3+2]=(Math.random()-.5)*48}}storm.snow.geometry.attributes.position.needsUpdate=true;storm.snow.position.x=player.x;storm.snow.position.z=player.z;
+ if(torchOn)beam.intensity=185*(.97+.018*Math.sin(now*.013)+.012*Math.sin(now*.031));
+ if(signalSent&&player.z>18){started=false;$("eyebrow").textContent="CHAPTER 01 · SIGNAL SENT";$("description").textContent="The emergency signal is out. The answering voice is now coming from the station behind you."; $("start").textContent="RESTART THE NIGHT";$("splash").style.display="grid";}
 }
-let last=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(torchOn){const t=now*.001;beam.intensity=220*(.965+.02*Math.sin(t*12)+.014*Math.sin(t*33));}if(started)update(dt);renderer.render(scene,camera)}
-$("begin").addEventListener("click",()=>{player.x=0;player.z=10.8;player.x=0;yaw=0;pitch=0;keyTaken=false;powerOn=false;gateOpen=false;started=true;$("splash").style.display="none";toast("Find the foreman's locker in the left-hand alcove.");});
+let previous=performance.now();function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-previous)/1000,.04);previous=now;if(started)update(dt,now);renderer.render(scene,camera)}
+$("start").addEventListener("click",()=>{if(!ready)return;started=true;$("splash").style.display="none";message("Find the backup battery beside the transmitter console.");});
 addEventListener("resize",()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-try{buildWorld();requestAnimationFrame(frame)}catch(e){console.error(e);$("desc").textContent="The 3D scene could not start. Reload in a browser with WebGL enabled."}
+try{build();requestAnimationFrame(loop)}catch(e){console.error(e);$("description").textContent="The 3D game could not initialize on this device."}
 })();
 </script>
 </body>
