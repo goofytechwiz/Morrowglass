@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MORROWGLASS — THE FIRST COPY</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bb8bd;color:#f4f1e8;font-family:system-ui,sans-serif}canvas{display:block;width:100%;height:100%;touch-action:none}
+#brand{position:fixed;top:14px;left:16px;z-index:2;text-shadow:0 2px 8px #18343b;pointer-events:none}#brand b{letter-spacing:.18em;font-size:15px}#brand small{display:block;letter-spacing:.12em;font-size:10px;margin-top:3px}
+#objective{position:fixed;top:67px;left:16px;z-index:2;background:#102a31a8;border:1px solid #ffffff55;border-radius:8px;padding:10px 13px;font-size:13px;max-width:78%;pointer-events:none}
+#hint{position:fixed;right:14px;top:16px;z-index:2;font-size:11px;text-shadow:0 1px 5px #18343b;pointer-events:none}
+#message{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:4;background:#102a31e8;border:1px solid #d9e5df77;border-radius:9px;padding:12px 16px;max-width:86%;width:max-content;text-align:center;font-size:14px;display:none}
+#stick{position:fixed;left:22px;bottom:25px;width:122px;height:122px;border-radius:50%;background:#102a3144;border:2px solid #fff8;z-index:5;touch-action:none}
+#nub{position:absolute;left:36px;top:36px;width:46px;height:46px;border-radius:50%;background:#e9f0e5bb;border:1px solid white}
+#look{position:fixed;right:0;bottom:0;width:58%;height:66%;z-index:3;touch-action:none}
+#actions{position:fixed;right:17px;bottom:27px;z-index:6;display:flex;gap:9px}
+button{border:1px solid #fff9;border-radius:50%;width:60px;height:60px;background:#102a31cc;color:white;font-weight:700;font-size:12px;touch-action:manipulation}
+#start{position:fixed;inset:0;z-index:10;background:linear-gradient(#193d48aa,#102b36dd);display:flex;align-items:center;justify-content:center;text-align:center;padding:28px}
+#start section{max-width:420px}#start h1{letter-spacing:.2em;font-size:clamp(27px,7vw,44px);margin:0 0 8px}#start p{line-height:1.55;color:#e1e9e5}#start button{border-radius:8px;width:auto;height:auto;padding:14px 25px;margin-top:12px}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div id="brand"><b>MORROWGLASS</b><small>CHAPTER ONE · THE FIRST COPY</small></div>
+<div id="objective">Find the letter beside the old postbox.</div>
+<div id="hint">DRAG RIGHT SIDE TO LOOK · E / INSPECT</div>
+<div id="message"></div>
+<div id="stick"><div id="nub"></div></div><div id="look"></div>
+<div id="actions"><button id="inspect">INSPECT</button><button id="run">RUN</button></div>
+<div id="start"><section><h1>MORROWGLASS</h1><div style="letter-spacing:.22em">THE FIRST COPY</div><p>A quiet seaside town. A letter dated tomorrow. A reflection that doesn't belong to you.</p><p><b>Move:</b> left joystick or WASD<br><b>Look:</b> drag the right side<br><b>Run:</b> hold RUN or Shift · <b>Inspect:</b> E</p><button id="begin">ENTER THE TOWN</button></section></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const obj=document.getElementById('objective'),msg=document.getElementById('message');
+let W=0,H=0,dpr=1;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+const player={x:0,z:13,yaw:0,pitch:0};
+let joy={x:0,y:0},running=false,started=false,step=0,disrupted=false,toastTimer=0;
+const places=[
+ {id:'letter',x:3,z:2,r:2.2,label:'old postbox'},
+ {id:'window',x:-8,z:-12,r:2.8,label:'shop window'},
+ {id:'clock',x:1,z:-19,r:3,label:'clock kiosk'},
+ {id:'gate',x:0,z:-31,r:3,label:'iron gate'},
+ {id:'house',x:5,z:-48,r:4,label:'distant house'}
+];
+function say(t){msg.textContent=t;msg.style.display='block';toastTimer=260}
+function near(p){return Math.hypot(player.x-p.x,player.z-p.z)<p.r}
+function objective(t){obj.textContent=t}
+function inspect(){
+ if(!started)return;
+ if(step===0&&near(places[0])){step=1;objective('Find the shop window and look at your reflection.');say('The envelope is addressed to YOU. The date is tomorrow. “DO NOT TRUST THE FIRST REFLECTION.”')}
+ else if(step===1&&near(places[1])){step=2;objective('Investigate the clock kiosk.');say('In the glass, someone stands directly behind you. You turn around. The street is empty.')}
+ else if(step===2&&near(places[2])){step=3;disrupted=true;objective('The square has changed. Find the iron gate.');say('The clock hands begin moving backwards. The bell rings from somewhere beneath the town. The world skips.')}
+ else if(step===3&&near(places[3])){step=4;objective('Follow the new street to the house.');say('The gate unlocks by itself. Beyond it is a street that was not here a moment ago.')}
+ else if(step===4&&near(places[4])){step=5;objective('CHAPTER ONE COMPLETE');say('A figure waits on the porch. It has your face. “You took longer this time,” it says.')}
+ else {let p=places.find(near);say(p?'There is something here. Press INSPECT again when closer.':'Nothing nearby responds. Keep exploring the square.')}
+}
+document.getElementById('inspect').onclick=inspect;addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')inspect()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const keys={};document.getElementById('run').addEventListener('touchstart',e=>{e.preventDefault();running=true},{passive:false});document.getElementById('run').addEventListener('touchend',()=>running=false);document.getElementById('run').addEventListener('mousedown',()=>running=true);addEventListener('mouseup',()=>running=false);
+const stick=document.getElementById('stick'),nub=document.getElementById('nub');let stickId=null;
+stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(stickId);moveJoy(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)moveJoy(e)});
+function moveJoy(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=Math.hypot(dx,dy),k=Math.min(1,48/(m||1));joy.x=dx*k/48;joy.y=dy*k/48;nub.style.transform=`translate(${dx*k}px,${dy*k}px)`}
+function endJoy(e){if(e.pointerId===stickId){stickId=null;joy={x:0,y:0};nub.style.transform='translate(0,0)'}}
+stick.addEventListener('pointerup',endJoy);stick.addEventListener('pointercancel',endJoy);
+const look=document.getElementById('look');let lookId=null,lastX=0,lastY=0;
+look.addEventListener('pointerdown',e=>{lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;look.setPointerCapture(lookId)});
+look.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;player.yaw+=(e.clientX-lastX)*.006;player.pitch=Math.max(-.5,Math.min(.5,player.pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});
+look.addEventListener('pointerup',()=>lookId=null);look.addEventListener('pointercancel',()=>lookId=null);
+document.getElementById('begin').onclick=()=>{started=true;document.getElementById('start').style.display='none';say('You arrive in a seaside town just before sunset. A bell rings once.');};
+function project(x,z,y=0){let dx=x-player.x,dz=z-player.z,c=Math.cos(player.yaw),s=Math.sin(player.yaw),rx=dx*c-dz*s,rz=dx*s+dz*c;if(rz<1)return null;let f=Math.min(W,H)*.9/(rz+1),sx=W/2+rx*f,sy=H*.53+(y-player.pitch*rz)*f;return {x:sx,y:sy,s:f,z:rz}}
+function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,disrupted?'#778b91':'#87aeb8');sky.addColorStop(.55,disrupted?'#c0a79a':'#e5c9a6');sky.addColorStop(1,'#526d70');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ let sun=project(-23,-70,23);if(sun){ctx.fillStyle='#f4d9ae';ctx.beginPath();ctx.arc(sun.x,sun.y,Math.max(8,sun.s*5),0,Math.PI*2);ctx.fill()}
+ // sea horizon
+ let h=H*.48;ctx.fillStyle='#688e91';ctx.fillRect(0,h,W,H-h);
+ for(let i=0;i<14;i++){let y=h+20+i*18;ctx.strokeStyle='#c1d2c5aa';ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y+Math.sin(i)*4);ctx.stroke()}
+ // plaza ground
+ let a=project(-100,35),b=project(100,35),c=project(100,-100),d=project(-100,-100);
+ if(a&&b&&c&&d)poly([a,b,c,d],disrupted?'#9a9587':'#c7bca7');
+ // road through square
+ let road=[project(-7,40),project(7,40),project(7,-90),project(-7,-90)];if(road.every(Boolean))poly(road,disrupted?'#777b76':'#8e9990');
+ // buildings
+ const buildings=[[-25,-15,12,17,'#d7c2a6'],[25,-13,13,18,'#c5b6a0'],[-27,-43,15,20,'#c9b9a4'],[28,-45,17,22,'#d9c5ad'],[-16,-68,16,19,'#c9c1ae'],[18,-72,19,23,'#c8b49c']];
+ for(const [x,z,w,dep,col] of buildings){let p=project(x,z,0);if(!p)continue;let q=project(x,z,w*.85);if(!q)continue;let ww=Math.max(5,p.s*w*.52),hh=Math.max(8,p.s*w*.78);ctx.fillStyle=disrupted?'#9c9188':col;ctx.fillRect(p.x-ww/2,q.y,ww,hh);ctx.fillStyle='#6c7470';ctx.beginPath();ctx.moveTo(p.x-ww*.58,q.y);ctx.lineTo(p.x,q.y-hh*.32);ctx.lineTo(p.x+ww*.58,q.y);ctx.fill();ctx.fillStyle='#536d70';ctx.fillRect(p.x-ww*.13,q.y+hh*.35,ww*.26,hh*.65);ctx.fillStyle='#e9d9bd';ctx.fillRect(p.x-ww*.38,q.y+hh*.18,ww*.2,hh*.2);ctx.fillRect(p.x+ww*.18,q.y+hh*.18,ww*.2,hh*.2)}
+ // fountain
+ let f=project(-4,-8);if(f){ctx.fillStyle='#637d7a';ctx.beginPath();ctx.ellipse(f.x,f.y,Math.max(5,f.s*4),Math.max(2,f.s*1.2),0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#b4c9c0';ctx.beginPath();ctx.ellipse(f.x,f.y-3*f.s,Math.max(3,f.s*2),Math.max(2,f.s*.6),0,0,Math.PI*2);ctx.fill()}
+ // landmark objects
+ places.forEach((p,i)=>{let v=project(p.x,p.z,i===2?4:2);if(!v)return;let sc=Math.max(.25,v.s);if(i===0){ctx.fillStyle='#4b5550';ctx.fillRect(v.x-7*sc,v.y-17*sc,14*sc,22*sc);ctx.fillStyle='#c6b99e';ctx.fillRect(v.x-4*sc,v.y-22*sc,8*sc,7*sc)}
+ else if(i===1){ctx.fillStyle='#6b5549';ctx.fillRect(v.x-17*sc,v.y-27*sc,34*sc,32*sc);ctx.fillStyle='#a9c4c1';ctx.fillRect(v.x-12*sc,v.y-23*sc,24*sc,21*sc);if(step>=2){ctx.fillStyle='#29383c';ctx.beginPath();ctx.arc(v.x+5*sc,v.y-12*sc,5*sc,0,7);ctx.fill()}}
+ else if(i===2){ctx.fillStyle='#77736a';ctx.fillRect(v.x-9*sc,v.y-32*sc,18*sc,34*sc);ctx.fillStyle='#e7d5b4';ctx.beginPath();ctx.arc(v.x,v.y-34*sc,10*sc,0,7);ctx.fill();ctx.strokeStyle='#645e54';ctx.beginPath();ctx.moveTo(v.x,v.y-34*sc);ctx.lineTo(v.x+4*sc,v.y-39*sc);ctx.stroke()}
+ else if(i===3&&step>=3){ctx.strokeStyle='#343f3d';ctx.lineWidth=Math.max(2,3*sc);ctx.strokeRect(v.x-18*sc,v.y-32*sc,36*sc,34*sc);ctx.beginPath();ctx.moveTo(v.x,v.y-32*sc);ctx.lineTo(v.x,v.y+2*sc);ctx.stroke()}
+ else if(i===4&&step>=4){ctx.fillStyle='#b8aa95';ctx.fillRect(v.x-22*sc,v.y-42*sc,44*sc,44*sc);ctx.fillStyle='#5c5149';ctx.beginPath();ctx.moveTo(v.x-27*sc,v.y-42*sc);ctx.lineTo(v.x,v.y-59*sc);ctx.lineTo(v.x+27*sc,v.y-42*sc);ctx.fill();ctx.fillStyle='#29363a';ctx.fillRect(v.x-4*sc,v.y-19*sc,8*sc,21*sc)}
+ });
+ // distant copy silhouette after clock event
+ if(disrupted){let v=project(12,-57,2);if(v){ctx.fillStyle='#27363a';ctx.beginPath();ctx.ellipse(v.x,v.y-13*v.s,5*v.s,9*v.s,0,0,7);ctx.fill();ctx.fillRect(v.x-4*v.s,v.y-8*v.s,8*v.s,15*v.s)}}
+ // subtle vignette
+ let g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.2,W/2,H/2,Math.max(W,H)*.72);g.addColorStop(0,'#0000');g.addColorStop(1,disrupted?'#17282b66':'#23333733');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+}
+function update(){
+ if(started){let forward=-(joy.y||((keys.w||keys.arrowup)?1:0)-((keys.s||keys.arrowdown)?1:0));let side=(joy.x||((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0));let speed=(running||keys.shift?0.16:0.085);let nx=player.x+(side*Math.cos(player.yaw)+forward*Math.sin(player.yaw))*speed;let nz=player.z+(side*Math.sin(player.yaw)-forward*Math.cos(player.yaw))*speed;
+ // simple solid building bounds
+ let blocked=[[-25,-15,7,8],[25,-13,7,9],[-27,-43,8,10],[28,-45,9,11],[-16,-68,8,9],[18,-72,10,12]].some(([x,z,w,d])=>Math.abs(nx-x)<w&&Math.abs(nz-z)<d);
+ if(!blocked){player.x=nx;player.z=nz}
+ if(toastTimer>0&&--toastTimer===0)msg.style.display='none';
+ }
+ draw();requestAnimationFrame(update);
+}
+update();
+})();
+</script></body></html>
