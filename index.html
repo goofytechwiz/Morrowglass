@@ -33,7 +33,7 @@
 const toast=document.getElementById('toast'),objective=document.getElementById('objective');
 let scene,camera,renderer,clock,started=false,toastTimer=0,locked=false;
 const held={f:false,b:false,l:false,r:false};let moveX=0,moveY=0,sprint=false,yaw=0,pitch=0,velY=0;
-const blockers=[],interactables=[];const player={x:0,y:1.7,z:10};
+const blockers=[],interactables=[];const player={x:0,y:1.7,z:10};let stalker=null,stalkerAwake=false;
 function say(t){toast.textContent=t;toast.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display='none',3200)}
 function mat(color,rough=.85,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
 function box(x,y,z,sx,sy,sz,m,collide=true){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);scene.add(o);if(collide)blockers.push({x,z,hx:sx/2,hz:sz/2});return o}
@@ -63,6 +63,15 @@ function build(){
  // debris crates along edges
  for(let i=0;i<10;i++){const x=(i%2?1:-1)*(9.3+(i%3)*.3),z=-16+Math.floor(i/2)*6;box(x,.65,z,1.3,1.3,1.3,i%2?rust:dark)}
  const ambient=new THREE.PointLight(0x9bb3ac,.55,28);ambient.position.set(0,5,8);scene.add(ambient);
+ // The Forge Stalker waits in the furnace smoke
+ stalker=new THREE.Group();
+ const bodyMat=mat(0x171a18,.95),eyeMat=new THREE.MeshBasicMaterial({color:0xff3b16});
+ const torso=new THREE.Mesh(new THREE.BoxGeometry(.9,1.8,.48),bodyMat);torso.position.y=2.1;stalker.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),bodyMat);head.position.set(0,3.25,0);stalker.add(head);
+ for(const x of [-.16,.16]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.065,8,8),eyeMat);eye.position.set(x,3.28,-.34);stalker.add(eye)}
+ for(const x of [-.34,.34]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.22,1.4,.25),bodyMat);leg.position.set(x,.7,0);stalker.add(leg);const arm=new THREE.Mesh(new THREE.BoxGeometry(.2,1.65,.22),bodyMat);arm.position.set(x*1.9,2.05,-.02);arm.rotation.z=x<0?-.12:.12;stalker.add(arm)}
+ stalker.position.set(0,0,-13);scene.add(stalker);
+ const stalkerGlow=new THREE.PointLight(0xff2410,1.1,5);stalkerGlow.position.set(0,3.2,-13.3);scene.add(stalkerGlow);
 }
 function sixty(){return 60}
 function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
@@ -84,7 +93,14 @@ function blocked(x,z){for(const b of blockers){if(Math.abs(x-b.x)<b.hx+.38&&Math
 function interact(){if(!started)return;const d=Math.hypot(camera.position.x,camera.position.z+19);if(d<5){objective.textContent='The blast door is sealed. Find the release lever.';say('The door mechanism groans. A manual release is somewhere in this hall.')}else say('Only the furnace answers. Keep moving.')}
 document.getElementById('use').addEventListener('click',interact);
 document.getElementById('enter').addEventListener('click',()=>{started=true;document.getElementById('start').style.display='none';say('The intake door slams shut behind you. Find a way deeper into the foundry.')});
-function update(dt){const forward=Math.max(-1,Math.min(1,-moveY+(held.f?1:0)-(held.b?1:0))),side=Math.max(-1,Math.min(1,moveX+(held.r?1:0)-(held.l?1:0)));if(forward||side){const norm=Math.hypot(forward,side)||1;const speed=(sprint?6.2:3.6)*dt;const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);const nx=player.x+(fx*forward+rx*side)/norm*speed,nz=player.z+(fz*forward+rz*side)/norm*speed;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz}camera.position.set(player.x,player.y,player.z);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
+function update(dt){
+ if(stalker){const dx=player.x-stalker.position.x,dz=player.z-stalker.position.z,dist=Math.hypot(dx,dz);
+  if(dist<15){if(!stalkerAwake){stalkerAwake=true;say('SOMETHING MOVED IN THE FURNACE SMOKE. RUN.');objective.textContent='The Forge Stalker is hunting you. Reach the sealed blast door.'}
+   if(dist>1.45){stalker.position.x+=dx/dist*1.05*dt;stalker.position.z+=dz/dist*1.05*dt;stalker.rotation.y=Math.atan2(dx,dz)}
+   else{say('IT FOUND YOU. The Stalker retreats into the smoke… for now.');player.x=0;player.z=10;stalker.position.set(0,0,-13);stalkerAwake=false;objective.textContent='Find a way into the foundry.'}
+  }
+ }
+ const forward=Math.max(-1,Math.min(1,-moveY+(held.f?1:0)-(held.b?1:0))),side=Math.max(-1,Math.min(1,moveX+(held.r?1:0)-(held.l?1:0)));if(forward||side){const norm=Math.hypot(forward,side)||1;const speed=(sprint?6.2:3.6)*dt;const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);const nx=player.x+(fx*forward+rx*side)/norm*speed,nz=player.z+(fz*forward+rz*side)/norm*speed;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz}camera.position.set(player.x,player.y,player.z);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
 let prev=performance.now();function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-prev)/1000,.04);prev=now;if(started)update(dt);if(renderer)renderer.render(scene,camera)}
 try{build();requestAnimationFrame(loop)}catch(err){document.getElementById('objective').textContent='The 3D scene could not start. Check that your browser has WebGL enabled.';console.error(err)}
 })();
