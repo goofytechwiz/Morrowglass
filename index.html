@@ -37,7 +37,7 @@
  <div id="objective"><small>YOUR INVESTIGATION</small><div id="task">Find the estate ledger near the entrance.</div></div>
  <div id="cross"></div><div id="prompt"></div><div id="toast"></div>
  <div id="stick"><div id="knob"></div></div>
- <div id="actions"><button class="action" id="light">🔦 LIGHT ON</button><button class="action" id="scan">RIFT SCAN</button><button class="action" id="run">SPRINT</button><button class="action" id="interact">INTERACT</button></div>
+ <div id="actions"><button class="action" id="light">🔦 LIGHT ON</button><button class="action" id="scan">RIFT SCAN</button><button class="action" id="capture">SOULCASTER</button><button class="action" id="run">SPRINT</button><button class="action" id="interact">INTERACT</button></div>
 </div>
 <div id="splash"><div id="card">
  <div id="eyebrow">A 15-CHAPTER SUPERNATURAL ADVENTURE</div>
@@ -140,7 +140,7 @@ function build(){
  $("loading").style.display="none";$("start").disabled=false;$("start").textContent="ENTER ASHCROFT ESTATE";ready=true;
 }
 function toggleLight(){torchOn=!torchOn;camera.userData.torch.visible=torchOn;camera.userData.glow.visible=torchOn;$("light").textContent=torchOn?"🔦 LIGHT ON":"🔦 LIGHT OFF";toast(torchOn?"The flashlight beam cuts through the dust.":"You are left with the estate's weak wall lights.");}
-$("light").addEventListener("click",toggleLight);$("scan").addEventListener("click",scan);$("interact").addEventListener("click",interact);$("run").addEventListener("pointerdown",e=>{e.preventDefault();sprinting=true});["pointerup","pointercancel","pointerleave"].forEach(ev=>$("run").addEventListener(ev,()=>sprinting=false));
+$("light").addEventListener("click",toggleLight);$("scan").addEventListener("click",scan);$("capture").addEventListener("click",capture);$("interact").addEventListener("click",interact);$("run").addEventListener("pointerdown",e=>{e.preventDefault();sprinting=true});["pointerup","pointercancel","pointerleave"].forEach(ev=>$("run").addEventListener(ev,()=>sprinting=false));
 $("stick").addEventListener("pointerdown",e=>{e.preventDefault();stickId=e.pointerId;$("stick").setPointerCapture(e.pointerId);steer(e)});$("stick").addEventListener("pointermove",e=>{if(e.pointerId===stickId)steer(e)});$("stick").addEventListener("pointerup",()=>resetStick());$("stick").addEventListener("pointercancel",()=>resetStick());
 function steer(e){const r=$("stick").getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy),m=40;if(l>m){dx=dx/l*m;dy=dy/l*m}moveX=dx/m;moveY=dy/m;$("knob").style.transform="translate("+dx+"px,"+dy+"px)"}
 function resetStick(){moveX=moveY=0;$("knob").style.transform="translate(0,0)";stickId=null}
