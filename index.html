@@ -86,7 +86,7 @@ function buildWorld(){
  // Fuse label and overhead task lamp.
  addBox(-8,2.05,-19.62,.75,.12,.05,paint,false);addLight(0xffbd72,1.8,7,-8,3,-19);
  // Breaker panel on the right wall of the main corridor.
- const panel=addBox(9.9,1.75,-2, .28,1.7,1.25,rust,false);panel.rotation.y=Math.PI/2;addTarget(panel,"USE BREAKER",()=>{if(!hasFuse){toast("The breaker is missing its main fuse.");return}if(!powerOn){powerOn=true;$("objective").textContent="Objective: Reach the blast door at the far end of the intake.";toast("Power restored. The blast door is unlocking.");exitLamp.material=material(0x52c77a,.3);exitLamp.material.emissive=new THREE.Color(0x174b2c);exitLamp.material.emissiveIntensity=1.2;door.rotation.y=-.95;door.position.x=3.1;exitOpen=true}else toast("The breaker is already live.")});
+ const panel=addBox(9.9,1.75,-2, .28,1.7,1.25,rust,false);panel.rotation.y=Math.PI/2;addTarget(panel,"USE BREAKER",()=>{if(!hasFuse){toast("The breaker is missing its main fuse.");return}if(!powerOn){powerOn=true;$("objective").textContent="Objective: Reach the blast door at the far end of the intake.";toast("Power restored. The blast door is unlocking.");exitLamp.material=material(0x52c77a,.3);exitLamp.material.emissive=new THREE.Color(0x174b2c);exitLamp.material.emissiveIntensity=1.2}else toast("The breaker is already live.")});
  const panelLight=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.12),material(0x9c3027,.3));panelLight.position.set(9.68,2.25,-2);scene.add(panelLight);
  // Exit door with a visible, moving leaf.
  addBox(0,3,-23.55,7,.3,.5,steel,false);
