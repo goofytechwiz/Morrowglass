@@ -54,7 +54,7 @@ let hasFuse=false,powerOn=false,exitOpen=false,toastTimer=0,lastPrompt="";
 const player={x:0,y:1.68,z:8.5},colliders=[],targets=[];
 const held={w:false,s:false,a:false,d:false};
 const toast=t=>{$("toast").textContent=t;$("toast").style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",3000)};
-function material(color,roughness,metalness){return new THREE.MeshStandardMaterial({color:color,roughness:roughness===undefined?.82:roughness,metalness:metalness||0})}
+function material(color,roughness,metalness){return new THREE.MeshStandardMaterial({color:color,roughness:roughness===undefined ? 0.82 : roughness,metalness:metalness||0})}
 function addBox(x,y,z,w,h,d,mat,solid=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);scene.add(m);if(solid)colliders.push({x:x,z:z,hx:w/2,hz:d/2});return m}
 function addLight(color,intensity,range,x,y,z){const l=new THREE.PointLight(color,intensity,range);l.position.set(x,y,z);scene.add(l);return l}
 function addTarget(mesh,label,action){mesh.userData.target=true;mesh.userData.label=label;mesh.userData.action=action;targets.push(mesh);return mesh}
@@ -68,7 +68,7 @@ function buildWorld(){
  // Main intake hall, deliberately open down the centre for reliable movement.
  addBox(0,-.35,-4,22,.7,42,concrete,false);
  addBox(-11,3.5,-4,.65,7,42,wall);addBox(11,3.5,-4,.65,7,42,wall);
- addBox(0,3.5,-24,22,7,.65,wall);addBox(0,3.5,16,22,7,.65,wall);
+ addBox(-7,3.5,-24,8,7,.65,wall);addBox(7,3.5,-24,8,7,.65,wall);addBox(0,6.35,-24,6,1.3,.65,wall);addBox(0,3.5,16,22,7,.65,wall);
  // Ceiling beams and industrial roof structure.
  for(let z=-21;z<=12;z+=5){addBox(0,6.65,z,21,.35,.45,steel,false);for(let x of [-9,9])addBox(x,3.5,z,.42,7,.42,steel)}
  for(let x of [-5,-2,2,5]){const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,34,10),steel);pipe.rotation.x=Math.PI/2;pipe.position.set(x,6.1,-4);scene.add(pipe)}
@@ -90,7 +90,7 @@ function buildWorld(){
  const panelLight=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.12),material(0x9c3027,.3));panelLight.position.set(9.68,2.25,-2);scene.add(panelLight);
  // Exit door with a visible, moving leaf.
  addBox(0,3,-23.55,7,.3,.5,steel,false);
- const door=addBox(0,2.5,-23.3,5.8,5,.35,dark,false);door.userData.isDoor=true;addTarget(door,"INSPECT BLAST DOOR",()=>{if(!powerOn){toast("No power. The blast door is sealed.");return}if(!exitOpen){exitOpen=true;door.position.x=3.1;toast("The blast door grinds open.")}else{toast("The way out is open. Chapter 01 complete.");$("objective").textContent="Chapter 01 complete: The Intake. The nightmare begins below.";started=false;$("start").style.display="grid";$("panel").querySelector("h1").innerHTML="CHAPTER 01<br>COMPLETE";$("panel").querySelector("p").textContent="You forced the intake door open. Something far below has heard you."; $("enter").textContent="RETURN TO THE INTAKE";}});
+ const door=addBox(0,2.5,-23.3,5.8,5,.35,dark,false);const doorBlock={x:0,z:-23.3,hx:2.9,hz:.175};colliders.push(doorBlock);door.userData.isDoor=true;addTarget(door,"INSPECT BLAST DOOR",()=>{if(!powerOn){toast("No power. The blast door is sealed.");return}if(!exitOpen){exitOpen=true;door.position.x=3.1;const bi=colliders.indexOf(doorBlock);if(bi>=0)colliders.splice(bi,1);toast("The blast door grinds open. Move through it.");$("objective").textContent="Objective: Pass through the open blast door."}else toast("The exit is open. Keep moving.")});
  const exitLamp=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),material(0x9b3027,.3));exitLamp.position.set(0,5.7,-22.7);scene.add(exitLamp);addLight(0xff7139,1.4,7,0,5.5,-21.8);
  // Floor markings, drains, grates and restrained set dressing.
  for(let z=-21;z<=10;z+=4){addBox(0,.012,z,5,.02,.045,paint,false);for(let x of [-9.6,9.6])addBox(x,.02,z,.12,.03,1.2,steel,false)}
@@ -123,7 +123,7 @@ document.addEventListener("mouseup",()=>mouseLook=false);
 function update(dt){
  let f=Math.max(-1,Math.min(1,-moveY+(held.w?1:0)-(held.s?1:0))),s=Math.max(-1,Math.min(1,moveX+(held.d?1:0)-(held.a?1:0)));
  if(f||s){const n=Math.hypot(f,s)||1,spd=(sprinting?5.5:3.15)*dt,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);const nx=player.x+(fx*f+rx*s)/n*spd,nz=player.z+(fz*f+rz*s)/n*spd;if(!collides(nx,player.z))player.x=nx;if(!collides(player.x,nz))player.z=nz}
- camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;updatePrompt();
+ if(exitOpen&&player.z < -25){started=false;toast("CHAPTER 01 COMPLETE");$("objective").textContent="Chapter 01 complete: The Intake. Something below has heard you.";$("start").style.display="grid";$("panel").querySelector("h1").innerHTML="CHAPTER 01<br>COMPLETE";$("panel").querySelector("p").textContent="You escaped the intake. The nightmare is waiting below.";$("enter").textContent="PLAY AGAIN";}camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;updatePrompt();
 }
 let previous=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.04);previous=now;if(started)update(dt);renderer.render(scene,camera)}
 $("enter").addEventListener("click",()=>{if(!scene)return;started=true;$("start").style.display="none";toast("Find the replacement fuse in the maintenance room.");});
