@@ -79,7 +79,7 @@ function room(){
  // Foyer balcony rail and upper gallery.
  box(scene,0,4.2,-15,20,.25,.3,wood,true);box(scene,-9,3.8,-15,.25,.8,.25,gold);box(scene,9,3.8,-15,.25,.8,.25,gold);
  // Staircase rises at the rear wall, split flights with landings.
- for(let i=0;i<10;i++){const h=.35+i*.32;box(scene,-5.2, h/2, -13+i*.65,3.3,h,.72,wood,true);box(scene,5.2,h/2,-13+i*.65,3.3,h,.72,wood,true)}
+ for(let i=0;i<10;i++){const y=.18+i*.32,z=-13+i*.65;box(scene,-5.2,y,z,3.3,.36,.72,wood,true);box(scene,5.2,y,z,3.3,.36,.72,wood,true);box(scene,-5.2,y+.19,z-.02,2.95,.035,.55,trim);box(scene,5.2,y+.19,z-.02,2.95,.035,.55,trim)}
  box(scene,0,3.55,-6.5,4,.35,3.2,wood,true);
  // Side hall doors, frames and darkened rooms beyond.
  for(const x of [-12,12]){box(scene,x,2.1,-1,1.5,4.2,.24,darkWood,true);box(scene,x,2.1,-1,.12,4.4,.32,gold);box(scene,x,4.35,-1,1.8,.18,.36,trim)}
@@ -111,6 +111,103 @@ function room(){
  // Loose debris and furniture, placed clear of main walking route.
  for(const [x,z] of [[-11,-5],[11,-13],[-11,11],[9,8]]){box(scene,x,.55,z,1.4,1.1,1.2,wood);box(scene,x,.12,z,.1,.24,1.25,trim)}
 }
+
+function makeSurfaceTexture(kind){
+ const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");
+ if(kind==="marble"){
+  g.fillStyle="#5b5954";g.fillRect(0,0,256,256);
+  for(let y=0;y<256;y+=64)for(let x=0;x<256;x+=64){g.fillStyle=(x/64+y/64)%2?"#66635c":"#77736a";g.fillRect(x+2,y+2,60,60);g.strokeStyle="#aaa18f";g.lineWidth=2;g.strokeRect(x+2,y+2,60,60);g.strokeStyle="#3e403e";g.lineWidth=1;g.beginPath();g.moveTo(x+8,y+48);g.bezierCurveTo(x+24,y+12,x+36,y+58,x+56,y+14);g.stroke()}
+ }else if(kind==="wood"){
+  g.fillStyle="#38291f";g.fillRect(0,0,256,256);
+  for(let y=0;y<256;y+=8){g.strokeStyle=y%24?"#4b382a":"#211a15";g.lineWidth=y%24?1:2;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(70,y-4,150,y+5,256,y-2);g.stroke()}
+  for(let i=0;i<35;i++){g.strokeStyle="rgba(12,9,7,.22)";g.beginPath();g.ellipse(Math.random()*256,Math.random()*256,4+Math.random()*17,2+Math.random()*5,0,0,Math.PI*2);g.stroke()}
+ }else{
+  g.fillStyle="#77746d";g.fillRect(0,0,256,256);
+  for(let i=0;i<18000;i++){const v=Math.floor(80+Math.random()*90);g.fillStyle="rgba("+v+","+v+","+(v-4)+",.18)";g.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}
+ }
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;
+ t.repeat.set(kind==="marble"?7:3,kind==="marble"?10:3);return t;
+}
+function joinBar(parent,a,b,r,material){
+ const d=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),10),material);
+ o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());o.castShadow=true;parent.add(o);return o;
+}
+function addEstateArchitecture(){
+ stone.map=makeSurfaceTexture("marble");stone.needsUpdate=true;
+ wood.map=makeSurfaceTexture("wood");wood.needsUpdate=true;
+ trim.map=makeSurfaceTexture("wood");trim.needsUpdate=true;
+ for(const side of [-1,1]){
+  for(let z=-19;z<=11;z+=5){
+   const x=side*14.48;
+   box(scene,x,1.45,z,.16,2.75,3.65,wood);
+   box(scene,x-side*.1,1.45,z,.07,2.48,3.35,trim);
+   box(scene,x-side*.15,.16,z,.18,.24,3.9,gold);
+   box(scene,x-side*.15,2.82,z,.18,.22,3.9,gold);
+   for(const dz of [-1.65,1.65])box(scene,x-side*.17,1.45,z+dz,.16,2.7,.13,gold);
+  }
+  for(const z of [-17,-8,1,10]){
+   const x=side*10.25;
+   cyl(scene,x,3.85,z,.54,.66,7.7,trim,24);
+   cyl(scene,x,.35,z,.88,.88,.38,wood,24);cyl(scene,x,.62,z,.72,.72,.18,gold,24);
+   cyl(scene,x,7.55,z,.82,.82,.32,wood,24);cyl(scene,x,7.78,z,.96,.96,.16,gold,24);
+   for(let k=0;k<8;k++){const a=k*Math.PI/4;cyl(scene,x+Math.cos(a)*.51,3.9,z+Math.sin(a)*.51,.035,.035,6.55,gold,8)}
+  }
+ }
+ for(const side of [-1,1]){
+  const x0=side*9.1,x1=side*.8,z=-15;
+  joinBar(scene,new THREE.Vector3(x0,4.8,z),new THREE.Vector3(x1,4.8,z),.095,wood);
+  for(let i=0;i<22;i++){const x=x0+(x1-x0)*i/21;cyl(scene,x,4.48,z,.065,.085,.62,trim,10);cyl(scene,x,4.48,z,.095,.095,.09,gold,10)}
+  box(scene,(x0+x1)/2,4.12,z,.2,.18,.5,gold);
+ }
+ for(const side of [-1,1]){
+  for(const lane of [-1,1]){
+   const x=side*5.2+lane*1.45;
+   const a=new THREE.Vector3(x,.7,-13.25),b=new THREE.Vector3(x,3.65,-6.8);
+   joinBar(scene,a,b,.105,wood);joinBar(scene,a.clone().add(new THREE.Vector3(0,.12,0)),b.clone().add(new THREE.Vector3(0,.12,0)),.035,gold);
+   for(let i=0;i<10;i++){const z=-12.9+i*.64,y=.52+i*.32;cyl(scene,x,y+.2,z,.045,.055,.42,trim,10);cyl(scene,x,y+.42,z,.075,.075,.08,gold,10)}
+  }
+  box(scene,side*5.2,.385,-10,1.5,.035,5.7,mat(0x4a2523,.98));
+ }
+ for(let z=-20;z<=10;z+=5){
+  for(let x=-12;x<=12;x+=6){
+   box(scene,x,7.92,z,5.6,.13,.13,trim);box(scene,x,7.92,z,.13,.13,4.6,trim);
+   box(scene,x,7.84,z,5.25,.07,4.25,darkWood);
+  }
+ }
+ for(const side of [-1,1]){
+  for(const z of [-12,-3,6]){
+   const x=side*14.35;
+   box(scene,x,4.8,z,.18,2.7,2.0,gold);box(scene,x-side*.1,4.8,z,.08,2.45,1.76,darkWood);
+   box(scene,x-side*.16,4.8,z,.045,2.22,1.55,mat(0x3d403b,.95));
+   for(const dz of [-.92,.92])sphere(scene,x-side*.2,4.8,z+dz,.09,gold);
+  }
+ }
+ const leather=mat(0x30221d,.82),agedBrass=mat(0x9b7948,.42,.65);
+ function settee(x,z,rot=0){
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
+  box(g,0,.62,0,2.5,.48,.88,leather);box(g,0,1.05,-.32,2.5,.95,.22,leather);
+  for(const sx of [-1,1]){box(g,sx*1.18,.78,0,.2,.7,.9,wood);box(g,sx*1.18,.98,0,.25,.18,.95,leather);cyl(g,sx*1.05,.18,.28,.07,.07,.35,agedBrass,8)}
+  for(const sx of [-.72,.72])box(g,sx,.9,.02,.62,.18,.62,mat(0x49312a,.9));
+ }
+ settee(-11,3,Math.PI/2);settee(11,-7,-Math.PI/2);
+ for(const [x,z] of [[-12,6],[12,-10]]){
+  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+  cyl(g,0,.65,0,.58,.68,.18,wood,20);cyl(g,0,.55,0,.12,.12,.2,gold,12);
+  for(const a of [0,2.1,4.2]){const leg=cyl(g,Math.cos(a)*.4,.27,Math.sin(a)*.4,.055,.08,.55,trim,8);leg.rotation.z=.12}
+  cyl(g,0,1.35,0,.06,.06,1.25,agedBrass,10);
+  const shade=new THREE.Mesh(new THREE.CylinderGeometry(.24,.42,.35,16,1,true),mat(0x9a7950,.8,0,{transparent:true,opacity:.85}));shade.position.y=2.05;g.add(shade);
+  sphere(g,0,1.85,0,.1,mat(0xffd39a,.2,0,{emissive:0xffa54a,emissiveIntensity:.8}));
+  const l=new THREE.PointLight(0xffb86b,2.1,6,2);l.position.y=1.9;g.add(l);
+ }
+ for(const side of [-1,1]){
+  box(scene,side*14.5,.28,-4,.18,.28,37,gold);box(scene,side*14.5,2.35,-4,.18,.12,37,trim);
+  box(scene,side*14.5,3.02,-4,.18,.1,37,gold);
+ }
+ const c=new THREE.Group();c.position.set(0,6.6,-15);scene.add(c);cyl(c,0,.65,0,.1,.1,1.3,agedBrass);
+ for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*1.5,z=Math.sin(a)*1.5;joinBar(c,new THREE.Vector3(0,.3,0),new THREE.Vector3(x,-.25,z),.035,agedBrass);sphere(c,x,-.34,z,.13,mat(0xffd29a,.2,0,{emissive:0xffa94f,emissiveIntensity:.7}))}
+ const light=new THREE.PointLight(0xffb96e,16,16,2);light.position.y=.1;c.add(light);
+}
+
 function spawnGhost(){
  if(ghost)return;
  ghost=new THREE.Group();ghost.position.set(0,0,-10);scene.add(ghost);
@@ -133,7 +230,7 @@ function build(){
  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,100);camera.position.set(0,1.68,10.8);scene.add(camera);
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.insertBefore(renderer.domElement,document.body.firstChild);
  scene.add(new THREE.HemisphereLight(0x9da9a5,0x26221e,.68));const moon=new THREE.DirectionalLight(0x8da5a4,.72);moon.position.set(-10,18,8);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.camera.left=-22;moon.shadow.camera.right=22;moon.shadow.camera.top=22;moon.shadow.camera.bottom=-22;scene.add(moon);
- room();setupFlashlight();
+ room();addEstateArchitecture();setupFlashlight();
  // Floating dust motes catch the light without obscuring the room.
  const n=280,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*28;pos[i*3+1]=Math.random()*7;pos[i*3+2]=(Math.random()-.5)*36-4}
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(pos,3));const dust=new THREE.Points(geo,new THREE.PointsMaterial({color:0xd2c5a6,size:.025,transparent:true,opacity:.5,depthWrite:false}));scene.add(dust);
