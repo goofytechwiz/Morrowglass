@@ -10,28 +10,29 @@
 #hint{position:absolute;top:16px;right:14px;font-size:9px;letter-spacing:.15em;color:#d5b99d}
 #cross{position:absolute;left:50%;top:50%;width:8px;height:8px;border:1px solid #eee9;border-radius:50%;transform:translate(-50%,-50%)}
 #toast{position:absolute;left:50%;bottom:23%;transform:translateX(-50%);background:#121615eF;border:1px solid #bda58a;padding:12px 16px;border-radius:8px;max-width:85vw;text-align:center;font-size:13px;display:none}
-#movePad{position:absolute;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:148px;height:140px;pointer-events:auto}
-.mv{position:absolute;width:46px;height:46px;border:1px solid #d9c5ad99;border-radius:12px;background:#171c1bd9;color:#fff;font-size:20px;touch-action:none}
-#f{left:51px;top:0}#b{left:51px;top:94px}#l{left:0;top:47px}#r{left:102px;top:47px}
+#stickBase{position:absolute;left:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:142px;height:142px;border-radius:50%;border:2px solid #d9c5ad99;background:#11191788;box-shadow:inset 0 0 24px #0008;pointer-events:auto;touch-action:none}
+#stickBase:before{content:"";position:absolute;inset:22px;border:1px solid #d9c5ad44;border-radius:50%}
+#stickKnob{position:absolute;left:43px;top:43px;width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#d9c4a8,#8e745a);border:2px solid #f0dfc8;box-shadow:0 4px 14px #0009;pointer-events:none}
+#stickLabel{position:absolute;left:0;right:0;bottom:-20px;text-align:center;font-size:8px;letter-spacing:.15em;color:#d9c5ad;opacity:.8}
 #buttons{position:absolute;right:15px;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;gap:9px;pointer-events:auto}
 .act{height:58px;min-width:62px;padding:0 12px;border-radius:15px;border:1px solid #d9c5ad99;background:#171c1be8;color:#fff;font-weight:800;font-size:10px;letter-spacing:.08em;touch-action:none}
 #start{position:fixed;inset:0;z-index:4;display:grid;place-items:center;padding:22px;text-align:center;background:radial-gradient(ellipse at 50% 45%,#59402e 0,#252622 38%,#111716 100%)}
 #panel{width:min(460px,100%);padding:28px 22px;border:1px solid #c3a88b77;background:#121817e8;box-shadow:0 20px 80px #000b;border-radius:14px}
 #panel small{letter-spacing:.3em;color:#d2b18e;font-size:9px}h1{font-size:clamp(28px,8vw,48px);line-height:1.05;letter-spacing:.09em;margin:14px 0;color:#eee4d5}#panel p{font-size:13px;line-height:1.6;color:#c9c8bd;margin:18px 0 22px}
 #enter{border:0;background:#b98b5c;color:#171512;padding:15px 25px;border-radius:7px;font-weight:900;letter-spacing:.13em}#panel .note{display:block;margin-top:15px;font-size:9px;letter-spacing:.08em;color:#aaa99e}
-@media(min-width:800px){#movePad{left:28px;bottom:25px}#buttons{right:28px;bottom:25px}}
+@media(min-width:800px){#stickBase{left:30px;bottom:28px}#buttons{right:28px;bottom:25px}}
 </style></head>
 <body>
 <div id="hud"><div class="brand"><b>ESCAPE FROM THE NIGHTMARE FORGE</b><small>THE FORGE IS AWAKE</small></div><div id="objective">Find a way into the foundry.</div><div id="hint">SECTOR 01 · THE INTAKE</div><div id="cross"></div><div id="toast"></div>
-<div id="movePad"><button class="mv" id="f">▲</button><button class="mv" id="b">▼</button><button class="mv" id="l">◀</button><button class="mv" id="r">▶</button></div>
+<div id="stickBase"><div id="stickKnob"></div><div id="stickLabel">MOVE</div></div>
 <div id="buttons"><button class="act" id="sprint">SPRINT</button><button class="act" id="use">INTERACT</button></div></div>
-<div id="start"><div id="panel"><small>A FIRST-PERSON SURVIVAL HORROR EXPERIENCE</small><h1>ESCAPE FROM<br>THE NIGHTMARE FORGE</h1><p>You wake beneath an abandoned industrial complex. The furnaces are still burning. Something inside the foundry has learned how to hunt.</p><button id="enter">ENTER THE FORGE</button><span class="note">MOBILE: DIRECTION PAD TO MOVE · DRAG THE SCREEN TO LOOK</span></div></div>
+<div id="start"><div id="panel"><small>A FIRST-PERSON SURVIVAL HORROR EXPERIENCE</small><h1>ESCAPE FROM<br>THE NIGHTMARE FORGE</h1><p>You wake beneath an abandoned industrial complex. The furnaces are still burning. Something inside the foundry has learned how to hunt.</p><button id="enter">ENTER THE FORGE</button><span class="note">MOBILE: LEFT THUMB JOYSTICK TO MOVE · DRAG RIGHT SIDE TO LOOK</span></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 (()=>{'use strict';
 const toast=document.getElementById('toast'),objective=document.getElementById('objective');
 let scene,camera,renderer,clock,started=false,toastTimer=0,locked=false;
-const held={f:false,b:false,l:false,r:false};let sprint=false,yaw=0,pitch=0,velY=0;
+const held={f:false,b:false,l:false,r:false};let moveX=0,moveY=0,sprint=false,yaw=0,pitch=0,velY=0;
 const blockers=[],interactables=[];const player={x:0,y:1.7,z:10};
 function say(t){toast.textContent=t;toast.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display='none',3200)}
 function mat(color,rough=.85,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
@@ -66,19 +67,24 @@ function build(){
 function sixty(){return 60}
 function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
 addEventListener('resize',resize);
-function bind(id,key){const el=document.getElementById(id);const on=e=>{e.preventDefault();held[key]=true;el.setPointerCapture?.(e.pointerId)};const off=()=>held[key]=false;el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off)}
-bind('f','f');bind('b','b');bind('l','l');bind('r','r');
+const stick=document.getElementById('stickBase'),knob=document.getElementById('stickKnob');let stickPointer=null;
+function resetStick(){moveX=0;moveY=0;knob.style.transform='translate(0px,0px)';stickPointer=null}
+function steer(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=48,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}moveX=dx/max;moveY=dy/max;knob.style.transform='translate('+dx+'px,'+dy+'px)'}
+stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);steer(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer){e.preventDefault();steer(e)}});
+stick.addEventListener('pointerup',e=>{if(e.pointerId===stickPointer)resetStick()});
+stick.addEventListener('pointercancel',resetStick);stick.addEventListener('lostpointercapture',resetStick);
 const sprintBtn=document.getElementById('sprint');sprintBtn.addEventListener('pointerdown',e=>{e.preventDefault();sprint=true});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>sprintBtn.addEventListener(ev,()=>sprint=false));
 let lastX=0,lastY=0,looking=false;
 rendererlessTouchSetup();
-function rendererlessTouchSetup(){document.addEventListener('pointerdown',e=>{if(!started||e.target.closest('button')||e.pointerType==='mouse')return;looking=true;lastX=e.clientX;lastY=e.clientY});document.addEventListener('pointermove',e=>{if(!looking)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.004;pitch=Math.max(-1.25,Math.min(1.25,pitch-dy*.0035))});document.addEventListener('pointerup',()=>looking=false)}
+function rendererlessTouchSetup(){document.addEventListener('pointerdown',e=>{if(!started||e.pointerType==='mouse'||e.clientX<innerWidth*.40||e.target.closest('#stickBase,button'))return;looking=true;lastX=e.clientX;lastY=e.clientY;e.target.setPointerCapture?.(e.pointerId)});document.addEventListener('pointermove',e=>{if(!looking)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.0045;pitch=Math.max(-1.2,Math.min(1.2,pitch-dy*.0038))});document.addEventListener('pointerup',()=>looking=false);document.addEventListener('pointercancel',()=>looking=false)}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')held.f=true;if(k==='s'||k==='arrowdown')held.b=true;if(k==='a'||k==='arrowleft')held.l=true;if(k==='d'||k==='arrowright')held.r=true;if(k==='shift')sprint=true;if(k==='e')interact()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')held.f=false;if(k==='s'||k==='arrowdown')held.b=false;if(k==='a'||k==='arrowleft')held.l=false;if(k==='d'||k==='arrowright')held.r=false;if(k==='shift')sprint=false});
 function blocked(x,z){for(const b of blockers){if(Math.abs(x-b.x)<b.hx+.38&&Math.abs(z-b.z)<b.hz+.38)return true}return false}
 function interact(){if(!started)return;const d=Math.hypot(camera.position.x,camera.position.z+19);if(d<5){objective.textContent='The blast door is sealed. Find the release lever.';say('The door mechanism groans. A manual release is somewhere in this hall.')}else say('Only the furnace answers. Keep moving.')}
 document.getElementById('use').addEventListener('click',interact);
 document.getElementById('enter').addEventListener('click',()=>{started=true;document.getElementById('start').style.display='none';say('The intake door slams shut behind you. Find a way deeper into the foundry.')});
-function update(dt){const forward=(held.f?1:0)-(held.b?1:0),side=(held.r?1:0)-(held.l?1:0);if(forward||side){const speed=(sprint?6.2:3.6)*dt;const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);const nx=player.x+(fx*forward+rx*side)*speed,nz=player.z+(fz*forward+rz*side)*speed;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz}camera.position.set(player.x,player.y,player.z);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
+function update(dt){const forward=Math.max(-1,Math.min(1,-moveY+(held.f?1:0)-(held.b?1:0))),side=Math.max(-1,Math.min(1,moveX+(held.r?1:0)-(held.l?1:0)));if(forward||side){const norm=Math.hypot(forward,side)||1;const speed=(sprint?6.2:3.6)*dt;const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);const nx=player.x+(fx*forward+rx*side)/norm*speed,nz=player.z+(fz*forward+rz*side)/norm*speed;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz}camera.position.set(player.x,player.y,player.z);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
 let prev=performance.now();function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-prev)/1000,.04);prev=now;if(started)update(dt);if(renderer)renderer.render(scene,camera)}
 try{build();requestAnimationFrame(loop)}catch(err){document.getElementById('objective').textContent='The 3D scene could not start. Check that your browser has WebGL enabled.';console.error(err)}
 })();
