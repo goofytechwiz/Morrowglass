@@ -64,7 +64,7 @@ function buildWorld(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x252c29);scene.fog=new THREE.Fog(0x252c29,13, fortyFive());
  camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,90);camera.position.set(player.x,player.y,player.z);scene.add(camera);
  // Camera-mounted torch: focused spotlight plus a visible first-person flashlight.
- flashlightBeam=new THREE.SpotLight(0xc7e6d8,86,23,Math.PI/9,0.82,2);
+ flashlightBeam=new THREE.SpotLight(0xd5f0e4,112,29,Math.PI/8.5,0.78,1.7);
  flashlightTarget=new THREE.Object3D();flashlightTarget.position.set(0,0,-12);
  camera.add(flashlightBeam);camera.add(flashlightTarget);flashlightBeam.position.set(.17,-.13,-.28);flashlightBeam.target=flashlightTarget;
  flashlightBody=new THREE.Group();
@@ -149,7 +149,7 @@ function update(dt){
  if(f||s){const n=Math.hypot(f,s)||1,spd=(sprinting?5.5:3.15)*dt,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);const nx=player.x+(fx*f+rx*s)/n*spd,nz=player.z+(fz*f+rz*s)/n*spd;if(!collides(nx,player.z))player.x=nx;if(!collides(player.x,nz))player.z=nz}
  if(exitOpen&&player.z < -25){started=false;toast("CHAPTER 01 COMPLETE");$("objective").textContent="Chapter 01 complete: The Intake. Something below has heard you.";$("start").style.display="grid";$("panel").querySelector("h1").innerHTML="CHAPTER 01<br>COMPLETE";$("panel").querySelector("p").textContent="You escaped the intake. The nightmare is waiting below.";$("enter").textContent="PLAY AGAIN";}camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;updatePrompt();
 }
-let previous=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.04);previous=now;if(flashlightOn){const t=now*.001;const uneasyFlicker=.955+.025*Math.sin(t*13.7)+.018*Math.sin(t*37.1)+.012*Math.sin(t*5.3);flashlightBeam.intensity=86*uneasyFlicker;}if(started)update(dt);renderer.render(scene,camera)}
+let previous=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.04);previous=now;if(flashlightOn){const t=now*.001;const uneasyFlicker=.955+.025*Math.sin(t*13.7)+.018*Math.sin(t*37.1)+.012*Math.sin(t*5.3);flashlightBeam.intensity=112*uneasyFlicker;}if(started)update(dt);renderer.render(scene,camera)}
 $("enter").addEventListener("click",()=>{if(!scene)return;started=true;$("start").style.display="none";toast("Find the replacement fuse in the maintenance room.");});
 try{buildWorld();loadWarehouse();requestAnimationFrame(frame)}catch(err){$("objective").textContent="The 3D scene could not start. Please use a browser with WebGL enabled.";console.error(err)}
 })();
