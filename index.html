@@ -62,7 +62,7 @@ function addLight(color,intensity,range,x,y,z){const l=new THREE.PointLight(colo
 function addTarget(mesh,label,action){mesh.userData.target=true;mesh.userData.label=label;mesh.userData.action=action;targets.push(mesh);return mesh}
 function buildWorld(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x252c29);scene.fog=new THREE.Fog(0x252c29,13, fortyFive());
- camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,90);camera.position.set(player.x,player.y,player.z);
+ camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,90);camera.position.set(player.x,player.y,player.z);scene.add(camera);
  // Camera-mounted torch: focused spotlight plus a visible first-person flashlight.
  flashlightBeam=new THREE.SpotLight(0xffe4bd,72,27,Math.PI/7,0.58,1.35);
  flashlightTarget=new THREE.Object3D();flashlightTarget.position.set(0,0,-12);
