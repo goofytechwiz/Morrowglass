@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#111a1b">
-<title>WHITEOUT: THE DEAD FREQUENCY</title>
+<title>EXCAPE FROM THE NIGHTMARE FORGE</title>
 <style>
 :root{--ice:#c5d5d2;--amber:#d19a5e;--panel:rgba(8,15,17,.88)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10191b;color:#e4e9e5;font-family:Arial,Helvetica,sans-serif;touch-action:none}canvas{display:block}
@@ -41,7 +41,7 @@ h1{font-size:clamp(34px,9vw,54px);line-height:.91;letter-spacing:.045em;margin:1
 </head>
 <body>
 <div id="hud">
- <div id="header"><div><div id="gameName">WHITEOUT · THE DEAD FREQUENCY</div><span id="chapter">CHAPTER 01 · THE WEATHER STATION</span></div><div id="location">NORTH RIDGE<br>ALTITUDE 2,840 M</div></div>
+ <div id="header"><div><div id="gameName">EXCAPE FROM THE NIGHTMARE FORGE</div><span id="chapter">CHAPTER 01 · WHITEOUT: THE DEAD FREQUENCY</span></div><div id="location">NORTH RIDGE<br>ALTITUDE 2,840 M</div></div>
  <div id="objective"><small>CURRENT OBJECTIVE</small><div id="task">Reach the station and restore the emergency transmitter.</div></div>
  <div id="crosshair"></div><div id="prompt"></div><div id="message"></div>
  <div id="stick"><div id="knob"></div></div>
@@ -50,7 +50,7 @@ h1{font-size:clamp(34px,9vw,54px);line-height:.91;letter-spacing:.045em;margin:1
 <div id="loading">LOADING WEATHER STATION</div>
 <div id="splash"><div id="card">
  <div id="eyebrow">A CINEMATIC FIRST-PERSON HORROR EXPERIENCE</div>
- <h1>WHITEOUT:<br>THE DEAD<br>FREQUENCY</h1>
+ <h1>EXCAPE FROM THE<br>NIGHTMARE FORGE</h1><div style="font-size:10px;letter-spacing:.2em;color:#d6a36d;margin:0 0 12px">CHAPTER 01 · WHITEOUT: THE DEAD FREQUENCY</div>
  <div id="description">A storm has swallowed the mountain. The weather station is still transmitting — but the voice on the emergency channel is not asking for help. It is warning you not to come inside.</div>
  <div id="meta"><span>CHAPTER 01</span><span>NORTH RIDGE</span><span>NO SIGNAL</span></div>
  <button id="start" disabled>PREPARING THE STORM…</button>
@@ -175,7 +175,7 @@ function update(dt,now){
  if(signalSent&&player.z>18){started=false;$("eyebrow").textContent="CHAPTER 01 · SIGNAL SENT";$("description").textContent="The emergency signal is out. The answering voice is now coming from the station behind you."; $("start").textContent="RESTART THE NIGHT";$("splash").style.display="grid";}
 }
 let previous=performance.now();function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-previous)/1000,.04);previous=now;if(started)update(dt,now);renderer.render(scene,camera)}
-$("start").addEventListener("click",()=>{if(!ready)return;started=true;$("splash").style.display="none";message("Find the backup battery beside the transmitter console.");});
+$("start").addEventListener("click",()=>{if(!ready)return;if(signalSent){location.reload();return}started=true;$("splash").style.display="none";message("Find the backup battery beside the transmitter console.");});
 addEventListener("resize",()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 try{build();requestAnimationFrame(loop)}catch(e){console.error(e);$("description").textContent="The 3D game could not initialize on this device."}
 })();
