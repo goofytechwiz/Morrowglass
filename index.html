@@ -109,7 +109,6 @@ function loadWarehouse(){
   scene.background=new THREE.Color(0x171b19);scene.fog=new THREE.Fog(0x171b19,18, fiftyFive());
   toast("The abandoned foundry has loaded.");
  },undefined,err=>{console.warn("Warehouse asset could not load; retaining fallback environment.",err);});
- }catch(err){console.warn("GLTF loader unavailable; retaining fallback environment.",err)}
 }
 function fiftyFive(){return 55}
 function fortyFive(){return 45}
