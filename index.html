@@ -3,155 +3,170 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#111817">
-<title>ESCAPE FROM THE NIGHTMARE FORGE</title>
+<meta name="theme-color" content="#0c1110">
+<title>ESCAPE FROM THE NIGHTMARE FORGE — Chapter 01</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111817;color:#eee;font-family:Arial,system-ui,sans-serif;touch-action:none}canvas{display:block}
-#hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:15px;text-shadow:0 2px 8px #000}.brand b{font-size:11px;letter-spacing:.2em}.brand small{display:block;color:#c9a77f;font-size:9px;letter-spacing:.17em;margin-top:5px}
-#objective{position:absolute;top:58px;left:14px;max-width:76vw;padding:10px 12px;background:#101615d9;border:1px solid #c4a78366;border-radius:5px;font-size:12px;line-height:1.4}
-#sector{position:absolute;top:17px;right:14px;font-size:9px;letter-spacing:.16em;color:#d1b18c}
-#cross{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #e9e4d9aa;border-radius:50%;transform:translate(-50%,-50%)}
-#prompt{position:absolute;left:50%;top:57%;transform:translateX(-50%);padding:8px 12px;background:#0b100fe8;border:1px solid #b99a7455;border-radius:4px;font-size:11px;display:none;white-space:nowrap}
-#toast{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);max-width:86vw;padding:12px 16px;background:#101514f2;border:1px solid #b99a74;border-radius:5px;text-align:center;font-size:12px;display:none}
-#stick{position:absolute;left:18px;bottom:calc(24px + env(safe-area-inset-bottom));width:136px;height:136px;border:1px solid #d1b18c88;border-radius:50%;background:#11181799;pointer-events:auto;touch-action:none}
-#knob{position:absolute;left:42px;top:42px;width:50px;height:50px;border-radius:50%;background:linear-gradient(145deg,#d2b48e,#74604b);border:2px solid #e4d1b7;box-shadow:0 4px 12px #0009;pointer-events:none}
-#stick:after{content:"MOVE";position:absolute;left:0;right:0;bottom:-18px;text-align:center;color:#d1b18c;font-size:8px;letter-spacing:.18em}
-#actions{position:absolute;right:15px;bottom:calc(25px + env(safe-area-inset-bottom));display:flex;gap:7px;pointer-events:auto;align-items:center}
-.act{height:56px;min-width:58px;padding:0 9px;border:1px solid #c9ad8b99;border-radius:8px;background:#111817eF;color:#eee;font-weight:800;font-size:10px;letter-spacing:.1em;touch-action:none}
-#start{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:22px;text-align:center;background:radial-gradient(ellipse at 50% 40%,#4a4135 0,#222925 42%,#0c1211 100%)}
-#panel{width:min(470px,100%);padding:30px 23px;background:#101716ed;border:1px solid #b99a7466;box-shadow:0 25px 90px #000b;border-radius:8px}
-#panel small{color:#c8a77e;letter-spacing:.25em;font-size:9px}h1{font-size:clamp(28px,8vw,46px);line-height:1.02;letter-spacing:.09em;margin:16px 0;color:#eee5d8}#panel p{font-size:13px;line-height:1.65;color:#c7c8c0;margin:18px 0 23px}
-#enter{border:0;border-radius:4px;padding:15px 25px;background:#b68d60;color:#171512;font-weight:900;letter-spacing:.16em}
-#panel .help{display:block;margin-top:16px;color:#aaa99f;font-size:9px;line-height:1.5;letter-spacing:.08em}
-#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:3;transition:opacity .4s}
-@media(min-width:800px){#stick{left:28px;bottom:28px}#actions{right:28px;bottom:28px}}
+:root{--bone:#e6dfd0;--amber:#d69a60;--line:#9a806455;--glass:#101714d9}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090e0d;color:var(--bone);font-family:Arial,system-ui,sans-serif;touch-action:none}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+#topbar{position:absolute;top:calc(env(safe-area-inset-top) + 13px);left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start}
+#brand{font-size:10px;letter-spacing:.22em;font-weight:900;text-shadow:0 2px 12px #000}
+#chapter{display:block;margin-top:5px;color:#c69b72;font-size:8px;letter-spacing:.24em}
+#location{font-size:8px;letter-spacing:.18em;color:#d0b28e;text-align:right;padding:8px 10px;border:1px solid var(--line);background:#101512b8}
+#mission{position:absolute;top:70px;left:14px;width:min(260px,72vw);padding:11px 13px;background:var(--glass);border-left:2px solid var(--amber);box-shadow:0 8px 24px #0007}
+#mission small{font-size:8px;letter-spacing:.2em;color:#c69b72}
+#objective{font-size:12px;line-height:1.4;margin-top:6px}
+#reticle{position:absolute;left:50%;top:50%;width:9px;height:9px;transform:translate(-50%,-50%);border:1px solid #e7dfd2bb;border-radius:50%;box-shadow:0 0 8px #000}
+#hint{position:absolute;left:50%;top:57%;transform:translateX(-50%);display:none;padding:9px 13px;background:#0b100fee;border:1px solid #c69b7277;font-size:10px;letter-spacing:.08em;white-space:nowrap}
+#notice{position:absolute;left:50%;bottom:25%;transform:translateX(-50%);max-width:86vw;padding:10px 14px;background:#101714f2;border:1px solid #c69b72aa;font-size:11px;text-align:center;display:none}
+#controls{position:absolute;inset:0}
+#stick{position:absolute;left:20px;bottom:calc(32px + env(safe-area-inset-bottom));width:126px;height:126px;border:1px solid #d8c5a477;border-radius:50%;background:#0c1311a8;pointer-events:auto;touch-action:none}
+#stick:after{content:"MOVE";position:absolute;left:0;right:0;bottom:-18px;text-align:center;color:#c9aa84;font-size:8px;letter-spacing:.22em}
+#knob{position:absolute;left:38px;top:38px;width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#bfa17d,#554a3c);border:1px solid #e0c6a4;box-shadow:0 5px 15px #000b;pointer-events:none}
+#buttons{position:absolute;right:13px;bottom:calc(30px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.control{min-width:92px;height:43px;padding:0 12px;background:#111916eF;color:#e9e0d2;border:1px solid #b99a7777;border-radius:3px;font-size:9px;font-weight:800;letter-spacing:.13em;touch-action:none}
+#buttons .primary{background:#a9794d;color:#120f0b;border-color:#d7ad80}
+#splash{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:linear-gradient(180deg,#0b1110d9,#0b1110f5),radial-gradient(ellipse at 50% 42%,#77604a 0,#1a2420 58%,#080d0c 100%)}
+#splashCard{width:min(490px,100%);padding:clamp(22px,6vw,38px);background:#0b1210eF;border:1px solid #b7956c66;box-shadow:0 25px 100px #000d;position:relative}
+#splashCard:before{content:"";position:absolute;left:0;top:0;width:55px;height:2px;background:var(--amber)}
+#eyebrow{font-size:8px;letter-spacing:.3em;color:#c99a6c}
+h1{font-size:clamp(29px,8vw,49px);line-height:.98;letter-spacing:.055em;margin:17px 0 13px;color:#eee6d8}
+#subtitle{font-size:12px;line-height:1.7;color:#b9b8ad;max-width:370px}
+#chapterTag{margin:23px 0 15px;padding:12px 0;border-top:1px solid #9a806444;border-bottom:1px solid #9a806444;display:flex;justify-content:space-between;font-size:8px;letter-spacing:.17em;color:#c5ad91}
+#begin{width:100%;height:49px;border:0;background:#bd8b5b;color:#17120d;font-weight:900;letter-spacing:.2em;font-size:10px}
+#help{display:block;margin-top:14px;font-size:8px;line-height:1.7;letter-spacing:.08em;color:#888e85}
+#load{position:fixed;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);padding:13px 17px;background:#0c1311ee;border:1px solid #b7956c77;font-size:10px;letter-spacing:.1em;text-align:center;max-width:85vw}
+#load.hidden{display:none}
+@media(min-width:800px){#stick{left:28px;bottom:28px}#buttons{right:28px;bottom:28px;flex-direction:row}#mission{top:82px;left:22px}}
 </style>
 </head>
 <body>
 <div id="hud">
- <div class="brand"><b>ESCAPE FROM THE NIGHTMARE FORGE</b><small>CHAPTER 01 · THE INTAKE</small></div>
- <div id="sector">SUBLEVEL 00</div>
- <div id="objective">Objective: Find a replacement fuse in the maintenance room.</div>
- <div id="cross"></div><div id="prompt"></div><div id="toast"></div>
- <div id="stick"><div id="knob"></div></div>
- <div id="actions"><button class="act" id="flashlight" aria-pressed="true">🔦 LIGHT ON</button><button class="act" id="sprint">SPRINT</button><button class="act" id="use">INTERACT</button></div>
+ <div id="topbar"><div><div id="brand">NIGHTMARE FORGE</div><span id="chapter">ESCAPE FROM THE NIGHTMARE FORGE · CHAPTER 01</span></div><div id="location">THE LOWER WORKS<br>SECTOR 01</div></div>
+ <div id="mission"><small>YOUR OBJECTIVE</small><div id="objective">Find the maintenance key.</div></div>
+ <div id="reticle"></div><div id="hint"></div><div id="notice"></div>
+ <div id="controls"><div id="stick"><div id="knob"></div></div><div id="buttons"><button class="control" id="light">🔦 FLASHLIGHT ON</button><button class="control" id="run">SPRINT</button><button class="control primary" id="use">INTERACT</button></div></div>
 </div>
-<div id="fade"></div>
-<div id="start"><div id="panel">
- <small>A FIRST-PERSON SURVIVAL HORROR EXPERIENCE</small>
+<div id="load">PREPARING THE LOWER WORKS…</div>
+<div id="splash"><div id="splashCard">
+ <div id="eyebrow">A FIRST-PERSON SURVIVAL HORROR EXPERIENCE</div>
  <h1>ESCAPE FROM<br>THE NIGHTMARE FORGE</h1>
- <p>You regain consciousness inside an underground freight intake. The lift has stopped. Somewhere beyond the service corridor, the foundry is still running.</p>
- <button id="enter">BEGIN DESCENT</button>
- <span class="help">MOBILE: LEFT THUMB TO MOVE · DRAG THE RIGHT SIDE TO LOOK<br>DESKTOP: WASD MOVE · MOUSE LOOK · E INTERACT · F FLASHLIGHT · SHIFT SPRINT</span>
+ <div id="subtitle">The freight lift has delivered you to a sealed industrial complex. The machines are cold. The warning lights are still alive. Something deeper in the works has started moving.</div>
+ <div id="chapterTag"><span>CHAPTER 01</span><span>THE LOWER WORKS</span><span>01 / 05</span></div>
+ <button id="begin">ENTER THE FACILITY</button>
+ <span id="help">PHONE: LEFT THUMB TO MOVE · DRAG RIGHT SIDE TO LOOK<br>PC: WASD MOVE · MOUSE LOOK · E INTERACT · F FLASHLIGHT · SHIFT SPRINT</span>
 </div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-(function(){
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+(()=>{
 "use strict";
 const $=id=>document.getElementById(id);
-let scene,camera,renderer,clock,started=false,yaw=0,pitch=0,moveX=0,moveY=0,sprinting=false,flashlightOn=true,flashlightBeam,flashlightTarget,flashlightBody;
-let hasFuse=false,powerOn=false,exitOpen=false,toastTimer=0,lastPrompt="";
-const player={x:0,y:1.68,z:8.5},colliders=[],targets=[];
-const held={w:false,s:false,a:false,d:false};
-const toast=t=>{$("toast").textContent=t;$("toast").style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",3000)};
-function material(color,roughness,metalness){return new THREE.MeshStandardMaterial({color:color,roughness:roughness===undefined ? 0.82 : roughness,metalness:metalness||0})}
-function addBox(x,y,z,w,h,d,mat,solid=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);scene.add(m);if(solid)colliders.push({x:x,z:z,hx:w/2,hz:d/2});return m}
-function addLight(color,intensity,range,x,y,z){const l=new THREE.PointLight(color,intensity,range);l.position.set(x,y,z);scene.add(l);return l}
-function addTarget(mesh,label,action){mesh.userData.target=true;mesh.userData.label=label;mesh.userData.action=action;targets.push(mesh);return mesh}
-function buildWorld(){
- scene=new THREE.Scene();scene.background=new THREE.Color(0x252c29);scene.fog=new THREE.Fog(0x252c29,13, fortyFive());
- camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,90);camera.position.set(player.x,player.y,player.z);scene.add(camera);
- // Camera-mounted torch: focused spotlight plus a visible first-person flashlight.
- flashlightBeam=new THREE.SpotLight(0xe3fff2,185,42,Math.PI/6.5,0.62,1.25);
- flashlightTarget=new THREE.Object3D();flashlightTarget.position.set(0,0,-12);
- camera.add(flashlightBeam);camera.add(flashlightTarget);flashlightBeam.position.set(.17,-.13,-.28);flashlightBeam.target=flashlightTarget;
- flashlightBody=new THREE.Group();
- const torchMat=new THREE.MeshStandardMaterial({color:0x171a19,metalness:.72,roughness:.34});
- const torchBody=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.42,12),torchMat);torchBody.rotation.x=Math.PI/2;torchBody.position.set(.34,-.29,-.48);flashlightBody.add(torchBody);
- const torchHead=new THREE.Mesh(new THREE.CylinderGeometry(.095,.075,.12,16),new THREE.MeshStandardMaterial({color:0x343a37,metalness:.78,roughness:.25}));torchHead.rotation.x=Math.PI/2;torchHead.position.set(.34,-.29,-.25);flashlightBody.add(torchHead);
- const torchLens=new THREE.Mesh(new THREE.CircleGeometry(.071,16),new THREE.MeshBasicMaterial({color:0xc8eadc}));torchLens.position.set(.34,-.29,-.185);flashlightBody.add(torchLens);camera.add(flashlightBody);
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;document.body.insertBefore(renderer.domElement,document.body.firstChild);
- scene.add(new THREE.HemisphereLight(0x9ba69e,0x171613,.28));
- const key=new THREE.DirectionalLight(0xb9b09d,.32);key.position.set(-6,10,7);scene.add(key);
- const concrete=material(0x555750),wall=material(0x424944),dark=material(0x242b29),steel=material(0x65706b,.38,.72),rust=material(0x76533c,.78,.35),paint=material(0x8b7659),rubber=material(0x171b19);
- // Main intake hall, deliberately open down the centre for reliable movement.
- addBox(0,-.35,-4,22,.7,42,concrete,false);
- addBox(-11,3.5,-4,.65,7,42,wall);addBox(11,3.5,-4,.65,7,42,wall);
- addBox(-7,3.5,-24,8,7,.65,wall);addBox(7,3.5,-24,8,7,.65,wall);addBox(0,6.35,-24,6,1.3,.65,wall);addBox(0,3.5,16,22,7,.65,wall);
- // Ceiling beams and industrial roof structure.
- for(let z=-21;z<=12;z+=5){addBox(0,6.65,z,21,.35,.45,steel,false);for(let x of [-9,9])addBox(x,3.5,z,.42,7,.42,steel)}
- for(let x of [-5,-2,2,5]){const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,34,10),steel);pipe.rotation.x=Math.PI/2;pipe.position.set(x,6.1,-4);scene.add(pipe)}
- // Freight lift behind the player.
- addBox(0,1.4,12,7,.18,5,steel);addBox(-3.45,2.8,12,.18,2.8,5,rust);addBox(3.45,2.8,12,.18,2.8,5,rust);
- addBox(0,4.15,12,7,.18,5,steel,false);
- for(let x=-2.6;x<=2.6;x+=1.3){addBox(x,2.5,14.45,.08,2.5,.08,steel,false)}
- // Intake machinery on side walls, outside the walking lane.
- for(let z of [-16,-9,-2,5]){addBox(-8.8,1.7,z,2.5,3,2.3,dark);addBox(-8.8,3.25,z,2.8,.22,2.5,rust);addLight(0xff8b43,1.25,6,-8.4,2,z+1.4)}
- for(let z of [-13,-5,3]){addBox(8.8,1.45,z,2.5,2.5,2.3,steel);addBox(8.8,2.8,z,2.8,.2,2.5,rust)}
- // Maintenance room to the left, with a clear doorway at x=-5.5.
- addBox(-8,3,-20,6,.4,8,steel,false);addBox(-11,1.5,-20,.3,3,8,wall);addBox(-5,1.5,-22,.3,3,4,wall);addBox(-5,1.5,-17,.3,3,2,wall);
- addBox(-8,3,-16,6,.4,.3,steel,false);
- const fuseBox=addBox(-8,1.25,-20,1.05,1.25,.65,rust,false);addTarget(fuseBox,"TAKE FUSE",()=>{if(!hasFuse){hasFuse=true;$("objective").textContent="Objective: Return to the breaker panel and restore power.";toast("Replacement fuse collected.");fuseBox.material=material(0x292c29);fuseBox.scale.set(.72,.72,.72)}else toast("The fuse holder is empty.")});
- // Fuse label and overhead task lamp.
- addBox(-8,2.05,-19.62,.75,.12,.05,paint,false);addLight(0xffbd72,1.8,7,-8,3,-19);
- // Breaker panel on the right wall of the main corridor.
- const panel=addBox(9.9,1.75,-2, .28,1.7,1.25,rust,false);panel.rotation.y=Math.PI/2;addTarget(panel,"USE BREAKER",()=>{if(!hasFuse){toast("The breaker is missing its main fuse.");return}if(!powerOn){powerOn=true;$("objective").textContent="Objective: Reach the blast door at the far end of the intake.";toast("Power restored. The blast door is unlocking.");exitLamp.material=material(0x52c77a,.3);exitLamp.material.emissive=new THREE.Color(0x174b2c);exitLamp.material.emissiveIntensity=1.2}else toast("The breaker is already live.")});
- const panelLight=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.12),material(0x9c3027,.3));panelLight.position.set(9.68,2.25,-2);scene.add(panelLight);
- // Exit door with a visible, moving leaf.
- addBox(0,3,-23.55,7,.3,.5,steel,false);
- const door=addBox(0,2.5,-23.3,5.8,5,.35,dark,false);const doorBlock={x:0,z:-23.3,hx:2.9,hz:.175};colliders.push(doorBlock);door.userData.isDoor=true;addTarget(door,"INSPECT BLAST DOOR",()=>{if(!powerOn){toast("No power. The blast door is sealed.");return}if(!exitOpen){exitOpen=true;door.position.x=3.1;const bi=colliders.indexOf(doorBlock);if(bi>=0)colliders.splice(bi,1);toast("The blast door grinds open. Move through it.");$("objective").textContent="Objective: Pass through the open blast door."}else toast("The exit is open. Keep moving.")});
- const exitLamp=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),material(0x9b3027,.3));exitLamp.position.set(0,5.7,-22.7);scene.add(exitLamp);addLight(0xff7139,1.4,7,0,5.5,-21.8);
- // Floor markings, drains, grates and restrained set dressing.
- for(let z=-21;z<=10;z+=4){addBox(0,.012,z,5,.02,.045,paint,false);for(let x of [-9.6,9.6])addBox(x,.02,z,.12,.03,1.2,steel,false)}
- for(let x of [-1.6,1.6]){addBox(x,.025,-5,.08,.03,28,rubber,false)}
- for(let i=0;i<9;i++){const x=(i%2?1:-1)*9.5,z=-20+Math.floor(i/2)*5;addBox(x,.6,z,1.2,1.2,1.2,i%2?rust:dark)}
- addLight(0xffb16b,1.1,10,0,5,7);addLight(0x91a59d,.7,12,0,4,-12);
+let scene,camera,renderer,clock,started=false,worldReady=false,assetFailed=false;
+let yaw=0,pitch=0,moveX=0,moveY=0,sprinting=false,torchOn=true,beam,torchGroup;
+let keyFound=false,power=false,gateOpen=false,noticeTimer,lookPointer=null,lastLookX=0,lastLookY=0;
+const player={x:0,y:1.67,z:11.2},held={w:false,a:false,s:false,d:false},obstacles=[],targets=[];
+const toast=msg=>{$("notice").textContent=msg;$("notice").style.display="block";clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$("notice").style.display="none",2800)};
+const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+function box(parent,x,y,z,w,h,d,material,solid=false){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);if(solid)obstacles.push({x,z,hx:w/2,hz:d/2});return m}
+function cylinder(parent,x,y,z,r1,r2,length,material,rotX=Math.PI/2){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,length,12),material);m.position.set(x,y,z);m.rotation.x=rotX;parent.add(m);return m}
+function pointLight(x,y,z,color,intensity,distance){const l=new THREE.PointLight(color,intensity,distance,2);l.position.set(x,y,z);scene.add(l);return l}
+function target(mesh,label,action){mesh.userData.label=label;mesh.userData.action=action;targets.push(mesh);return mesh}
+function buildBase(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x18201d);scene.fog=new THREE.FogExp2(0x18201d,.027);
+ camera=new THREE.PerspectiveCamera(73,innerWidth/innerHeight,.08,85);camera.position.set(player.x,player.y,player.z);scene.add(camera);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;document.body.insertBefore(renderer.domElement,document.body.firstChild);
+ scene.add(new THREE.HemisphereLight(0xb6c0b5,0x201a14,.58));
+ const ambient=new THREE.DirectionalLight(0xd4c6ad,.34);ambient.position.set(-5,9,7);scene.add(ambient);
+ // Torch is attached to the camera, not the world, so the beam always follows the player's view.
+ beam=new THREE.SpotLight(0xe7f3df,230,39,Math.PI/6.2,.55,1.25);const aim=new THREE.Object3D();aim.position.set(0,0,-10);camera.add(beam,aim);beam.position.set(.08,-.08,-.15);beam.target=aim;
+ torchGroup=new THREE.Group();const black=mat(0x171b19,.28,.82),rim=mat(0x647068,.25,.8);
+ const grip=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.38,14),black);grip.rotation.x=Math.PI/2;grip.position.set(.31,-.29,-.46);torchGroup.add(grip);
+ const head=new THREE.Mesh(new THREE.CylinderGeometry(.09,.065,.13,16),rim);head.rotation.x=Math.PI/2;head.position.set(.31,-.29,-.23);torchGroup.add(head);
+ const lens=new THREE.Mesh(new THREE.CircleGeometry(.067,20),new THREE.MeshBasicMaterial({color:0xe4f4d9}));lens.position.set(.31,-.29,-.16);torchGroup.add(lens);camera.add(torchGroup);
+ // A simple floor is a visible safety fallback beneath the imported environment.
+ const floor=box(scene,0,-.34,-2,20,.55,30,mat(0x343b36),false);floor.receiveShadow=true;
 }
-function loadWarehouse(){
- const loader=new GLTFLoader();
- loader.load("https://tevy.dev/models/abandoned-warehouse/v2/lod0.glb",gltf=>{
-  const model=gltf.scene;model.scale.setScalar(.95);model.position.set(0,0,-3);scene.add(model);
-  model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;if(o.material){o.material.side=THREE.DoubleSide;o.material.needsUpdate=true}}});
-  scene.traverse(o=>{if(o.isMesh&&!targets.includes(o)&&!model.getObjectById(o.id))o.visible=false});
-  scene.background=new THREE.Color(0x171b19);scene.fog=new THREE.Fog(0x171b19,18, fiftyFive());
-  toast("The abandoned foundry has loaded.");
- },undefined,err=>{console.warn("Warehouse asset could not load; retaining fallback environment.",err);});
+function dressFacility(){
+ const steel=mat(0x4b5650,.42,.72),rust=mat(0x684632,.75,.35),dark=mat(0x202825,.82,.3),yellow=mat(0xb18a4d,.65,.18),concrete=mat(0x51554d,.92),rubber=mat(0x171b18,.9);
+ // Set dressing is kept against the edges so the central route stays navigable.
+ for(let z=8;z>-17;z-=5){
+  for(const x of [-8.7,8.7]){
+   box(scene,x,1.65,z,2.1,3.3,1.65,dark);
+   box(scene,x,3.36,z,2.35,.16,1.9,rust);
+   for(let k=0;k<3;k++){cylinder(scene,x-0.58+k*.58,1.7,z-.86,.09,.09,1.8,steel,0); }
+   pointLight(x,2.8,z-.9,0xffa45e,.85,5);
+  }
+ }
+ // Overhead pipes, trusses, and cable runs.
+ for(const x of [-5.6,-3.8,3.8,5.6]){cylinder(scene,x,6.3,-2,.12,.12,28,steel,Math.PI/2)}
+ for(let z=10;z>-17;z-=4){box(scene,0,7.1,z,19,.22,.28,steel);for(const x of [-9.2,9.2])box(scene,x,3.5,z,.28,7,.3,steel)}
+ // Floor drainage, grated channels, hazard stripes.
+ for(const x of [-1.45,1.45]){box(scene,x,.0,-2,.11,.035,27,rubber);for(let z=9;z>-16;z-=1.2)box(scene,x,.025,z,.09,.025,.04,yellow,false)}
+ for(let z=9;z>-17;z-=5){box(scene,0,.012,z,4.5,.025,.045,yellow,false)}
+ // Maintenance alcove on left.
+ box(scene,-8.2,3,-10,3.4,.22,7,steel);
+ box(scene,-9.85,1.4,-10,.22,2.8,7,concrete);
+ box(scene,-6.55,1.4,-12.6,.22,2.8,1.8,concrete);
+ box(scene,-6.55,1.4,-7.4,.22,2.8,1.8,concrete);
+ const keyCase=box(scene,-8.1,1.3,-10,.68,.9,.22,rust);
+ box(scene,-8.1,1.92,-9.86,.84,.1,.08,yellow,false);
+ target(keyCase,"TAKE MAINTENANCE KEY",()=>{if(keyFound){toast("The key cabinet is empty.");return}keyFound=true;keyCase.material=dark;keyCase.scale.set(.65,.55,.55);$("objective").textContent="Use the maintenance key on the control station.";toast("Maintenance key collected. Something clanged behind the wall.");});
+ pointLight(-8,3,-10,0xffbd79,2.2,7);
+ // Control station in the opposite bay.
+ const console=box(scene,8.7,1.5,-5,.65,1.45,1.1,steel);
+ const screen=box(scene,8.32,2.15,-5,.08,.42,.62,mat(0x8a3025,.3,.2));
+ target(console,"UNLOCK CONTROL STATION",()=>{if(!keyFound){toast("The control station is locked. Find its maintenance key.");return}if(!power){power=true;screen.material=mat(0x58ad79,.3,.1);screen.material.emissive=new THREE.Color(0x16502d);screen.material.emissiveIntensity=1.1;$("objective").textContent="Reach the freight gate at the far end.";toast("Control station online. Freight gate power restored.");}else toast("The station is already online.");});
+ // Large shutter at the far end.
+ box(scene,0,6.7,-16.4,19,.35,.55,steel);
+ const gate=box(scene,0,3.1,-16.1,6.4,5.8,.32,dark);
+ const gateBlock={x:0,z:-16.1,hx:3.2,hz:.18};obstacles.push(gateBlock);
+ target(gate,"INSPECT FREIGHT GATE",()=>{if(!power){toast("The freight gate has no power.");return}if(!gateOpen){gateOpen=true;gate.position.y=7.3;const i=obstacles.indexOf(gateBlock);if(i>=0)obstacles.splice(i,1);$("objective").textContent="Escape through the open freight gate.";toast("The gate rises with a long metallic shriek.");}else toast("The gate is open. Move through.");});
+ const lamp= new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),mat(0x9e3024,.35));lamp.position.set(0,6,-15.5);scene.add(lamp);pointLight(0,5.6,-14.8,0xff683b,1.8,8);
+ // Loose cable drums and broken pallets add scale without blocking the path.
+ for(let i=0;i<4;i++){const x=i%2?7.2:-7.2,z=5-i*5.2;const drum=cylinder(scene,x,.58,z,.55,.55,1.05,rust,0);drum.rotation.z=Math.PI/2;box(scene,x,.08,z+1.25,1.5,.16,1.1,woodMaterial(),false)}
 }
-function fiftyFive(){return 55}
-function fortyFive(){return 45}
-function collides(x,z){for(const b of colliders){if(Math.abs(x-b.x)<b.hx+.34&&Math.abs(z-b.z)<b.hz+.34)return true}return false}
-function rayTarget(){const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects(targets,false);return hits.length&&hits[0].distance<3.25?hits[0].object:null}
-function toggleFlashlight(){flashlightOn=!flashlightOn;flashlightBeam.visible=flashlightOn;flashlightBeam.intensity=flashlightOn?185:0;$("flashlight").textContent=flashlightOn?"🔦 LIGHT ON":"🔦 LIGHT OFF";$("flashlight").setAttribute("aria-pressed",String(flashlightOn));if(started)toast(flashlightOn?"Flashlight on. Watch the shadows.":"Flashlight off.");}
-$("flashlight").addEventListener("click",toggleFlashlight);
-function interact(){if(!started)return;const t=rayTarget();if(t&&t.userData.action){t.userData.action();return}toast("Nothing within reach. Look directly at an object to interact.")}
-$("use").addEventListener("click",interact);
-function updatePrompt(){const t=rayTarget();const p=$("prompt");if(t){p.textContent="E / INTERACT  ·  "+t.userData.label;p.style.display="block"}else p.style.display="none"}
-function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener("resize",resize);
+function woodMaterial(){return mat(0x514333,.95)}
+function loadEnvironment(){
+ const status=$("load");status.textContent="LOADING DETAILED WAREHOUSE ENVIRONMENT…";
+ new GLTFLoader().load("https://tevy.dev/models/abandoned-warehouse/v2/lod0.glb",gltf=>{
+  const model=gltf.scene;model.scale.setScalar(.96);model.position.set(0,0,-1.5);
+  model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;o.receiveShadow=true;if(o.material){o.material.side=THREE.DoubleSide;o.material.needsUpdate=true}}});
+  scene.add(model);worldReady=true;dressFacility();status.classList.add("hidden");toast("The lower works are ready.");
+ },undefined,error=>{
+  console.error("Environment model failed to load",error);assetFailed=true;worldReady=true;dressFacility();
+  status.innerHTML="THE WAREHOUSE MODEL DID NOT LOAD.<br>Showing the emergency scene instead.";
+  setTimeout(()=>status.classList.add("hidden"),4500);
+ });
+}
+function blocked(x,z){if(x<-9.4||x>9.4||z>13.5||z<-19)return true;for(const b of obstacles){if(Math.abs(x-b.x)<b.hx+.38&&Math.abs(z-b.z)<b.hz+.38)return true}return false}
+function rayTarget(){const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects(targets,false);return hits.length&&hits[0].distance<3.5?hits[0].object:null}
+function interact(){if(!started)return;const t=rayTarget();if(t){t.userData.action();return}toast("Move closer and look directly at the object.");}
+function setTorch(){torchOn=!torchOn;beam.visible=torchOn;torchGroup.visible=torchOn;$("light").textContent=torchOn?"🔦 FLASHLIGHT ON":"🔦 FLASHLIGHT OFF";if(started)toast(torchOn?"The beam cuts through the dust.":"Darkness closes in.");}
+$("light").addEventListener("click",setTorch);$("use").addEventListener("click",interact);
+$("run").addEventListener("pointerdown",e=>{e.preventDefault();sprinting=true});["pointerup","pointercancel","pointerleave"].forEach(ev=>$("run").addEventListener(ev,()=>sprinting=false));
 const stick=$("stick"),knob=$("knob");let stickId=null;
-function resetStick(){moveX=0;moveY=0;knob.style.transform="translate(0px,0px)";stickId=null}
-function steer(e){const r=stick.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=43;if(len>max){dx=dx/len*max;dy=dy/len*max}moveX=dx/max;moveY=dy/max;knob.style.transform="translate("+dx+"px,"+dy+"px)"}
+function resetStick(){moveX=moveY=0;knob.style.transform="translate(0,0)";stickId=null}
+function steer(e){const r=stick.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,len=Math.hypot(dx,dy),max=40;if(len>max){dx=dx/len*max;dy=dy/len*max}moveX=dx/max;moveY=dy/max;knob.style.transform="translate("+dx+"px,"+dy+"px)"}
 stick.addEventListener("pointerdown",e=>{e.preventDefault();stickId=e.pointerId;stick.setPointerCapture(e.pointerId);steer(e)});stick.addEventListener("pointermove",e=>{if(e.pointerId===stickId)steer(e)});stick.addEventListener("pointerup",e=>{if(e.pointerId===stickId)resetStick()});stick.addEventListener("pointercancel",resetStick);
-$("sprint").addEventListener("pointerdown",e=>{e.preventDefault();sprinting=true});["pointerup","pointercancel","pointerleave"].forEach(ev=>$("sprint").addEventListener(ev,()=>sprinting=false));
-let lookId=null,lastX=0,lastY=0;
-document.addEventListener("pointerdown",e=>{if(!started||e.pointerType==="mouse"||e.clientX<innerWidth*.42||e.target.closest("#stick,button"))return;lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY});
-document.addEventListener("pointermove",e=>{if(e.pointerId!==lookId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.0042;pitch=Math.max(-1.05,Math.min(1.05,pitch-dy*.0035))});
-document.addEventListener("pointerup",e=>{if(e.pointerId===lookId)lookId=null});document.addEventListener("pointercancel",()=>lookId=null);
-addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(k in held)held[k]=true;if(k==="shift")sprinting=true;if(k==="e")interact();if(k==="f")toggleFlashlight()});
+document.addEventListener("pointerdown",e=>{if(!started||e.pointerType==="mouse"||e.clientX<innerWidth*.42||e.target.closest("#stick,#buttons,button"))return;lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY});
+document.addEventListener("pointermove",e=>{if(e.pointerId!==lookPointer)return;const dx=e.clientX-lastLookX,dy=e.clientY-lastLookY;lastLookX=e.clientX;lastLookY=e.clientY;yaw-=dx*.004;pitch=Math.max(-1.02,Math.min(1.02,pitch-dy*.0034))});
+document.addEventListener("pointerup",e=>{if(e.pointerId===lookPointer)lookPointer=null});document.addEventListener("pointercancel",()=>lookPointer=null);
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(k in held)held[k]=true;if(k==="shift")sprinting=true;if(k==="e")interact();if(k==="f")setTorch()});
 addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k in held)held[k]=false;if(k==="shift")sprinting=false});
-let mouseLook=false,mouseX=0,mouseY=0;
-document.addEventListener("mousedown",e=>{if(started&&e.button===0&&innerWidth>700){mouseLook=true;mouseX=e.clientX;mouseY=e.clientY}});
-document.addEventListener("mousemove",e=>{if(!mouseLook)return;yaw-=(e.clientX-mouseX)*.0035;pitch=Math.max(-1.05,Math.min(1.05,pitch-(e.clientY-mouseY)*.003));mouseX=e.clientX;mouseY=e.clientY});
-document.addEventListener("mouseup",()=>mouseLook=false);
+let mouseLook=false,mx=0,my=0;document.addEventListener("mousedown",e=>{if(started&&e.button===0&&innerWidth>700){mouseLook=true;mx=e.clientX;my=e.clientY}});document.addEventListener("mousemove",e=>{if(!mouseLook)return;yaw-=(e.clientX-mx)*.0034;pitch=Math.max(-1.02,Math.min(1.02,pitch-(e.clientY-my)*.003));mx=e.clientX;my=e.clientY});document.addEventListener("mouseup",()=>mouseLook=false);
 function update(dt){
- let f=Math.max(-1,Math.min(1,-moveY+(held.w?1:0)-(held.s?1:0))),s=Math.max(-1,Math.min(1,moveX+(held.d?1:0)-(held.a?1:0)));
- if(f||s){const n=Math.hypot(f,s)||1,spd=(sprinting?5.5:3.15)*dt,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);const nx=player.x+(fx*f+rx*s)/n*spd,nz=player.z+(fz*f+rz*s)/n*spd;if(!collides(nx,player.z))player.x=nx;if(!collides(player.x,nz))player.z=nz}
- if(exitOpen&&player.z < -25){started=false;toast("CHAPTER 01 COMPLETE");$("objective").textContent="Chapter 01 complete: The Intake. Something below has heard you.";$("start").style.display="grid";$("panel").querySelector("h1").innerHTML="CHAPTER 01<br>COMPLETE";$("panel").querySelector("p").textContent="You escaped the intake. The nightmare is waiting below.";$("enter").textContent="PLAY AGAIN";}camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;updatePrompt();
+ const forward=Math.max(-1,Math.min(1,-moveY+(held.w?1:0)-(held.s?1:0))),side=Math.max(-1,Math.min(1,moveX+(held.d?1:0)-(held.a?1:0)));
+ if(forward||side){const n=Math.hypot(forward,side)||1,step=(sprinting?5.1:2.9)*dt,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);const nx=player.x+(fx*forward+rx*side)/n*step,nz=player.z+(fz*forward+rz*side)/n*step;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz}
+ camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;
+ const t=rayTarget(),hint=$("hint");if(t){hint.textContent="INTERACT  ·  "+t.userData.label;hint.style.display="block"}else hint.style.display="none";
+ if(gateOpen&&player.z<-18){started=false;$("splash").style.display="grid";$("eyebrow").textContent="CHAPTER 01 COMPLETE";$("subtitle").textContent="You made it through the freight gate. Somewhere below, an engine has started."; $("begin").textContent="RESTART CHAPTER";$("objective").textContent="Chapter 01 complete.";}
 }
-let previous=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.04);previous=now;if(flashlightOn){const t=now*.001;const uneasyFlicker=.955+.025*Math.sin(t*13.7)+.018*Math.sin(t*37.1)+.012*Math.sin(t*5.3);flashlightBeam.intensity=185*uneasyFlicker;}if(started)update(dt);renderer.render(scene,camera)}
-$("enter").addEventListener("click",()=>{if(!scene)return;started=true;$("start").style.display="none";toast("Find the replacement fuse in the maintenance room.");});
-try{buildWorld();loadWarehouse();requestAnimationFrame(frame)}catch(err){$("objective").textContent="The 3D scene could not start. Please use a browser with WebGL enabled.";console.error(err)}
+let previous=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.04);previous=now;if(torchOn){const t=now*.001;beam.intensity=230*(.97+.018*Math.sin(t*11)+.012*Math.sin(t*31));}if(started)update(dt);renderer.render(scene,camera)}
+$("begin").addEventListener("click",()=>{if(!worldReady){toast("The environment is still loading.");return}player.x=0;player.z=11.2;yaw=0;pitch=0;started=true;$("splash").style.display="none";toast("Find the maintenance key in the left-hand service alcove.");});
+addEventListener("resize",()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+try{buildBase();loadEnvironment();requestAnimationFrame(frame)}catch(e){console.error(e);$("load").textContent="3D INITIALIZATION FAILED — PLEASE RELOAD";}
 })();
 </script>
 </body>
