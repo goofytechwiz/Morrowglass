@@ -68,7 +68,7 @@ look.addEventListener('pointerdown',e=>{lookId=e.pointerId;lastX=e.clientX;lastY
 look.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;player.yaw+=(e.clientX-lastX)*.006;player.pitch=Math.max(-.5,Math.min(.5,player.pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});
 look.addEventListener('pointerup',()=>lookId=null);look.addEventListener('pointercancel',()=>lookId=null);
 document.getElementById('begin').onclick=()=>{started=true;document.getElementById('start').style.display='none';say('You arrive in a seaside town just before sunset. A bell rings once.');};
-function project(x,z,y=0){let dx=x-player.x,dz=z-player.z,c=Math.cos(player.yaw),s=Math.sin(player.yaw),rx=dx*c-dz*s,rz=dx*s+dz*c;if(rz<1)return null;let f=Math.min(W,H)*.9/(rz+1),sx=W/2+rx*f,sy=H*.53+(y-player.pitch*rz)*f;return {x:sx,y:sy,s:f,z:rz}}
+function project(x,z,y=0){let dx=x-player.x,dz=z-player.z,c=Math.cos(player.yaw),s=Math.sin(player.yaw),rx=dx*c+dz*s,rz=dx*s-dz*c;if(rz<1)return null;let f=Math.min(W,H)*.9/(rz+1),sx=W/2+rx*f,sy=H*.53+(y-player.pitch*rz)*f;return {x:sx,y:sy,s:f,z:rz}}
 function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
 function draw(){
  ctx.clearRect(0,0,W,H);
@@ -111,4 +111,4 @@ function update(){
 update();
 })();
 </script></body></html>
-<!-- Pages deployment refresh -->
+<!-- MORROWGLASS controls fix: align camera projection with forward movement -->
