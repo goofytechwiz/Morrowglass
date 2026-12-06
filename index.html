@@ -29,7 +29,7 @@
 h1{font-size:clamp(29px,8vw,48px);line-height:.98;letter-spacing:.055em;margin:17px 0 14px;color:#eee8dc}
 #desc{font-size:12px;line-height:1.7;color:#c0c1b7;max-width:380px}
 #chapterTag{display:flex;justify-content:space-between;margin:22px 0 15px;padding:12px 0;border-top:1px solid #b99a7040;border-bottom:1px solid #b99a7040;font-size:8px;letter-spacing:.16em;color:#c7ae8c}
-#begin{width:100%;height:49px;border:0;background:#bc8958;color:#17120d;font-weight:900;letter-spacing:.19em;font-size:10px}
+#begin{width:100%;height:49px;border:0;background:#bc8958;color:#17120d;font-weight:900;letter-spacing:.19em;font-size:10px}#begin:disabled{opacity:.55;filter:grayscale(.6)}
 #help{display:block;margin-top:14px;color:#92978e;font-size:8px;line-height:1.7;letter-spacing:.08em}
 @media(min-width:800px){#stick{left:28px;bottom:28px}#buttons{right:28px;bottom:28px;flex-direction:row}#mission{top:82px;left:22px}}
 </style>
@@ -45,14 +45,15 @@ h1{font-size:clamp(29px,8vw,48px);line-height:.98;letter-spacing:.055em;margin:1
 <div id="splash"><div id="card">
  <div id="eyebrow">A FIRST-PERSON SURVIVAL HORROR EXPERIENCE</div>
  <h1>THE HOLLOW<br>MINE</h1>
- <div id="desc">The lift stopped below the old excavation. The miners left their tools, the warning lamps still burn, and something is moving behind the sealed ore gate.</div>
+ <div id="desc">Loading the underground mine environment…</div>
  <div id="chapterTag"><span>CHAPTER 01</span><span>LOWER EXCAVATION</span><span>640 METRES DOWN</span></div>
- <button id="begin">DESCEND INTO THE MINE</button>
+ <button id="begin" disabled>LOADING MINE…</button>
  <span id="help">PHONE: LEFT THUMB TO MOVE · DRAG THE RIGHT SIDE TO LOOK<br>PC: WASD MOVE · MOUSE LOOK · E INTERACT · F FLASHLIGHT · SHIFT SPRINT</span>
 </div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from "three";
+import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id);
@@ -81,63 +82,61 @@ function stalactite(x,y,z,len,seed){
  const m=mat(seed%2?0x393d36:0x4b493e,.98);const o=new THREE.Mesh(new THREE.ConeGeometry(.16+seed%3*.045,len,7),m);o.position.set(x,y-len/2,z);scene.add(o);
 }
 function buildWorld(){
- scene=new THREE.Scene();scene.background=new THREE.Color(0x171e19);scene.fog=new THREE.FogExp2(0x171e19,.022);
- camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,90);camera.position.set(player.x,player.y,player.z);scene.add(camera);
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;document.body.insertBefore(renderer.domElement,document.body.firstChild);
- scene.add(new THREE.HemisphereLight(0xaab4a4,0x1a1712,.62));
- const fill=new THREE.DirectionalLight(0xc5c0a9,.24);fill.position.set(-5,9,7);scene.add(fill);
- // Camera-mounted flashlight; the beam and torch stay aligned with the player's view.
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x111713);scene.fog=new THREE.FogExp2(0x111713,.018);
+ camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,100);camera.position.set(player.x,player.y,player.z);scene.add(camera);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.insertBefore(renderer.domElement,document.body.firstChild);
+ scene.add(new THREE.HemisphereLight(0x9ca99d,0x17130f,.52));
+ const ambient=new THREE.AmbientLight(0x9aa394,.18);scene.add(ambient);
+ const workFill=new THREE.DirectionalLight(0xb5b09a,.35);workFill.position.set(-4,9,5);workFill.castShadow=true;workFill.shadow.mapSize.set(1024,1024);scene.add(workFill);
+ // Real, modular mine geometry: a complete shaft-bottom station scene, not primitive cave shapes.
+ const loader=new GLTFLoader();
+ const loadLabel=$("desc");
+ loader.load("https://cdn.3dassets.dev/assets/24522/v1/model.glb",gltf=>{
+   const mine=gltf.scene;mine.position.set(0,0,0);scene.add(mine);
+   mine.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(Array.isArray(o.material)){o.material.forEach(m=>{if(m){m.roughness=Math.max(.58,m.roughness??.8);m.needsUpdate=true}})}else if(o.material){o.material.roughness=Math.max(.58,o.material.roughness??.8);o.material.needsUpdate=true}}});
+   // Add scanned rock surface detail only to rock/stone/shotcrete materials; metal and timber stay intact.
+   const texLoader=new THREE.TextureLoader();
+   texLoader.load("https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/rock_3/rock_3_diff_1k.png",texture=>{
+     texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(2,2);
+     texLoader.load("https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/rock_3/rock_3_nor_gl_1k.png",normal=>{
+       normal.wrapS=normal.wrapT=THREE.RepeatWrapping;normal.repeat.copy(texture.repeat);
+       mine.traverse(o=>{if(!o.isMesh)return;const materials=Array.isArray(o.material)?o.material:[o.material];materials.forEach(m=>{const n=(m.name||"").toLowerCase();if(/rock|stone|shotcrete|concrete/.test(n)){m.map=texture;m.normalMap=normal;m.normalScale.set(.55,.55);m.needsUpdate=true}})});
+     },undefined,()=>{});
+   },undefined,()=>{});
+   // Player path is kept clear; the mine walls and machinery are part of the imported scene.
+   colliders.push({x:0,z:12.5,hx:4.1,hz:.3},{x:0,z:-12.8,hx:4.1,hz:.35});
+   // Small interactable props placed inside the actual mine station.
+   const steel=mat(0x454b47,.48,.72),dark=mat(0x202622,.62,.55),rust=mat(0x76503a,.76,.45),amber=mat(0xc58c4e,.4,.25);
+   const locker=addBox(scene,-2.75,1.12,4.1,.72,1.65,.62,rust);addBox(scene,-2.35,1.1,4.1,.08,1.4,.5,steel);
+   addBox(scene,-2.73,1.25,3.77,.12,.2,.06,amber);
+   const keyMesh=addCylinder(scene,-2.72,1.3,3.72,.045,.045,.34,amber,"z");keyMesh.rotation.z=Math.PI/2;keyMesh.visible=false;
+   addTarget(locker,"SEARCH FOREMAN'S LOCKER",()=>{if(keyTaken){toast("The locker is empty.");return}keyTaken=true;keyMesh.visible=true;$("objective").textContent="Take the key to the pump control panel.";toast("Foreman's key found. A metallic bang echoes through the shaft.");});
+   const panel=addBox(scene,2.72,1.48,-3.6,.26,1.5,.9,steel);
+   addBox(scene,2.55,1.85,-3.6,.08,.28,.42,dark);
+   const indicator=addBox(scene,2.5,2.0,-3.6,.06,.13,.18,mat(0x982f27,.35,.1));
+   addTarget(panel,"ACTIVATE PUMP CONTROL",()=>{if(!keyTaken){toast("The panel is locked. Search the foreman's locker.");return}if(!powerOn){powerOn=true;indicator.material=mat(0x55b67b,.3,.1);indicator.material.emissive=new THREE.Color(0x145a30);indicator.material.emissiveIntensity=1.3;$("objective").textContent="Reach the sealed ore gate at the far end of the station.";toast("Pump pressure restored. The gate mechanisms begin to move.");}else toast("The pump is running.");});
+   // Exit gate is built as a heavy steel bulkhead in the station's far drift.
+   const gateFrame=mat(0x59615a,.42,.82),gateMat=mat(0x252c28,.58,.72);
+   addBox(scene,0,3.35,-11.55,6.8,.24,.5,gateFrame);addBox(scene,-3.25,1.75,-11.55,.24,3.5,.5,gateFrame);addBox(scene,3.25,1.75,-11.55,.24,3.5,.5,gateFrame);
+   const gate=addBox(scene,0,1.72,-11.25,6.1,3.1,.3,gateMat);
+   const gateCollider={x:0,z:-11.25,hx:3.05,hz:.22};colliders.push(gateCollider);
+   for(let x=-2.4;x<=2.4;x+=1.2)addBox(scene,x,1.75,-11.05,.07,2.85,.07,steel);
+   const beacon=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),mat(0xb33a25,.3));beacon.position.set(0,3.8,-10.9);scene.add(beacon);
+   const alarm=light(0,3.7,-10.7,0xff573b,1.7,8);
+   addTarget(gate,"INSPECT ORE GATE",()=>{if(!powerOn){toast("The gate is sealed. Restore pump pressure first.");return}if(!gateOpen){gateOpen=true;gate.position.y=5.2;colliders.splice(colliders.indexOf(gateCollider),1);$("objective").textContent="Escape through the open ore gate.";toast("The bulkhead rises. Something shifts in the darkness beyond.");}else toast("The gate is open. Keep moving.");});
+   // Work lights are subtle fill only; the flashlight remains the main light source.
+   for(const [x,y,z] of [[-2.8,3.1,7],[2.8,3.1,0],[-2.8,3.1,-7]]){const lamp=light(x,y,z,0xffc58b,.72,7);lamp.decay=2}
+   $("desc").textContent="The mine is ready. The lift has left you at the bottom of a working shaft station. Find the foreman's locker.";
+   $("begin").disabled=false;$("begin").textContent="DESCEND INTO THE MINE";
+ },undefined,error=>{
+   console.error("Mine model failed to load",error);$("desc").textContent="The mine model could not load. Check your connection and reload the game."; $("begin").disabled=true;$("begin").textContent="MINE UNAVAILABLE";
+ });
+ // Camera-mounted high-intensity flashlight; attached directly to the player's view.
  beam=new THREE.SpotLight(0xe8f2dc,220,43,Math.PI/6.1,.58,1.2);const aim=new THREE.Object3D();aim.position.set(0,0,-12);camera.add(beam,aim);beam.position.set(.08,-.08,-.16);beam.target=aim;
  torchBody=new THREE.Group();const black=mat(0x171b18,.28,.8),steel=mat(0x707970,.3,.8);
- const grip=addCylinder(torchBody,.31,-.29,-.43,.055,.07,.38,black);const head=addCylinder(torchBody,.31,-.29,-.22,.09,.065,.12,steel);const lens=new THREE.Mesh(new THREE.CircleGeometry(.067,18),new THREE.MeshBasicMaterial({color:0xe7f2d9}));lens.position.set(.31,-.29,-.15);torchBody.add(lens);camera.add(torchBody);
- const floor=addBox(scene,0,-.34,-5,13,.65,40,mat(0x383b34,.98));floor.receiveShadow=true;
- const rockMat=mat(0x353a33,.99),darkRock=mat(0x252b27,.99);
- // Irregular cavern walls and ceiling: no warehouse shell or imported warehouse model.
- for(let z=13;z>=-25;z-=2.5){rock(-5.45+(Math.sin(z*1.7)*.22),1.6,z,1.15,1.9,1.55,Math.abs(Math.floor(z*2)));rock(5.45+(Math.cos(z*1.3)*.2),1.7,z,1.2,2.1,1.6,Math.abs(Math.floor(z*3))+1)}
- for(let z=13;z>=-25;z-=3){for(let x=-4.5;x<=4.5;x+=2.25)rock(x,6.15+Math.sin(x+z)*.25,z,1.55,.85,1.65,Math.abs(Math.floor(x*3+z))+2)}
- for(let i=0;i<20;i++){const x=((i*37)%87)/10-4.3,z=10-(i*19)%34,y=5.3+((i*7)%8)*.08;stalactite(x,y,z,.45+(i%4)*.22,i)}
- // Repeated timber sets reinforce the mine tunnel.
- for(let z=10;z>=-21;z-=5.2)arch(z);
- // Mine rails and wooden sleepers run from the lift to the ore gate.
- const rail=mat(0x59615a,.36,.86),sleeper=mat(0x40352a,.96),rust=mat(0x744b32,.8,.48);
- for(const x of [-.95,.95]){addBox(scene,x,.09,-5,.13,.16,34,rail)}
- for(let z=10;z>=-20;z-=.9)addBox(scene,0,-.015,z,2.55,.12,.24,sleeper);
- // Abandoned ore cart, with a battered body, four wheels and metal handles.
- const cart=new THREE.Group();cart.position.set(-2.7,.55,-3.5);scene.add(cart);
- addBox(cart,0,.48,0,1.75,.9,2.1,rust);addBox(cart,0,.96,0,1.62,.08,1.95,mat(0x252a26,.65,.5));
- for(const x of [-.78,.78])for(const z of [-.72,.72]){const w=addCylinder(cart,x,.05,z,.25,.25,.16,rail,"x");w.rotation.x=0}
- for(const x of [-.92,.92]){addBox(cart,x,.58,0,.08,1.12,.08,rail)}
- // Heavy conveyor and drive motor on the right wall.
- const conveyor=mat(0x343b36,.48,.78);
- const belt=addBox(scene,3.55,1.35,-8,.95,.18,13,conveyor);belt.rotation.x=-.12;
- for(const z of [-13,-9,-5,-1]){const roller=addCylinder(scene,3.55,1.28,z,.18,.18,1.05,rail,"x");}
- addBox(scene,4.1,.8,-13,1.1,1.35,1.25,rust);addCylinder(scene,4.1,.82,-12.2,.38,.38,.5,rail);
- // A small foreman's tool bay cut into the left side of the cavern.
- const timber=mat(0x51402e,.95),cabinet=mat(0x4a5149,.7,.5),amber=mat(0xc08a4f,.55,.2);
- addBox(scene,-3.85,1.5,-10.2,.16,3.0,4.8,timber);addBox(scene,-2.15,1.5,-10.2,.16,3.0,4.8,timber);addBox(scene,-3,3.05,-10.2,1.8,.18,4.8,timber);
- const locker=addBox(scene,-3.15,1.25,-10.0,.75,1.25,.55,cabinet);
- addBox(scene,-3.15,1.3,-9.69,.12,.18,.05,amber);
- const keyMesh=addCylinder(scene,-3.15,1.28,-9.6,.045,.045,.38,amber,"z");keyMesh.rotation.z=Math.PI/2;keyMesh.visible=false;
- addTarget(locker,"SEARCH FOREMAN'S LOCKER",()=>{if(keyTaken){toast("The locker is empty.");return}keyTaken=true;keyMesh.visible=true;keyMesh.position.set(-3.15,1.28,-9.58);locker.material=mat(0x252a26);$("objective").textContent="Take the key to the pump control panel.";toast("Foreman's key found. A heavy thud echoes from the shaft.");});
- light(-3.3,3.5,-10.1,0xffb86b,2.3,8);
- // Pump control panel sits opposite the locker, beside the conveyor.
- const panel=addBox(scene,4.65,1.55,-3.4,.35,1.55,1.2,cabinet);
- const indicator=addBox(scene,4.44,2.05,-3.4,.08,.16,.3,mat(0x982f27,.35,.1));
- addTarget(panel,"ACTIVATE PUMP CONTROL",()=>{if(!keyTaken){toast("The panel is locked. Search the foreman's locker.");return}if(!powerOn){powerOn=true;indicator.material=mat(0x55b67b,.3,.1);indicator.material.emissive=new THREE.Color(0x145a30);indicator.material.emissiveIntensity=1.3;$("objective").textContent="Reach the sealed ore gate at the end of the tunnel.";toast("Pump pressure restored. The ore gate is releasing.");}else toast("The pump is running.");});
- light(4.1,3,-3.5,0xff9b54,1.3,6);
- // The sealed ore gate is a large steel slab with a visible warning beacon.
- const gateFrame=mat(0x4d554e,.4,.8),gateMat=mat(0x242b28,.62,.65);
- addBox(scene,0,4.9,-21.1,8.8,.28,.6,gateFrame);addBox(scene,-4.25,2.5,-21.1,.28,5,.6,gateFrame);addBox(scene,4.25,2.5,-21.1,.28,5,.6,gateFrame);
- const gate=addBox(scene,0,2.45,-20.75,7.8,4.65,.38,gateMat);const gateCollider={x:0,z:-20.75,hx:3.9,hz:.2};colliders.push(gateCollider);
- for(let x=-3;x<=3;x+=1.5)addBox(scene,x,2.5,-20.5,.08,4.2,.08,rail);
- const warning=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),mat(0xb33a25,.35));warning.position.set(0,5.5,-20.2);scene.add(warning);light(0,5.2,-19.8,0xff5635,1.5,8);
- addTarget(gate,"INSPECT ORE GATE",()=>{if(!powerOn){toast("The gate is sealed. Restore pump pressure first.");return}if(!gateOpen){gateOpen=true;gate.position.y=7.1;const i=colliders.indexOf(gateCollider);if(i>=0)colliders.splice(i,1);$("objective").textContent="Escape through the open ore gate.";toast("The ore gate grinds upward. Something moves in the dark beyond it.");}else toast("The gate is open. Keep going.");});
- // Work lamps, hanging cable and scattered mine debris.
- for(const z of [8,0,-8,-16]){const lamp= new THREE.Mesh(new THREE.BoxGeometry(.45,.12,.28),mat(0x51412f,.45,.5));lamp.position.set(0,4.85,z);scene.add(lamp);light(0,4.55,z,0xffbd76,1.05,9)}
- for(let i=0;i<8;i++){const x=(i%2?1:-1)*(4.3+(i%3)*.25),z=8-i*3.5;const chunk=rock(x,.25,z,.45,.25,.55,i+40);chunk.material=darkRock}
- // Boundaries are logical rather than invisible walls across the route.
+ addCylinder(torchBody,.31,-.29,-.43,.055,.07,.38,black);addCylinder(torchBody,.31,-.29,-.22,.09,.065,.12,steel);const lens=new THREE.Mesh(new THREE.CircleGeometry(.067,18),new THREE.MeshBasicMaterial({color:0xe7f2d9}));lens.position.set(.31,-.29,-.15);torchBody.add(lens);camera.add(torchBody);
 }
-function blocked(x,z){if(x<-5.85||x>5.85||z>13.2||z<-24.5)return true;for(const b of colliders)if(Math.abs(x-b.x)<b.hx+.34&&Math.abs(z-b.z)<b.hz+.34)return true;return false}
+function blocked(x,z){if(x<-3.65||x>3.65||z>11.9||z<-12.2)return true;for(const b of colliders)if(Math.abs(x-b.x)<b.hx+.34&&Math.abs(z-b.z)<b.hz+.34)return true;return false}
 function rayTarget(){const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects(targets,false);return hits.length&&hits[0].distance<3.6?hits[0].object:null}
 function interact(){if(!started)return;const t=rayTarget();if(t){t.userData.action();return}toast("Move closer and look directly at the object.");}
 function toggleTorch(){torchOn=!torchOn;beam.visible=torchOn;torchBody.visible=torchOn;$("light").textContent=torchOn?"🔦 FLASHLIGHT ON":"🔦 FLASHLIGHT OFF";if(started)toast(torchOn?"The flashlight cuts into the mine dust.":"The tunnel disappears into darkness.");}
@@ -158,10 +157,10 @@ function update(dt){
  if(f||s){const n=Math.hypot(f,s)||1,step=(sprinting?5.1:2.9)*dt,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw),nx=player.x+(fx*f+rx*s)/n*step,nz=player.z+(fz*f+rz*s)/n*step;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz}
  camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;
  const t=rayTarget(),hint=$("hint");if(t){hint.textContent="INTERACT · "+t.userData.label;hint.style.display="block"}else hint.style.display="none";
- if(gateOpen&&player.z<-22.5){started=false;$("eyebrow").textContent="CHAPTER 01 COMPLETE";$("desc").textContent="You passed through the ore gate. Far below, something has begun to answer."; $("begin").textContent="RESTART DESCENT";$("splash").style.display="grid";}
+ if(gateOpen&&player.z<-12.0){started=false;$("eyebrow").textContent="CHAPTER 01 COMPLETE";$("desc").textContent="You passed through the ore gate. Far below, something has begun to answer."; $("begin").textContent="RESTART DESCENT";$("splash").style.display="grid";}
 }
 let last=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(torchOn){const t=now*.001;beam.intensity=220*(.965+.02*Math.sin(t*12)+.014*Math.sin(t*33));}if(started)update(dt);renderer.render(scene,camera)}
-$("begin").addEventListener("click",()=>{player.x=0;player.z=11.8;yaw=0;pitch=0;keyTaken=false;powerOn=false;gateOpen=false;started=true;$("splash").style.display="none";toast("Find the foreman's locker in the left-hand alcove.");});
+$("begin").addEventListener("click",()=>{player.x=0;player.z=10.8;player.x=0;yaw=0;pitch=0;keyTaken=false;powerOn=false;gateOpen=false;started=true;$("splash").style.display="none";toast("Find the foreman's locker in the left-hand alcove.");});
 addEventListener("resize",()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 try{buildWorld();requestAnimationFrame(frame)}catch(e){console.error(e);$("desc").textContent="The 3D scene could not start. Reload in a browser with WebGL enabled."}
 })();
