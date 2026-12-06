@@ -16,8 +16,8 @@
 #stick{position:absolute;left:18px;bottom:calc(24px + env(safe-area-inset-bottom));width:136px;height:136px;border:1px solid #d1b18c88;border-radius:50%;background:#11181799;pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:42px;top:42px;width:50px;height:50px;border-radius:50%;background:linear-gradient(145deg,#d2b48e,#74604b);border:2px solid #e4d1b7;box-shadow:0 4px 12px #0009;pointer-events:none}
 #stick:after{content:"MOVE";position:absolute;left:0;right:0;bottom:-18px;text-align:center;color:#d1b18c;font-size:8px;letter-spacing:.18em}
-#actions{position:absolute;right:15px;bottom:calc(25px + env(safe-area-inset-bottom));display:flex;gap:9px;pointer-events:auto}
-.act{height:56px;min-width:66px;padding:0 12px;border:1px solid #c9ad8b99;border-radius:8px;background:#111817eF;color:#eee;font-weight:800;font-size:10px;letter-spacing:.1em;touch-action:none}
+#actions{position:absolute;right:15px;bottom:calc(25px + env(safe-area-inset-bottom));display:flex;gap:7px;pointer-events:auto;align-items:center}
+.act{height:56px;min-width:58px;padding:0 9px;border:1px solid #c9ad8b99;border-radius:8px;background:#111817eF;color:#eee;font-weight:800;font-size:10px;letter-spacing:.1em;touch-action:none}
 #start{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:22px;text-align:center;background:radial-gradient(ellipse at 50% 40%,#4a4135 0,#222925 42%,#0c1211 100%)}
 #panel{width:min(470px,100%);padding:30px 23px;background:#101716ed;border:1px solid #b99a7466;box-shadow:0 25px 90px #000b;border-radius:8px}
 #panel small{color:#c8a77e;letter-spacing:.25em;font-size:9px}h1{font-size:clamp(28px,8vw,46px);line-height:1.02;letter-spacing:.09em;margin:16px 0;color:#eee5d8}#panel p{font-size:13px;line-height:1.65;color:#c7c8c0;margin:18px 0 23px}
@@ -34,7 +34,7 @@
  <div id="objective">Objective: Find a replacement fuse in the maintenance room.</div>
  <div id="cross"></div><div id="prompt"></div><div id="toast"></div>
  <div id="stick"><div id="knob"></div></div>
- <div id="actions"><button class="act" id="sprint">SPRINT</button><button class="act" id="use">INTERACT</button></div>
+ <div id="actions"><button class="act" id="flashlight" aria-pressed="true">🔦 LIGHT ON</button><button class="act" id="sprint">SPRINT</button><button class="act" id="use">INTERACT</button></div>
 </div>
 <div id="fade"></div>
 <div id="start"><div id="panel">
@@ -42,7 +42,7 @@
  <h1>ESCAPE FROM<br>THE NIGHTMARE FORGE</h1>
  <p>You regain consciousness inside an underground freight intake. The lift has stopped. Somewhere beyond the service corridor, the foundry is still running.</p>
  <button id="enter">BEGIN DESCENT</button>
- <span class="help">MOBILE: LEFT THUMB TO MOVE · DRAG THE RIGHT SIDE TO LOOK<br>DESKTOP: WASD TO MOVE · MOUSE TO LOOK · E TO INTERACT · SHIFT TO SPRINT</span>
+ <span class="help">MOBILE: LEFT THUMB TO MOVE · DRAG THE RIGHT SIDE TO LOOK<br>DESKTOP: WASD MOVE · MOUSE LOOK · E INTERACT · F FLASHLIGHT · SHIFT SPRINT</span>
 </div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -51,7 +51,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-let scene,camera,renderer,clock,started=false,yaw=0,pitch=0,moveX=0,moveY=0,sprinting=false;
+let scene,camera,renderer,clock,started=false,yaw=0,pitch=0,moveX=0,moveY=0,sprinting=false,flashlightOn=true,flashlightBeam,flashlightTarget,flashlightBody;
 let hasFuse=false,powerOn=false,exitOpen=false,toastTimer=0,lastPrompt="";
 const player={x:0,y:1.68,z:8.5},colliders=[],targets=[];
 const held={w:false,s:false,a:false,d:false};
@@ -63,9 +63,18 @@ function addTarget(mesh,label,action){mesh.userData.target=true;mesh.userData.la
 function buildWorld(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x252c29);scene.fog=new THREE.Fog(0x252c29,13, fortyFive());
  camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,90);camera.position.set(player.x,player.y,player.z);
+ // Camera-mounted torch: focused spotlight plus a visible first-person flashlight.
+ flashlightBeam=new THREE.SpotLight(0xffe4bd,72,27,Math.PI/7,0.58,1.35);
+ flashlightTarget=new THREE.Object3D();flashlightTarget.position.set(0,0,-12);
+ camera.add(flashlightBeam);camera.add(flashlightTarget);flashlightBeam.position.set(.17,-.13,-.28);flashlightBeam.target=flashlightTarget;
+ flashlightBody=new THREE.Group();
+ const torchMat=new THREE.MeshStandardMaterial({color:0x171a19,metalness:.72,roughness:.34});
+ const torchBody=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.42,12),torchMat);torchBody.rotation.x=Math.PI/2;torchBody.position.set(.34,-.29,-.48);flashlightBody.add(torchBody);
+ const torchHead=new THREE.Mesh(new THREE.CylinderGeometry(.095,.075,.12,16),new THREE.MeshStandardMaterial({color:0x343a37,metalness:.78,roughness:.25}));torchHead.rotation.x=Math.PI/2;torchHead.position.set(.34,-.29,-.25);flashlightBody.add(torchHead);
+ const torchLens=new THREE.Mesh(new THREE.CircleGeometry(.071,16),new THREE.MeshBasicMaterial({color:0xffe8c8}));torchLens.position.set(.34,-.29,-.185);flashlightBody.add(torchLens);camera.add(flashlightBody);
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;document.body.insertBefore(renderer.domElement,document.body.firstChild);
- scene.add(new THREE.HemisphereLight(0xb4c0b7,0x24211d,.95));
- const key=new THREE.DirectionalLight(0xd8c4a3,1.15);key.position.set(-6,10,7);scene.add(key);
+ scene.add(new THREE.HemisphereLight(0x9ba69e,0x171613,.28));
+ const key=new THREE.DirectionalLight(0xb9b09d,.32);key.position.set(-6,10,7);scene.add(key);
  const concrete=material(0x555750),wall=material(0x424944),dark=material(0x242b29),steel=material(0x65706b,.38,.72),rust=material(0x76533c,.78,.35),paint=material(0x8b7659),rubber=material(0x171b19);
  // Main intake hall, deliberately open down the centre for reliable movement.
  addBox(0,-.35,-4,22,.7,42,concrete,false);
@@ -114,6 +123,8 @@ function fiftyFive(){return 55}
 function fortyFive(){return 45}
 function collides(x,z){for(const b of colliders){if(Math.abs(x-b.x)<b.hx+.34&&Math.abs(z-b.z)<b.hz+.34)return true}return false}
 function rayTarget(){const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects(targets,false);return hits.length&&hits[0].distance<3.25?hits[0].object:null}
+function toggleFlashlight(){flashlightOn=!flashlightOn;flashlightBeam.visible=flashlightOn;flashlightBeam.intensity=flashlightOn?72:0;$("flashlight").textContent=flashlightOn?"🔦 LIGHT ON":"🔦 LIGHT OFF";$("flashlight").setAttribute("aria-pressed",String(flashlightOn));if(started)toast(flashlightOn?"Flashlight on. Watch the shadows.":"Flashlight off.");}
+$("flashlight").addEventListener("click",toggleFlashlight);
 function interact(){if(!started)return;const t=rayTarget();if(t&&t.userData.action){t.userData.action();return}toast("Nothing within reach. Look directly at an object to interact.")}
 $("use").addEventListener("click",interact);
 function updatePrompt(){const t=rayTarget();const p=$("prompt");if(t){p.textContent="E / INTERACT  ·  "+t.userData.label;p.style.display="block"}else p.style.display="none"}
@@ -127,7 +138,7 @@ let lookId=null,lastX=0,lastY=0;
 document.addEventListener("pointerdown",e=>{if(!started||e.pointerType==="mouse"||e.clientX<innerWidth*.42||e.target.closest("#stick,button"))return;lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY});
 document.addEventListener("pointermove",e=>{if(e.pointerId!==lookId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.0042;pitch=Math.max(-1.05,Math.min(1.05,pitch-dy*.0035))});
 document.addEventListener("pointerup",e=>{if(e.pointerId===lookId)lookId=null});document.addEventListener("pointercancel",()=>lookId=null);
-addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(k in held)held[k]=true;if(k==="shift")sprinting=true;if(k==="e")interact()});
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(k in held)held[k]=true;if(k==="shift")sprinting=true;if(k==="e")interact();if(k==="f")toggleFlashlight()});
 addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k in held)held[k]=false;if(k==="shift")sprinting=false});
 let mouseLook=false,mouseX=0,mouseY=0;
 document.addEventListener("mousedown",e=>{if(started&&e.button===0&&innerWidth>700){mouseLook=true;mouseX=e.clientX;mouseY=e.clientY}});
