@@ -68,7 +68,7 @@ function wall(x,y,z,w,h,d,m=stone){return box(scene,x,y,z,w,h,d,m,true)}
 function room(){
  scene.background=new THREE.Color(0x15191a);scene.fog=new THREE.FogExp2(0x15191a,.012);
  // Main foyer: generous walkable footprint with perimeter collision.
- box(scene,0,-.18,-4,30,.35,38,stone,true);
+ box(scene,0,-.18,-4,30,.35,38,stone,false);
  box(scene,0,8.3,-4,30,.45,38,darkWood);
  wall(-15,4,-4,.6,8.5,38);wall(15,4,-4,.6,8.5,38);wall(0,4,-23,30,8.5,.6);wall(0,4,15,30,8.5,.6);
  // Tall entrance arch and the two side wings.
@@ -128,7 +128,7 @@ function capture(){if(!started)return;if(!ghost||ghostCaptured){toast("No entity
 function rayTarget(){const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2(0,0),camera);const hits=r.intersectObjects(targets,false);return hits.length&&hits[0].distance<3.5?hits[0].object:null}
 function interact(){if(!started)return;const t=rayTarget();if(t){t.userData.action();return}if(doorUnlocked&&player.z>11){finishChapter();return}toast("Look directly at an object and move closer.");}
 function finishChapter(){started=false;$("eyebrow").textContent="CHAPTER 01 COMPLETE · FIELD FILE 001";$("desc").textContent="The first entity is contained, but the ledger has revealed something impossible: your name appears in the estate records from twenty-seven years ago. The investigation has only just begun."; $("start").textContent="REPLAY CHAPTER 01";$("splash").style.display="grid";$("meta").innerHTML="<span>01 / 15 COMPLETE</span><span>ASHCROFT ESTATE</span><span>THE SIGNAL CONTINUES</span>";}
-function setupFlashlight(){const spot=new THREE.SpotLight(0xe8f0e8,115,34,Math.PI/7,.6,1.2);spot.position.set(.15,-.08,-.12);camera.add(spot);const aim=new THREE.Object3D();aim.position.set(0,0,-12);camera.add(aim);spot.target=aim;const glow=new THREE.PointLight(0xe2eddd,1.2,3);glow.position.set(.1,-.05,-.35);camera.add(glow);camera.userData.torch=spot;camera.userData.glow=glow;}
+function setupFlashlight(){const spot=new THREE.SpotLight(0xe8f0e8,190,42,Math.PI/6,.52,1.1);spot.position.set(.12,-.08,-.1);camera.add(spot);const aim=new THREE.Object3D();aim.position.set(0,0,-16);camera.add(aim);spot.target=aim;const glow=new THREE.PointLight(0xe2eddd,2.2,4);glow.position.set(.1,-.05,-.35);camera.add(glow);const beam=new THREE.Mesh(new THREE.ConeGeometry(3.4,13,32,1,true),new THREE.MeshBasicMaterial({color:0xdce8df,transparent:true,opacity:.055,side:THREE.DoubleSide,depthWrite:false}));beam.rotation.x=-Math.PI/2;beam.position.set(.12,-.08,-6.7);camera.add(beam);camera.userData.torch=spot;camera.userData.glow=glow;camera.userData.beam=beam;}
 function build(){
  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,100);camera.position.set(0,1.68,10.8);scene.add(camera);
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.insertBefore(renderer.domElement,document.body.firstChild);
@@ -139,7 +139,7 @@ function build(){
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(pos,3));const dust=new THREE.Points(geo,new THREE.PointsMaterial({color:0xd2c5a6,size:.025,transparent:true,opacity:.5,depthWrite:false}));scene.add(dust);
  $("loading").style.display="none";$("start").disabled=false;$("start").textContent="ENTER ASHCROFT ESTATE";ready=true;
 }
-function toggleLight(){torchOn=!torchOn;camera.userData.torch.visible=torchOn;camera.userData.glow.visible=torchOn;$("light").textContent=torchOn?"🔦 LIGHT ON":"🔦 LIGHT OFF";toast(torchOn?"The flashlight beam cuts through the dust.":"You are left with the estate's weak wall lights.");}
+function toggleLight(){torchOn=!torchOn;camera.userData.torch.visible=torchOn;camera.userData.glow.visible=torchOn;camera.userData.beam.visible=torchOn;$("light").textContent=torchOn?"🔦 LIGHT ON":"🔦 LIGHT OFF";toast(torchOn?"The flashlight beam cuts through the dust.":"You are left with the estate's weak wall lights.");}
 $("light").addEventListener("click",toggleLight);$("scan").addEventListener("click",scan);$("capture").addEventListener("click",capture);$("interact").addEventListener("click",interact);$("run").addEventListener("pointerdown",e=>{e.preventDefault();sprinting=true});["pointerup","pointercancel","pointerleave"].forEach(ev=>$("run").addEventListener(ev,()=>sprinting=false));
 $("stick").addEventListener("pointerdown",e=>{e.preventDefault();stickId=e.pointerId;$("stick").setPointerCapture(e.pointerId);steer(e)});$("stick").addEventListener("pointermove",e=>{if(e.pointerId===stickId)steer(e)});$("stick").addEventListener("pointerup",()=>resetStick());$("stick").addEventListener("pointercancel",()=>resetStick());
 function steer(e){const r=$("stick").getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy),m=40;if(l>m){dx=dx/l*m;dy=dy/l*m}moveX=dx/m;moveY=dy/m;$("knob").style.transform="translate("+dx+"px,"+dy+"px)"}
