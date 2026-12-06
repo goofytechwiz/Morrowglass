@@ -64,14 +64,14 @@ function buildWorld(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x252c29);scene.fog=new THREE.Fog(0x252c29,13, fortyFive());
  camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,90);camera.position.set(player.x,player.y,player.z);scene.add(camera);
  // Camera-mounted torch: focused spotlight plus a visible first-person flashlight.
- flashlightBeam=new THREE.SpotLight(0xffe4bd,72,27,Math.PI/7,0.58,1.35);
+ flashlightBeam=new THREE.SpotLight(0xc7e6d8,86,23,Math.PI/9,0.82,2);
  flashlightTarget=new THREE.Object3D();flashlightTarget.position.set(0,0,-12);
  camera.add(flashlightBeam);camera.add(flashlightTarget);flashlightBeam.position.set(.17,-.13,-.28);flashlightBeam.target=flashlightTarget;
  flashlightBody=new THREE.Group();
  const torchMat=new THREE.MeshStandardMaterial({color:0x171a19,metalness:.72,roughness:.34});
  const torchBody=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.42,12),torchMat);torchBody.rotation.x=Math.PI/2;torchBody.position.set(.34,-.29,-.48);flashlightBody.add(torchBody);
  const torchHead=new THREE.Mesh(new THREE.CylinderGeometry(.095,.075,.12,16),new THREE.MeshStandardMaterial({color:0x343a37,metalness:.78,roughness:.25}));torchHead.rotation.x=Math.PI/2;torchHead.position.set(.34,-.29,-.25);flashlightBody.add(torchHead);
- const torchLens=new THREE.Mesh(new THREE.CircleGeometry(.071,16),new THREE.MeshBasicMaterial({color:0xffe8c8}));torchLens.position.set(.34,-.29,-.185);flashlightBody.add(torchLens);camera.add(flashlightBody);
+ const torchLens=new THREE.Mesh(new THREE.CircleGeometry(.071,16),new THREE.MeshBasicMaterial({color:0xc8eadc}));torchLens.position.set(.34,-.29,-.185);flashlightBody.add(torchLens);camera.add(flashlightBody);
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;document.body.insertBefore(renderer.domElement,document.body.firstChild);
  scene.add(new THREE.HemisphereLight(0x9ba69e,0x171613,.28));
  const key=new THREE.DirectionalLight(0xb9b09d,.32);key.position.set(-6,10,7);scene.add(key);
@@ -123,7 +123,7 @@ function fiftyFive(){return 55}
 function fortyFive(){return 45}
 function collides(x,z){for(const b of colliders){if(Math.abs(x-b.x)<b.hx+.34&&Math.abs(z-b.z)<b.hz+.34)return true}return false}
 function rayTarget(){const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects(targets,false);return hits.length&&hits[0].distance<3.25?hits[0].object:null}
-function toggleFlashlight(){flashlightOn=!flashlightOn;flashlightBeam.visible=flashlightOn;flashlightBeam.intensity=flashlightOn?72:0;$("flashlight").textContent=flashlightOn?"🔦 LIGHT ON":"🔦 LIGHT OFF";$("flashlight").setAttribute("aria-pressed",String(flashlightOn));if(started)toast(flashlightOn?"Flashlight on. Watch the shadows.":"Flashlight off.");}
+function toggleFlashlight(){flashlightOn=!flashlightOn;flashlightBeam.visible=flashlightOn;flashlightBeam.intensity=flashlightOn?86:0;$("flashlight").textContent=flashlightOn?"🔦 LIGHT ON":"🔦 LIGHT OFF";$("flashlight").setAttribute("aria-pressed",String(flashlightOn));if(started)toast(flashlightOn?"Flashlight on. Watch the shadows.":"Flashlight off.");}
 $("flashlight").addEventListener("click",toggleFlashlight);
 function interact(){if(!started)return;const t=rayTarget();if(t&&t.userData.action){t.userData.action();return}toast("Nothing within reach. Look directly at an object to interact.")}
 $("use").addEventListener("click",interact);
@@ -149,7 +149,7 @@ function update(dt){
  if(f||s){const n=Math.hypot(f,s)||1,spd=(sprinting?5.5:3.15)*dt,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);const nx=player.x+(fx*f+rx*s)/n*spd,nz=player.z+(fz*f+rz*s)/n*spd;if(!collides(nx,player.z))player.x=nx;if(!collides(player.x,nz))player.z=nz}
  if(exitOpen&&player.z < -25){started=false;toast("CHAPTER 01 COMPLETE");$("objective").textContent="Chapter 01 complete: The Intake. Something below has heard you.";$("start").style.display="grid";$("panel").querySelector("h1").innerHTML="CHAPTER 01<br>COMPLETE";$("panel").querySelector("p").textContent="You escaped the intake. The nightmare is waiting below.";$("enter").textContent="PLAY AGAIN";}camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;updatePrompt();
 }
-let previous=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.04);previous=now;if(started)update(dt);renderer.render(scene,camera)}
+let previous=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.04);previous=now;if(flashlightOn){const t=now*.001;const uneasyFlicker=.955+.025*Math.sin(t*13.7)+.018*Math.sin(t*37.1)+.012*Math.sin(t*5.3);flashlightBeam.intensity=86*uneasyFlicker;}if(started)update(dt);renderer.render(scene,camera)}
 $("enter").addEventListener("click",()=>{if(!scene)return;started=true;$("start").style.display="none";toast("Find the replacement fuse in the maintenance room.");});
 try{buildWorld();loadWarehouse();requestAnimationFrame(frame)}catch(err){$("objective").textContent="The 3D scene could not start. Please use a browser with WebGL enabled.";console.error(err)}
 })();
