@@ -24,9 +24,33 @@ function pyramidRoof(x,z,w,d,y,peak,col){let x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2
 function cylinder(x,y,z,r,h,col,n=12){for(let i=0;i<n;i++){let a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n,A=[x+Math.cos(a)*r,y,z+Math.sin(a)*r],B=[x+Math.cos(b)*r,y,z+Math.sin(b)*r],T=[x+Math.cos(b)*r,y+h,z+Math.sin(b)*r],U=[x+Math.cos(a)*r,y+h,z+Math.sin(a)*r];tri([x,y,z],A,B,col,.65);face(A,B,T,U,col,.82)}}
 function cone(x,y,z,r,h,col,n=12){for(let i=0;i<n;i++){let a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;tri([x+Math.cos(a)*r,y,z+Math.sin(a)*r],[x+Math.cos(b)*r,y,z+Math.sin(b)*r],[x,y+h,z],col,.85)}}
 function sphere(x,y,z,r,col){let lat=9,lon=16;for(let i=0;i<lat;i++){let p1=-Math.PI/2+i*Math.PI/lat,p2=-Math.PI/2+(i+1)*Math.PI/lat;for(let j=0;j<lon;j++){let t1=j*2*Math.PI/lon,t2=(j+1)*2*Math.PI/lon;let v=(p,t)=>[x+r*Math.cos(p)*Math.cos(t),y+r*Math.sin(p),z+r*Math.cos(p)*Math.sin(t)];face(v(p1,t1),v(p1,t2),v(p2,t2),v(p2,t1),col,.95)}}}
+function buildTerrain(){
+ const rand=(n)=>{let v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+ for(let x=-180;x<180;x+=12)for(let z=-180;z<180;z+=12){
+  const height=(a,b)=>-1+Math.sin(a*.035)*.7+Math.cos(b*.028)*.55+Math.sin((a+b)*.018)*.8+Math.max(0,(Math.abs(a)-75))*.035+Math.max(0,(Math.abs(b)-90))*.025;
+  const a=[x,height(x,z),z],b=[x+12,height(x+12,z),z],c=[x+12,height(x+12,z+12),z+12],d=[x,height(x,z+12),z+12];
+  let n=rand((x+180)*37+(z+180)*13),base=n>.72?[.10,.15,.105]:n>.38?[.075,.12,.085]:[.12,.14,.10];
+  face(a,b,c,base,.9+rand(x-z)*.2);face(a,c,d,base,.86+rand(z-x)*.22);
+ }
+}
+function tree(x,z,scale=1,kind=0){
+ const h=(kind===1?15:11)*scale;
+ cylinder(x,0,z,.65*scale,h,'wood',9);
+ for(let i=0;i<4;i++){
+  let bx=x+Math.sin(i*2.1+x*.03)*2.2*scale,bz=z+Math.cos(i*2.1+z*.02)*2.2*scale,by=h*(.52+i*.105);
+  cylinder(bx,by,bz,.22*scale,h*.35,'wood',7);
+ }
+ if(kind===1){
+  for(let i=0;i<5;i++){let a=i*2.4; sphere(x+Math.cos(a)*2.5*scale,h*.76+(i%2)*1.5*scale,z+Math.sin(a)*2.5*scale,3.2*scale,i%2?'tree':'grass')}
+  sphere(x,h*.98,z,3.6*scale,'tree');
+ }else{
+  for(let i=0;i<7;i++){let a=i*2.399;let rr=(i%3+1)*.85*scale;sphere(x+Math.cos(a)*rr,h*.72+(i%3)*1.25*scale,z+Math.sin(a)*rr,2.6*scale,i%2?'tree':'grass')}
+  sphere(x,h*1.02,z,3.0*scale,'tree');
+ }
+}
 function buildEstate(){
 data=[];
-cube(0,-1,-36,300,2,300,'grass');cube(0,-.02,48,18,.18,120,'path');cube(0,.02,-22,20,.12,22,'path');
+buildTerrain();cube(0,-.02,48,18,.18,120,'path');cube(0,.02,-22,20,.12,22,'path');
 // distant ridge and moon
 for(let i=0;i<13;i++){let x=-150+i*25,h=18+(i%4)*7;cone(x,-1,-160,28,h,'dark',5)}
 sphere(82,67,-145,13,'moon');
@@ -93,8 +117,21 @@ for(const side of [-1,1])for(let i=0;i<5;i++){let x=side*(38+i*7),z=40+i*8;cube(
 // perimeter stone walls, gate piers and monumental iron gates
 for(const side of [-1,1]){cube(side*91,0,24,3,8,4,'pale');cube(side*91,8,24,4,1.5,5,'trim');for(let x=side*17;Math.abs(x)<90;x+=side*5){cube(x,0,24,.35,4,.35,'dark');cone(x,4,24,.45,1,'trim',6)}cube(side*54,0,24,76,1,1,'stone')}
 for(const side of [-1,1]){cube(side*8.5,0,24,14,5,.7,'dark');for(let x=side*2;x*side<=side*15;x+=side*2.2){cube(x,0,24,.22,5,.25,'trim');cone(x,5,24,.35,.8,'trim',5)}cube(side*2,2.5,24,.5,5,.8,'trim')}cube(0,0,24,3.6,1,.7,'dark');
-// forest edge: trunks with layered irregular canopies
-for(const side of [-1,1])for(let i=0;i<9;i++){let x=side*(78+i*8),z=36-i*19,h=11+(i%3)*2;cylinder(x,0,z,1.1,h,'wood',8);cone(x,h-1,z,7,12,'tree',9);cone(x,h+5,z,5.5,11,'grass',9)}
+// mature woodland around the estate: varied deciduous trees and dark evergreens
+for(const side of [-1,1]){
+ for(let i=0;i<20;i++){
+  let x=side*(76+(i%5)*13+(i%2)*4),z=-120+Math.floor(i/5)*48+(i%3)*7;
+  tree(x,z,.78+(i%4)*.14,i%4===0?1:0);
+ }
+ // closer framing trees create a natural approach corridor without hiding the manor
+ for(let i=0;i<9;i++){let x=side*(62+i*5),z=65+i*8;tree(x,z,.8+(i%3)*.16,i%3===0?1:0)}
+}
+// scattered boulders, exposed roots and scrub at the woodland edge
+for(const side of [-1,1])for(let i=0;i<24;i++){
+ let x=side*(55+(i%6)*11),z=-100+i*8,rr=.7+(i%4)*.42;
+ sphere(x,.25,z,rr,'stone');sphere(x+rr*.55,.18,z+rr*.25,rr*.55,'pale');
+ for(let j=0;j<3;j++)cone(x+(j-1)*1.2,.2,z+j*.7,.35,.8,'grass',6);
+}
 // scattered gravestones and old estate markers
 for(const x of [-23,-18,18,23]){cube(x,0,34,1.8,2.5,.7,'stone');cube(x,2.5,34,2.2,.35,.8,'trim')}
 // final forecourt pass: broad stone arrival court and wheel-worn paving
@@ -132,6 +169,27 @@ for(const side of [-1,1])for(let z=48;z<=72;z+=12){
 for(const side of [-1,1])for(let z=38;z<=78;z+=8){
  cube(side*40,0,z,1.4,3.5,1.4,'stone');cube(side*40,3.5,z,2.2,.5,2.2,'trim');
  cone(side*40,4,z,1,.9,'trim',6);
+}
+// worn gravel shoulder, muddy patches and irregular verge stones
+for(let i=0;i<110;i++){
+ let x=(Math.sin(i*17.17)*.5+.5)*90-45,z=35+(i*7.13)%90,sz=.18+(i%5)*.09;
+ sphere(x,.03,z,sz,i%3?'path':'stone');
+}
+for(const side of [-1,1])for(let i=0;i<32;i++){
+ let x=side*(14+(i%4)*3.5),z=20+i*2.1;
+ sphere(x,.08,z,.22+(i%3)*.12,i%2?'grass':'tree');
+}
+// uneven old stone edging and patches of wild growth
+for(const side of [-1,1])for(let i=0;i<18;i++){
+ let x=side*(33+(i%3)*4),z=28+i*3.5;
+ cube(x,.08,z,1.4,.18,1.1,'stone');
+ for(let j=0;j<4;j++)cone(x+(j-1.5)*.35,.15,z+(j%2)*.25,.16,.65+(j%3)*.18,'grass',5);
+}
+// old fallen timber and roots near the outer tree line
+for(const side of [-1,1])for(let i=0;i<7;i++){
+ let x=side*(70+i*7),z=52+i*11;
+ cylinder(x,.1,z, .42,3.5,'wood',8);
+ sphere(x+1,.2,z+.5,.8,'stone');
 }
 }
 buildEstate();
