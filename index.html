@@ -22,7 +22,7 @@ const overlay=document.getElementById('overlay'),start=document.getElementById('
 const objective=document.getElementById('objective'),status=document.getElementById('status'),hint=document.getElementById('hint');
 let W=0,H=0,dpr=1,started=false,hasKey=false,flash=true,won=false,run=false,joy={x:0,y:0},keys={},last=0,look={x:0,y:0};
 const world={w:1700,h:1280};
-const player={x:850,y:700,r:15,angle:-Math.PI/2};
+const player={x:850,y:790,r:15,angle:-Math.PI/2};
 const rooms=[
 {x:560,y:370,w:580,h:480,name:'GRAND FOYER',tone:'#55483a'},
 {x:110,y:390,w:370,h:340,name:'THE LIBRARY',tone:'#4c4033'},
@@ -33,7 +33,7 @@ const rooms=[
 ];
 const walls=[
 {x:530,y:340,w:30,h:520},{x:1140,y:340,w:30,h:520},
-{x:500,y:340,w:680,h:30},{x:500,y:830,w:680,h:30},
+{x:500,y:340,w:680,h:30},{x:500,y:830,w:300,h:30},{x:890,y:830,w:290,h:30},
 {x:80,y:360,w:450,h:30},{x:80,y:730,w:450,h:30},{x:80,y:360,w:30,h:400},{x:470,y:360,w:30,h:110},{x:470,y:570,w:30,h:190},
 {x:1170,y:310,w:480,h:30},{x:1170,y:760,w:480,h:30},{x:1170,y:310,w:30,h:450},{x:1620,y:310,w:30,h:450},
 {x:560,y:70,w:30,h:270},{x:1130,y:70,w:30,h:270},{x:560,y:70,w:600,h:30},
@@ -90,7 +90,7 @@ document.getElementById('light').addEventListener('click',e=>{flash=!flash;e.cur
 document.getElementById('run').addEventListener('pointerdown',()=>run=true);['pointerup','pointercancel','pointerleave'].forEach(t=>document.getElementById('run').addEventListener(t,()=>run=false));
 document.getElementById('use').addEventListener('click',interact);
 function joySet(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,m=Math.hypot(dx,dy),lim=r.width*.34;if(m>lim){dx=dx/m*lim;dy=dy/m*lim}joy.x=dx/lim;joy.y=dy/lim;nub.style.transform='translate('+dx+'px,'+dy+'px)'}
-stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);joySet(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)joySet(e)});function joyEnd(){joy={x:0,y:0};nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
+stick.addEventListener('pointerdown',e=>{e.preventDefault();stick.setPointerCapture(e.pointerId);joySet(e)});stick.addEventListener('pointermove',e=>{if(stick.hasPointerCapture(e.pointerId))joySet(e)});function joyEnd(){joy={x:0,y:0};nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
 let dragging=false,lastTouch=null;canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){dragging=true;lastTouch={x:e.clientX,y:e.clientY}}});canvas.addEventListener('pointermove',e=>{if(dragging&&lastTouch){let dx=e.clientX-lastTouch.x,dy=e.clientY-lastTouch.y;look.x+=dx;look.y+=dy;lastTouch={x:e.clientX,y:e.clientY}}});addEventListener('pointerup',()=>{dragging=false;lastTouch=null});
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '){e.preventDefault();interact()}if(e.key.toLowerCase()==='f'){flash=!flash}if(e.key==='Shift')run=true});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')run=false});
