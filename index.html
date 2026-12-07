@@ -288,6 +288,57 @@ for(const side of [-1,1])for(let i=0;i<7;i++){
  sphere(x+1,.2,z+.5,.8,'stone');
 }
 
+// ASHCROFT'S NEW OUTER KEEP — stronger silhouette, real vertical scale and layered Gothic massing.
+for(const side of [-1,1]){
+ const tx=side*69,tz=-40;
+ // Tall octagonal side towers rise above the roofline and anchor both ends of the manor.
+ cylinder(tx,0,tz,8.2,49,'stone',20);
+ cylinder(tx,4,tz,8.45,1.1,'trim',20);
+ cylinder(tx,25,tz,8.5,.9,'pale',20);
+ cylinder(tx,46,tz,9.1,1.5,'trim',20);
+ cone(tx,47.5,tz,10.4,31,'roof',20);
+ // Narrow recessed lancets and projecting stone ribs break up the cylindrical walls.
+ for(let k=0;k<8;k++){
+  const a=k*Math.PI/4,px=tx+Math.cos(a)*8.15,pz=tz+Math.sin(a)*8.15;
+  cylinder(px,3,pz,.34,43,'pale',7);
+  if(k%2===0){
+   const wx=tx+Math.cos(a)*8.3,wz=tz+Math.sin(a)*8.3;
+   cube(wx,15,wz,1.1,10,.65,'trim');
+   cube(wx,15.2,wz+Math.sign(Math.sin(a))*.38,.62,8.4,.16,'glass');
+   cube(wx,15.2,wz+Math.sign(Math.sin(a))*.52,.12,8.2,.12,'glow');
+  }
+ }
+ // Four smaller corner turrets, each with a steep roof and a stone collar.
+ for(let k=0;k<4;k++){
+  const a=Math.PI/4+k*Math.PI/2,ux=tx+Math.cos(a)*7.3,uz=tz+Math.sin(a)*7.3;
+  cylinder(ux,39,uz,2.5,9,'pale',12);
+  cylinder(ux,48,uz,3.1,.8,'trim',12);
+  cone(ux,48.8,uz,3.4,12,'roof2',12);
+ }
+ // Heavy projecting buttresses visibly brace the tower bases.
+ for(let k=0;k<8;k++){
+  const a=k*Math.PI/4,ux=tx+Math.cos(a)*7.2,uz=tz+Math.sin(a)*7.2;
+  cube(ux,0,uz,2.4,19,2.4,'pale');
+  cube(ux,18,uz,3.5,1.4,3.5,'trim');
+  cone(ux,19.4,uz,2.5,4.5,'stone',8);
+ }
+}
+// A second, taller central crown makes the manor read as a vast estate from the approach.
+cylinder(0,57,-23,8.8,15,'pale',20);
+cylinder(0,71,-23,10.4,1.5,'trim',20);
+cone(0,72.5,-23,12.2,24,'roof',20);
+cylinder(0,96,-23,2.4,5,'trim',12);
+cone(0,101,-23,2.8,8,'trim',12);
+// Additional broken roof ridges and tall chimneys create a layered, irregular skyline.
+for(const side of [-1,1]){
+ for(let i=0;i<3;i++){
+  const x=side*(27+i*16),z=-51-(i%2)*8,h=42+(i%3)*5;
+  cube(x,h-3,z,4.6,10,5.2,'stone');
+  cube(x,h+2,z,5.5,1.1,6,'trim');
+  for(let j=-1;j<=1;j++)cube(x+j*1.45,h+4,z, .35,3.2,.45,'pale');
+  cone(x,h+5.8,z,3.3,5.5,'roof2',10);
+ }
+}
 // THE ESTATE GROUNDS — service buildings, conservatory, water garden and approach
 // A separate glass conservatory on the eastern lawn
 cube(79,0,-17,28,12,22,'pale');
