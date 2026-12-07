@@ -33,8 +33,8 @@
 <div id="loading">PREPARING THE ESTATE</div>
 <div id="hud">
  <div id="brand">EXCAPE FROM THE NIGHTMARE FORGE<span id="chapter">CHAPTER 01 · THE FORGOTTEN ESTATE</span></div>
- <div id="where">ASHCROFT ESTATE<br>WEST FOYER · 11:47 PM</div>
- <div id="objective"><small>YOUR INVESTIGATION</small><div id="task">Find the estate ledger near the entrance.</div></div>
+ <div id="where">ASHCROFT MANOR<br>FRONT FORECOURT · 11:47 PM</div>
+ <div id="objective"><small>YOUR INVESTIGATION</small><div id="task">Approach the grand front doors. The manor is waiting.</div></div>
  <div id="cross"></div><div id="prompt"></div><div id="toast"></div>
  <div id="stick"><div id="knob"></div></div>
  <div id="actions"><button class="action" id="light">🔦 LIGHT ON</button><button class="action" id="scan">RIFT SCAN</button><button class="action" id="capture">SOULCASTER</button><button class="action" id="run">SPRINT</button><button class="action" id="interact">INTERACT</button></div>
@@ -43,8 +43,8 @@
  <div id="eyebrow">A 15-CHAPTER SUPERNATURAL ADVENTURE</div>
  <h1>EXCAPE FROM THE<br>NIGHTMARE FORGE</h1>
  <div style="font-size:9px;letter-spacing:.2em;color:#c79a61;margin-bottom:12px">CHAPTER 01 · THE FORGOTTEN ESTATE</div>
- <div id="desc">Ashcroft Estate has been sealed for twenty-seven years. Tonight, a light is moving behind its upstairs windows. Your assignment was to investigate the signal. Your equipment is experimental. The thing inside is not.</div>
- <div id="meta"><span>15 CHAPTERS</span><span>ASHCROFT ESTATE</span><span>FIELD FILE 001</span></div>
+ <div id="desc">Ashcroft Manor rises beyond the iron gates: a sprawling, decaying estate of towers, candlelit windows and locked wings. The grounds are silent. Something inside is waiting for you.</div>
+ <div id="meta"><span>15 CHAPTERS</span><span>ASHCROFT MANOR</span><span>FIELD FILE 001</span></div>
  <button id="start" disabled>BUILDING THE ESTATE…</button>
  <span id="help">PHONE: LEFT THUMB MOVE · DRAG RIGHT SIDE TO LOOK · USE ACTION BUTTONS<br>PC: WASD MOVE · MOUSE LOOK · E INTERACT · F FLASHLIGHT · Q RIFT SCAN · SHIFT SPRINT</span>
 </div></div>
@@ -324,13 +324,100 @@ function scan(){scanOn=!scanOn;$("scan").textContent=scanOn?"SCAN ACTIVE":"RIFT 
 function capture(){if(!started)return;if(!ghost||ghostCaptured){toast("No entity is within containment range.");return}const dist=Math.hypot(player.x-ghost.position.x,player.z-ghost.position.z);if(!scanOn){toast("The entity is invisible to the Soulcaster. Activate Rift Scan first.");return}if(dist>7){toast("Too far away. Close the distance carefully.");return}ghostCaptured=true;ghost.visible=false;ghostLight.intensity=0;doorUnlocked=true;$("task").textContent="The front doors are unlocked. Reach the entrance and leave the estate.";toast("ENTITY CONTAINED. FIELD FILE 001 UPDATED. Something deeper in the house has noticed you.");}
 function rayTarget(){const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2(0,0),camera);const hits=r.intersectObjects(targets,false);return hits.length&&hits[0].distance<3.5?hits[0].object:null}
 function interact(){if(!started)return;const t=rayTarget();if(t){t.userData.action();return}if(doorUnlocked&&player.z>11){finishChapter();return}toast("Look directly at an object and move closer.");}
-function finishChapter(){started=false;$("eyebrow").textContent="CHAPTER 01 COMPLETE · FIELD FILE 001";$("desc").textContent="The first entity is contained, but the ledger has revealed something impossible: your name appears in the estate records from twenty-seven years ago. The investigation has only just begun."; $("start").textContent="REPLAY CHAPTER 01";$("splash").style.display="grid";$("meta").innerHTML="<span>01 / 15 COMPLETE</span><span>ASHCROFT ESTATE</span><span>THE SIGNAL CONTINUES</span>";}
+function finishChapter(){started=false;$("eyebrow").textContent="CHAPTER 01 COMPLETE · FIELD FILE 001";$("desc").textContent="The first entity is contained, but the ledger has revealed something impossible: your name appears in the estate records from twenty-seven years ago. The investigation has only just begun."; $("start").textContent="REPLAY CHAPTER 01";$("splash").style.display="grid";$("meta").innerHTML="<span>01 / 15 COMPLETE</span><span>ASHCROFT MANOR</span><span>THE SIGNAL CONTINUES</span>";}
+
+function addExteriorMansion(){
+ const limestone=mat(0x77746b,.92),roof=mat(0x292a2b,.78),shadowStone=mat(0x45433e,.92),windowGlass=mat(0x1d3035,.25,.25,{emissive:0x182a30,emissiveIntensity:.65}),ivy=mat(0x202b24,.98),pathStone=mat(0x625e55,.95);
+ // Broad two-storey wings give the estate a recognisable, imposing silhouette.
+ for(const side of [-1,1]){
+  const x=side*9.15;
+  box(scene,x,4.35,15.85,11.2,8.7,1.15,limestone);
+  box(scene,x,8.75,15.85,11.55,.32,1.5,shadowStone);
+  box(scene,x,4.0,15.15,11.45,.35,1.5,trim);
+  // Tall sash windows, stone surrounds, sills and warm glints.
+  for(const wx of [-3.7,-.1,3.5]){
+   const px=x+wx;
+   box(scene,px,4.65,15.18,1.72,3.65,.22,windowGlass);
+   for(const dx of [-.94,.94])box(scene,px+dx,4.65,15.02,.18,4.05,.35,trim);
+   for(const yy of [2.62,4.65,6.68])box(scene,px,yy,15.02,2.08,.18,.36,gold);
+   box(scene,px,4.65,15.0,.11,3.7,.38,gold);
+   box(scene,px,4.65,14.98,1.65,.1,.4,gold);
+   box(scene,px,6.8,15.05,2.15,.28,.55,shadowStone);
+  }
+  // Mansard roof and dormers.
+  const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(8.3,3.4,4),roof);
+  roofMesh.rotation.y=Math.PI/4;roofMesh.scale.set(1.0,.62,.78);roofMesh.position.set(x,10.35,15.9);roofMesh.castShadow=true;scene.add(roofMesh);
+  for(const wx of [-2.8,2.8]){
+   box(scene,x+wx,8.0,15.05,1.25,1.75,.7,shadowStone);
+   box(scene,x+wx,8.05,14.66,.85,1.2,.08,windowGlass);
+   const cap=new THREE.Mesh(new THREE.ConeGeometry(.9,.75,4),roof);cap.position.set(x+wx,9.25,15.05);cap.rotation.y=Math.PI/4;scene.add(cap);
+  }
+  // Corner quoins and heavy base course.
+  for(const edge of [-5.35,5.35])for(let y=1;y<8;y+=1.35)box(scene,x+edge,y,15.08,.34,1.12,.3,shadowStone);
+  box(scene,x,.55,15.05,11.5,.8,1.55,shadowStone);
+ }
+ // Grand central entrance pavilion, deliberately taller than the wings.
+ box(scene,0,5.2,16.25,7.7,10.4,1.35,limestone);
+ box(scene,0,10.25,16.2,9.2,.48,1.8,shadowStone);
+ for(const x of [-4.25,4.25]){
+  cyl(scene,x,4.25,14.45,.5,.66,8.5,limestone,28);
+  cyl(scene,x,8.55,14.45,.76,.76,.38,trim,24);
+  cyl(scene,x,.12,14.45,.82,.82,.32,shadowStone,24);
+  cyl(scene,x,8.0,14.45,.72,.72,.35,gold,24);
+ }
+ // Pediment: triangular classical crown over the entrance.
+ const shape=new THREE.Shape();shape.moveTo(-5.2,0);shape.lineTo(5.2,0);shape.lineTo(0,3.25);shape.closePath();
+ const pediment=new THREE.Mesh(new THREE.ShapeGeometry(shape),limestone);pediment.position.set(0,10.45,14.9);pediment.castShadow=true;scene.add(pediment);
+ const outline=new THREE.Group();outline.position.set(0,10.45,14.82);scene.add(outline);
+ joinBar(outline,new THREE.Vector3(-5.35,0,0),new THREE.Vector3(0,3.35,0),.16,gold);
+ joinBar(outline,new THREE.Vector3(0,3.35,0),new THREE.Vector3(5.35,0,0),.16,gold);
+ box(scene,0,10.45,14.65,10.8,.28,.55,trim);
+ // Carved crest and the estate name over the doors.
+ const crest=new THREE.Group();crest.position.set(0,11.35,14.35);scene.add(crest);
+ const crestRing=new THREE.Mesh(new THREE.TorusGeometry(.72,.075,10,32),gold);crest.add(crestRing);
+ const crestCore=new THREE.Mesh(new THREE.OctahedronGeometry(.43,0),brass);crest.add(crestCore);
+ for(const x of [-1.4,1.4]){sphere(scene,x,9.6,14.2,.17,mat(0xffd18c,.22,0,{emissive:0xffa84b,emissiveIntensity:1}));const l=new THREE.PointLight(0xffb65e,4,8);l.position.set(x,9.4,13.8);scene.add(l)}
+ // Tall entrance windows glow faintly behind the portico.
+ for(const x of [-2.45,2.45]){
+  box(scene,x,5.2,15.38,1.05,5.4,.12,windowGlass);
+  box(scene,x,5.2,15.24,.1,5.55,.22,gold);
+  box(scene,x,5.2,15.2,1.1,.1,.24,gold);
+ }
+ // Forecourt: broad stone path, cracked slabs, hedges, iron fencing and lanterns.
+ for(let i=0;i<7;i++)box(scene,0,-.025,22.5+i*2.2,8.5,.08,1.75,pathStone);
+ for(const side of [-1,1]){
+  for(let i=0;i<8;i++){
+   const z=12+i*2.9;
+   box(scene,side*12.7,.65,z,3.5,1.25,1.25,ivy);
+   for(let j=0;j<5;j++)cyl(scene,side*(11.4+j*.65),1.0,z,.055,.055,2.0,roof,8);
+  }
+  for(let z=12;z<32;z+=2.4){
+   cyl(scene,side*15.1,1.0,z,.09,.09,2.0,roof,8);
+   sphere(scene,side*15.1,2.08,z,.12,gold);
+  }
+  box(scene,side*15.1,.55,22,.18,.22,24,shadowStone);
+  // Old estate lanterns.
+  const lamp=new THREE.Group();lamp.position.set(side*8.2,0,21);scene.add(lamp);
+  cyl(lamp,0,1.4,0,.12,.18,2.8,roof,12);box(lamp,0,2.95,0,.65,.75,.65,glass);
+  const flame=new THREE.PointLight(0xffb86b,3.4,10,2);flame.position.y=2.9;lamp.add(flame);
+ }
+ // Bare old trees frame the facade without hiding it.
+ for(const side of [-1,1]){
+  const x=side*19,z=17;
+  cyl(scene,x,3.0,z,.42,.62,6.0,mat(0x29231e,.98),10);
+  for(let k=0;k<5;k++){
+   const b=cyl(scene,x+side*(k-2)*.55,5.5+(k%2)*.5,z,.12,.22,2.8,mat(0x29231e,.98),8);
+   b.rotation.z=side*(k-2)*.22;
+  }
+ }
+}
+
 function setupFlashlight(){const spot=new THREE.SpotLight(0xe8f0e8,190,42,Math.PI/6,.52,1.1);spot.position.set(.12,-.08,-.1);camera.add(spot);const aim=new THREE.Object3D();aim.position.set(0,0,-16);camera.add(aim);spot.target=aim;const glow=new THREE.PointLight(0xe2eddd,2.2,4);glow.position.set(.1,-.05,-.35);camera.add(glow);const beam=new THREE.Mesh(new THREE.ConeGeometry(3.4,13,32,1,true),new THREE.MeshBasicMaterial({color:0xdce8df,transparent:true,opacity:.055,side:THREE.DoubleSide,depthWrite:false}));beam.rotation.x=-Math.PI/2;beam.position.set(.12,-.08,-6.7);camera.add(beam);camera.userData.torch=spot;camera.userData.glow=glow;camera.userData.beam=beam;}
 function build(){
  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,100);camera.position.set(0,1.68,25);scene.add(camera);
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.insertBefore(renderer.domElement,document.body.firstChild);
  scene.add(new THREE.HemisphereLight(0x9da9a5,0x26221e,.68));const moon=new THREE.DirectionalLight(0x8da5a4,.72);moon.position.set(-10,18,8);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.camera.left=-22;moon.shadow.camera.right=22;moon.shadow.camera.top=22;moon.shadow.camera.bottom=-22;scene.add(moon);
- room();addEstateArchitecture();addGrandMansionDetails();setupFlashlight();
+ room();addEstateArchitecture();addGrandMansionDetails();addExteriorMansion();setupFlashlight();
  // Floating dust motes catch the light without obscuring the room.
  const n=280,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*28;pos[i*3+1]=Math.random()*7;pos[i*3+2]=(Math.random()-.5)*36-4}
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(pos,3));const dust=new THREE.Points(geo,new THREE.PointsMaterial({color:0xd2c5a6,size:.025,transparent:true,opacity:.5,depthWrite:false}));scene.add(dust);
@@ -358,7 +445,7 @@ function update(dt,t){
  if(doorUnlocked&&player.z>13.3&&Math.abs(player.x)<3)finishChapter();
 }
 let previous=performance.now();function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-previous)/1000,.04);previous=now;if(started)update(dt,now);renderer.render(scene,camera)}
-$("start").addEventListener("click",()=>{if(!ready)return;if(doorUnlocked){location.reload();return}started=true;$("splash").style.display="none";toast("You stand before Ashcroft Estate. The front doors are ahead. Enter and find the estate ledger.");});
+$("start").addEventListener("click",()=>{if(!ready)return;if(doorUnlocked){location.reload();return}started=true;$("splash").style.display="none";toast("You stand at the gates of Ashcroft Manor. Cross the forecourt, climb the entrance steps and enter the manor.");});
 addEventListener("resize",()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 try{build();requestAnimationFrame(loop)}catch(e){console.error(e);$("loading").textContent="THE ESTATE COULD NOT INITIALIZE ON THIS DEVICE";}
 })();
