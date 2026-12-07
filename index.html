@@ -39,21 +39,22 @@ button:active{background:#55432e}
 <div id="start"><div class="panel"><h1>THE GATES ARE OPEN</h1><div class="tag">CHAPTER ONE · THE FORGOTTEN ESTATE</div><p>A forgotten road leads to a manor that should not exist. The grounds are silent. Every window is watching. Find the entrance — and do not answer if something calls your name.</p><button id="begin" type="button">ENTER THE GROUNDS</button></div></div>
 <script>
 (function(){
-  function startRequest(e){
-    const b=e.target && e.target.closest ? e.target.closest("#begin") : null;
-    if(!b) return;
-    e.preventDefault();
-    window.__beginPressed=true;
-    b.textContent="OPENING THE GROUNDS…";
-    b.disabled=true;
-    const p=document.querySelector("#start p");
-    if(!window.__gameReady && p) p.textContent="The 3D world is still starting. Please wait a moment…";
-    if(window.__gameReady && window.__showGame) window.__showGame();
-  }
-  document.addEventListener("click",startRequest,true);
-  document.addEventListener("pointerup",startRequest,true);
-  document.addEventListener("touchend",startRequest,{capture:true,passive:false});
-  window.__showGame=function(){document.getElementById("start").style.display="none";document.getElementById("controls").style.display="block";};
+  const button=document.getElementById("begin");
+  const message=document.querySelector("#start p");
+  window.__beginRequested=false;
+  window.__showGame=function(){
+    document.getElementById("start").style.display="none";
+    document.getElementById("controls").style.display="block";
+  };
+  // A native click handles both mouse and mobile touch. Avoid competing
+  // pointerup/touchend handlers that can disable the button prematurely.
+  button.addEventListener("click",function(event){
+    event.preventDefault();
+    if(window.__gameReady){window.__showGame();return;}
+    window.__beginRequested=true;
+    button.textContent="STARTING THE GROUNDS…";
+    if(message) message.textContent="The 3D world is starting. Please wait a moment…";
+  });
 })();
 </script>
 <script type="module">
@@ -138,13 +139,13 @@ stick.addEventListener("pointerdown",e=>{stickId=e.pointerId;stick.setPointerCap
 renderer.domElement.addEventListener("pointerdown",e=>{if(!started||innerWidth<800)return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener("pointermove",e=>{if(e.pointerId!==lookPointer)return;yaw-=(e.clientX-lastX)*.0035;pitch=Math.max(-.65,Math.min(.55,pitch-(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});renderer.domElement.addEventListener("pointerup",()=>lookPointer=null);
 document.addEventListener("pointerdown",e=>{if(!started||innerWidth>=800||e.target.closest("#controls"))return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY});document.addEventListener("pointermove",e=>{if(e.pointerId!==lookPointer)return;yaw-=(e.clientX-lastX)*.004;pitch=Math.max(-.65,Math.min(.55,pitch-(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});document.addEventListener("pointerup",()=>lookPointer=null);
 addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key==="Shift")sprint=true;if(e.key.toLowerCase()==="f")toggleLight();if(e.key.toLowerCase()==="e")document.getElementById("interact").click()});addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;if(e.key==="Shift")sprint=false});
-document.getElementById("begin").addEventListener("click",()=>{started=true;document.getElementById("start").style.display="none";document.getElementById("controls").style.display="block";notify("ASHCROFT ESTATE · Follow the lantern-lit drive.");});
+
 const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(window.__beginPressed)started=true;if(started){let f=moveY,s=moveX;if(keys.w||keys.arrowup)f-=1;if(keys.s||keys.arrowdown)f+=1;if(keys.a||keys.arrowleft)s-=1;if(keys.d||keys.arrowright)s+=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=sprint||keys.shift?10:5.4;const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);player.x+=((fx*f+rx*s)*speed*dt);player.z+=((fz*f+rz*s)*speed*dt);player.x=THREE.MathUtils.clamp(player.x,-42,42);player.z=THREE.MathUtils.clamp(player.z,-18,58);camera.position.set(player.x,player.y,player.z);camera.rotation.y=yaw;camera.rotation.x=pitch;}const t=performance.now()*.001;warm.intensity=2.6+Math.sin(t*1.7)*.25;renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(window.__beginRequested)started=true;if(started){let f=moveY,s=moveX;if(keys.w||keys.arrowup)f-=1;if(keys.s||keys.arrowdown)f+=1;if(keys.a||keys.arrowleft)s-=1;if(keys.d||keys.arrowright)s+=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=sprint||keys.shift?10:5.4;const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);player.x+=((fx*f+rx*s)*speed*dt);player.z+=((fz*f+rz*s)*speed*dt);player.x=THREE.MathUtils.clamp(player.x,-42,42);player.z=THREE.MathUtils.clamp(player.z,-18,58);camera.position.set(player.x,player.y,player.z);camera.rotation.y=yaw;camera.rotation.x=pitch;}const t=performance.now()*.001;warm.intensity=2.6+Math.sin(t*1.7)*.25;renderer.render(scene,camera)}
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 animate();
 window.__gameReady = true;
-if(window.__beginPressed && window.__showGame) window.__showGame();
+if(window.__beginRequested && window.__showGame) window.__showGame();
 </script>
 <script>
 window.addEventListener("error", function () {
@@ -164,8 +165,11 @@ window.addEventListener("unhandledrejection", function () {
 setTimeout(function () {
   if (window.__gameReady) return;
   const p = document.querySelector("#start p");
-  if (p && p.textContent.includes("A forgotten road")) p.textContent = "Still loading the 3D world. If this message does not change, tap RELOAD GAME.";
+  if (p) p.textContent = "The 3D world did not finish loading. Tap RELOAD GAME to try again.";
   const b = document.getElementById("begin");
-  if (b && b.textContent === "ENTER THE GROUNDS") { b.disabled=false; b.textContent = "TRY LOADING AGAIN"; b.onclick = () => location.reload(); }
-}, 15000);
-</script></body></html>
+  if (b) {
+    b.disabled = false;
+    b.textContent = "RELOAD GAME";
+    b.onclick = function(){ location.reload(); };
+  }
+}, 15000);</script></body></html>
