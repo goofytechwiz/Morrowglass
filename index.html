@@ -9,6 +9,10 @@
 (()=>{'use strict';
 const canvas=document.getElementById('scene'),gl=canvas.getContext('webgl',{antialias:true,alpha:false});
 const $=id=>document.getElementById(id),overlay=$('overlay'),stick=$('stick'),nub=$('nub'),hint=$('hint');
+function showFatal(message){overlay.style.display='grid';const panel=$('intro');panel.innerHTML='';const title=document.createElement('h1');title.textContent='THE GROUNDS COULD NOT LOAD';const detail=document.createElement('p');detail.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;color:#f0c8b8';detail.textContent=String(message||'Unknown graphics error').slice(0,700);const note=document.createElement('p');note.textContent='Please send this error message so I can repair the exact cause.';panel.append(title,detail,note)}
+addEventListener('error',e=>showFatal(e.message||'A graphics error stopped the game.'));
+addEventListener('unhandledrejection',e=>showFatal(e.reason&&e.reason.message||e.reason||'A background task failed.'));
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();showFatal('The phone browser lost the WebGL graphics context. Reload the game to try again.')});
 let moving=false;const startButton=$('start');startButton.addEventListener('pointerup',e=>{e.preventDefault();moving=true;overlay.style.display='none';hint.textContent='Walk toward the monumental gates. The manor fills the skyline.'},{passive:false});startButton.addEventListener('click',()=>{moving=true;overlay.style.display='none';hint.textContent='Walk toward the monumental gates. The manor fills the skyline.'});
 if(!gl){hint.textContent='WebGL is unavailable in this browser.';return;}
 const vertex='attribute vec3 aPos;attribute vec3 aCol;attribute vec3 aNormal;uniform mat4 uMvp;uniform mat4 uModelView;varying vec3 vCol;varying vec3 vNormal;varying vec3 vWorld;varying float vDepth;void main(){vec4 v=uModelView*vec4(aPos,1.0);gl_Position=uMvp*vec4(aPos,1.0);vCol=aCol;vNormal=normalize(mat3(uModelView)*aNormal);vWorld=aPos;vDepth=-v.z;}';
