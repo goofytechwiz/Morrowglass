@@ -20,7 +20,7 @@ const fragment='precision mediump float;varying vec3 vCol;varying vec3 vNormal;v
 function compile(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
 const prog=gl.createProgram();gl.attachShader(prog,compile(gl.VERTEX_SHADER,vertex));gl.attachShader(prog,compile(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
 const ap=gl.getAttribLocation(prog,'aPos'),ac=gl.getAttribLocation(prog,'aCol'),an=gl.getAttribLocation(prog,'aNormal'),um=gl.getUniformLocation(prog,'uMvp'),uv=gl.getUniformLocation(prog,'uModelView'),ue=gl.getUniformLocation(prog,'uEye'),uf=gl.getUniformLocation(prog,'uForward'),ufl=gl.getUniformLocation(prog,'uFlash');
-const C={stone:[.39,.39,.37],pale:[.56,.53,.46],trim:[.68,.57,.39],roof:[.105,.135,.17],roof2:[.16,.18,.20],glass:[.075,.22,.29],glow:[.95,.57,.22],dark:[.045,.06,.075],grass:[.075,.13,.105],tree:[.10,.17,.14],wood:[.20,.12,.085],path:[.24,.23,.21],moon:[.65,.68,.69]};
+const C={stone:[.39,.39,.37],pale:[.56,.53,.46],trim:[.68,.57,.39],roof:[.105,.135,.17],roof2:[.16,.18,.20],glass:[.075,.22,.29],glow:[.95,.57,.22],dark:[.045,.06,.075],grass:[.075,.13,.105],tree:[.10,.17,.14],wood:[.20,.12,.085],path:[.24,.23,.21],moon:[.65,.68,.69],water:[.035,.13,.16],brick:[.29,.25,.21]};
 let data=[];
 function face(a,b,c,d,col,shade=1){let k=typeof col==='string'?C[col]:col;k=k.map(v=>Math.min(1,v*shade));let u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],nn=norm3([u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]);for(const p of [a,b,c,a,c,d])data.push(...p,...k,...nn)}
 function norm3(v){let l=Math.hypot(...v)||1;return v.map(x=>x/l)}
@@ -197,6 +197,105 @@ for(const side of [-1,1])for(let i=0;i<7;i++){
  cylinder(x,.1,z, .42,3.5,'wood',8);
  sphere(x+1,.2,z+.5,.8,'stone');
 }
+
+// THE ESTATE GROUNDS — service buildings, conservatory, water garden and approach
+// A separate glass conservatory on the eastern lawn
+cube(79,0,-17,28,12,22,'pale');
+cube(79,12,-17,30,1.2,24,'trim');
+pyramidRoof(79,-17,31,25,13,8,'roof2');
+for(let x=67;x<=91;x+=4){
+  cube(x,1,-5.6,.45,10,.55,'trim');
+  cube(x,1,-28.4,.45,10,.55,'trim');
+  cube(x,11,-17,.45,22,.55,'trim');
+}
+for(let z=-26;z<=-8;z+=4){
+  cube(64.8,1,z,.5,10,.55,'trim');
+  cube(93.2,1,z,.5,10,.55,'trim');
+}
+cube(79,5,-5.1,5.5,8,.35,'glass');
+cube(79,5,-4.8,.22,8,.2,'trim');
+cube(79,5,-4.7,5.5,.2,.2,'trim');
+for(let x=68;x<=90;x+=5)cube(x,5,-16,.18,9,.18,'trim');
+// Inside the conservatory: visible planting beds and a central specimen tree
+for(let x of [72,86]){cube(x,.35,-17,3,.7,13,'tree');for(let z=-22;z<=-12;z+=2)sphere(x,.95,z,.65,'grass')}
+cylinder(79,0,-17,.7,7,'wood',9);
+for(let i=0;i<6;i++){let a=i*Math.PI/3;sphere(79+Math.cos(a)*2.3,6+Math.sin(i*1.7)*.8,-17+Math.sin(a)*2.3,1.6,'tree')}
+// Western carriage house and stable block
+cube(-81,0,-18,27,11,22,'brick');
+cube(-81,11,-18,29,1,'trim');
+pyramidRoof(-81,-18,31,26,12,8,'roof');
+for(let x of [-91,-81,-71]){
+  cube(x,4,-6.6,5.2,8,.45,'wood');
+  cube(x,4,-6.2,4.3,7,.25,'dark');
+  cube(x,8,-5.95,4.4,.25,.2,'trim');
+  cube(x,1,-5.95,4.4,.25,.2,'trim');
+}
+for(let x of [-91,-81,-71])cube(x,10,-6.4,1.2,1.2,.4,'glow');
+cube(-81,13,-18,2,3,2,'stone');
+// Stable yard fencing, feed store and a small covered loading porch
+for(let x=-101;x<=-61;x+=4){cube(x,0,-1,.22,2.2,.22,'wood');cube(x,1.8,-1,.28,.18,.28,'trim')}
+cube(-81,1,-1,40,.18,.22,'wood');
+cube(-81,2,-1,40,.18,.22,'wood');
+cube(-81,0,-31,25,.5,3,'path');
+for(let x of [-92,-70]){cube(x,0,-4,.45,5,.45,'stone');cube(x,5,-4,.9,.4,.9,'trim')}
+// A reflecting pond on the eastern lawn with a stone rim
+const pondX=65,pondZ=31,pondRx=17,pondRz=10;
+for(let i=0;i<36;i++){
+  let a=i*Math.PI*2/36,b=(i+1)*Math.PI*2/36;
+  let p=[pondX, -.08, pondZ],q=[pondX+Math.cos(a)*pondRx,-.08,pondZ+Math.sin(a)*pondRz],r=[pondX+Math.cos(b)*pondRx,-.08,pondZ+Math.sin(b)*pondRz];
+  tri(p,q,r,'water',.9);
+  let q2=[pondX+Math.cos(a)*(pondRx+1.5),.02,pondZ+Math.sin(a)*(pondRz+1.5)],r2=[pondX+Math.cos(b)*(pondRx+1.5),.02,pondZ+Math.sin(b)*(pondRz+1.5)];
+  tri(q,q2,r2,'stone',.8);tri(q,r2,r,'pale',.72);
+}
+for(let i=0;i<18;i++){
+ let a=i*Math.PI*2/18,x=pondX+Math.cos(a)*18,z=pondZ+Math.sin(a)*11;
+ cylinder(x,0,z,.45,1.5,'tree',7);
+ cone(x,.5,z,.5,1.2,'grass',6);
+}
+// Small stone footbridge across the pond's near edge
+cube(65,1,42,13,.8,3,'pale');
+for(let x=59;x<=71;x+=2)cube(x,2,42,.22,1.5,.22,'trim');
+cube(65,2.8,42,13,.22,.35,'trim');
+// A more natural arrival route: broken stone paving curves through the lawns
+for(let i=0;i<26;i++){
+ let t=i/25,z=112-t*83,x=Math.sin(t*Math.PI*1.35)*13;
+ cube(x,.12,z,8,.16,3.8,i%3===0?'pale':'path');
+ cube(x-4.5,.05,z,1.1,.12,2.8,'stone');
+ cube(x+4.5,.05,z,1.1,.12,2.8,'stone');
+}
+// Low stone retaining walls follow the sloping outer garden
+for(const side of [-1,1]){
+ for(let i=0;i<12;i++){
+  let z=82-i*7,x=side*(48+i*1.1);
+  cube(x,-.1,z,2.1,2.3,6.8,'stone');
+  cube(x,2.25,z,2.5,.35,7.1,'trim');
+ }
+}
+// A woodland path, weathered milestones and old iron lanterns
+for(let i=0;i<9;i++){
+ let x=-47-i*2.2,z=80-i*7;
+ cube(x,.08,z,3,.16,2.5,'pale');
+ if(i%2===0){cube(x-3,0,z, .6,4,.6,'dark');sphere(x-3,4.5,z,.6,'glow')}
+}
+// Layered perimeter planting to soften the hard edges of the estate
+for(const side of [-1,1]){
+ for(let i=0;i<14;i++){
+  let x=side*(47+i*3.2),z=76+(i%4)*7;
+  sphere(x,.5,z,1.1,'grass');
+  sphere(x+1,.45,z+1,.8,'tree');
+ }
+}
+// Weathered stone entrance sign, set beside the drive
+cube(-24,0,19,3,5,1.4,'pale');
+cube(-24,5,19,4,.6,1.8,'trim');
+cube(-24,3,19.8,2.2,2,.18,'dark');
+cube(-24,3,19.95,1.8,.12,.1,'glow');
+// Distant watchman's lodge gives the grounds a believable outer boundary
+cube(116,0,-48,17,9,15,'stone');
+pyramidRoof(116,-48,20,18,9,9,'roof');
+for(let x of [111,121]){cube(x,4,-40,3.2,5,.35,'glass');cube(x,4,-39.7,.16,5,.2,'trim')}
+cube(116,0,-39.8,4,7,.4,'wood');
+
 }
 buildEstate();
 const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,36,0);gl.enableVertexAttribArray(ac);gl.vertexAttribPointer(ac,3,gl.FLOAT,false,36,12);gl.enableVertexAttribArray(an);gl.vertexAttribPointer(an,3,gl.FLOAT,false,36,24);const count=data.length/9;
