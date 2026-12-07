@@ -29,7 +29,6 @@ button:active{background:#55432e}
 #hint{position:fixed;z-index:4;bottom:18px;left:50%;transform:translateX(-50%);font:9px Arial,sans-serif;letter-spacing:.12em;color:#c9c1b2;text-shadow:0 2px 6px #000;white-space:nowrap;pointer-events:none}
 @media(min-width:800px){#controls{display:none!important}#hint:after{content:"  ·  WASD MOVE  ·  MOUSE LOOK  ·  F FLASHLIGHT  ·  SHIFT SPRINT"}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
 <div id="title"><strong>EXCAPE FROM THE NIGHTMARE FORGE</strong><span>RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</span></div>
@@ -39,11 +38,24 @@ button:active{background:#55432e}
 <div id="controls"><div id="stick"><div id="nub"></div></div><div id="actions"><button id="light">LIGHT · ON</button><button id="sprint">SPRINT</button><button id="interact">INSPECT</button><button id="scan">SENSE</button></div></div>
 <div id="start"><div class="panel"><h1>THE GATES ARE OPEN</h1><div class="tag">CHAPTER ONE · THE FORGOTTEN ESTATE</div><p>A forgotten road leads to a manor that should not exist. The grounds are silent. Every window is watching. Find the entrance — and do not answer if something calls your name.</p><button id="begin" type="button" onclick="window.__beginPressed=true;document.getElementById('start').style.display='none';document.getElementById('controls').style.display='block'">ENTER THE GROUNDS</button></div></div>
 <script type="module">
-import * as THREE from "three";
+let THREE;
+try {
+  THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+} catch (primaryError) {
+  try {
+    THREE = await import("https://unpkg.com/three@0.160.0/build/three.module.js");
+  } catch (fallbackError) {
+    const message = document.querySelector("#start p");
+    if (message) message.textContent = "The 3D engine could not be reached. Check your connection, then tap RELOAD GAME.";
+    const begin = document.getElementById("begin");
+    if (begin) { begin.textContent = "RELOAD GAME"; begin.onclick = () => location.reload(); }
+    throw fallbackError;
+  }
+}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x101820);scene.fog=new THREE.FogExp2(0x101820,.009);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,260);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0x9eafbd,0x24211d,.72));
 const moon=new THREE.DirectionalLight(0xa6b8c9,1.35);moon.position.set(-35,55,20);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.camera.left=-75;moon.shadow.camera.right=75;moon.shadow.camera.top=75;moon.shadow.camera.bottom=-75;scene.add(moon);
 const warm=new THREE.PointLight(0xffb66c,3,38);warm.position.set(0,7,-10);scene.add(warm);
@@ -112,4 +124,28 @@ const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(window.__beginPressed)started=true;if(started){let f=moveY,s=moveX;if(keys.w||keys.arrowup)f-=1;if(keys.s||keys.arrowdown)f+=1;if(keys.a||keys.arrowleft)s-=1;if(keys.d||keys.arrowright)s+=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=sprint||keys.shift?10:5.4;const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);player.x+=((fx*f+rx*s)*speed*dt);player.z+=((fz*f+rz*s)*speed*dt);player.x=THREE.MathUtils.clamp(player.x,-42,42);player.z=THREE.MathUtils.clamp(player.z,-18,58);camera.position.set(player.x,player.y,player.z);camera.rotation.y=yaw;camera.rotation.x=pitch;}const t=performance.now()*.001;warm.intensity=2.6+Math.sin(t*1.7)*.25;renderer.render(scene,camera)}
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 animate();
+window.__gameReady = true;
+</script>
+<script>
+window.addEventListener("error", function () {
+  if (window.__gameReady) return;
+  const p = document.querySelector("#start p");
+  if (p) p.textContent = "The game hit a startup error. Please reload the page; if it repeats, tell me this message appeared.";
+  const b = document.getElementById("begin");
+  if (b) { b.textContent = "RELOAD GAME"; b.onclick = () => location.reload(); }
+});
+window.addEventListener("unhandledrejection", function () {
+  if (window.__gameReady) return;
+  const p = document.querySelector("#start p");
+  if (p) p.textContent = "The game could not finish loading its 3D engine. Please reload the page.";
+  const b = document.getElementById("begin");
+  if (b) { b.textContent = "RELOAD GAME"; b.onclick = () => location.reload(); }
+});
+setTimeout(function () {
+  if (window.__gameReady) return;
+  const p = document.querySelector("#start p");
+  if (p && p.textContent.includes("A forgotten road")) p.textContent = "Still loading the 3D world. If this message does not change, tap RELOAD GAME.";
+  const b = document.getElementById("begin");
+  if (b && b.textContent === "ENTER THE GROUNDS") { b.textContent = "RELOAD GAME"; b.onclick = () => location.reload(); }
+}, 15000);
 </script></body></html>
