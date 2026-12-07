@@ -1,175 +1,104 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#090d12"><title>EXCAPE FROM THE NIGHTMARE FORGE</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b0d">
+<title>EXCAPE FROM THE NIGHTMARE FORGE</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b10;color:#eee;font-family:Georgia,serif;touch-action:none}canvas{display:block;position:fixed;inset:0;z-index:0}
-#vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.45) 100%)}
-#title{position:fixed;z-index:4;top:18px;left:0;right:0;text-align:center;pointer-events:none;text-shadow:0 2px 18px #000}
-#title strong{display:block;font-size:clamp(16px,3vw,25px);letter-spacing:.24em;font-weight:normal}
-#title span{display:block;margin-top:7px;font:10px Arial,sans-serif;letter-spacing:.32em;color:#c2a77c}
-#hud{position:fixed;z-index:4;left:18px;top:18px;font:11px Arial,sans-serif;letter-spacing:.13em;color:#e5dfd2;text-shadow:0 2px 8px #000}
-#chapter{font-size:10px;color:#c3a77c;margin-bottom:7px}
-#objective{max-width:230px;line-height:1.5;color:#eee}
-#cross{position:fixed;z-index:3;left:50%;top:50%;width:8px;height:8px;border:1px solid #d8c7a8;border-radius:50%;transform:translate(-50%,-50%);opacity:.65;pointer-events:none}
-#toast{position:fixed;z-index:8;left:50%;bottom:23%;transform:translateX(-50%);padding:10px 16px;background:#090d12dd;border:1px solid #8d795b;color:#e7d7b8;font:11px Arial;letter-spacing:.1em;display:none;text-align:center;max-width:85vw}
-#start{position:fixed;z-index:10;inset:0;display:grid;place-items:center;background:linear-gradient(#05080bcc,#080b10ee);text-align:center;padding:24px}
-#start .panel{max-width:560px}
-#start h1{font-weight:normal;font-size:clamp(26px,6vw,48px);letter-spacing:.14em;margin:0 0 14px}
-#start .tag{font:11px Arial,sans-serif;letter-spacing:.25em;color:#c4a77b;margin-bottom:30px}
-#start p{font:14px/1.7 Arial,sans-serif;color:#c8c5bd;max-width:460px;margin:0 auto 25px}
-button{border:1px solid #a58c65;background:#171a1c;color:#f0e5d0;padding:12px 18px;font:11px Arial,sans-serif;letter-spacing:.16em;touch-action:manipulation}
-button:active{background:#55432e}
-#controls{position:fixed;z-index:5;inset:0;pointer-events:none;display:none}
-#stick{position:absolute;left:22px;bottom:25px;width:116px;height:116px;border:1px solid #c4b18b66;border-radius:50%;background:#0b101566;pointer-events:auto}
-#nub{position:absolute;left:34px;top:34px;width:46px;height:46px;border:1px solid #c4b18b99;border-radius:50%;background:#b9a27b33}
-#actions{position:absolute;right:15px;bottom:20px;display:grid;grid-template-columns:repeat(2,76px);gap:8px;pointer-events:auto}
-#actions button{padding:12px 4px;min-height:43px;font-size:9px;letter-spacing:.08em;background:#090d12bb;border-color:#a58c6577}
-#hint{position:fixed;z-index:4;bottom:18px;left:50%;transform:translateX(-50%);font:9px Arial,sans-serif;letter-spacing:.12em;color:#c9c1b2;text-shadow:0 2px 6px #000;white-space:nowrap;pointer-events:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0d;color:#eee;font-family:Georgia,serif;touch-action:none}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#title{position:fixed;z-index:2;top:16px;left:0;right:0;text-align:center;text-shadow:0 2px 14px #000;pointer-events:none}#title strong{display:block;font-weight:normal;font-size:clamp(15px,3vw,24px);letter-spacing:.2em}#title span{display:block;margin-top:6px;color:#c9ad7e;font:9px Arial;letter-spacing:.22em}
+#hud{position:fixed;z-index:2;top:18px;left:16px;font:10px Arial;letter-spacing:.12em;text-shadow:0 2px 8px #000;pointer-events:none}#chapter{color:#c9ad7e;margin-bottom:7px}#objective{max-width:210px;line-height:1.5}
+#start{position:fixed;z-index:5;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:linear-gradient(180deg,#05080bdc,#090c10f2)}#start .panel{max-width:540px}#start h1{font-weight:normal;font-size:clamp(27px,6vw,48px);letter-spacing:.13em;margin:0 0 14px}#start .tag{font:10px Arial;letter-spacing:.22em;color:#c9ad7e;margin-bottom:25px}#start p{font:14px/1.7 Arial;color:#d0ccc4;margin:0 auto 24px;max-width:440px}
+button{color:#f2e8d7;background:#181b1d;border:1px solid #b69a6b;padding:13px 18px;font:11px Arial;letter-spacing:.15em;touch-action:manipulation;cursor:pointer}button:active{background:#57462f}
+#controls{display:none;position:fixed;z-index:3;inset:0;pointer-events:none}#stick{position:absolute;left:20px;bottom:22px;width:118px;height:118px;border:1px solid #d3bd9266;border-radius:50%;background:#0b101566;pointer-events:auto}#nub{position:absolute;left:35px;top:35px;width:46px;height:46px;border:1px solid #d3bd92aa;border-radius:50%;background:#d3bd9233}
+#actions{position:absolute;right:14px;bottom:20px;display:grid;grid-template-columns:repeat(2,76px);gap:8px;pointer-events:auto}#actions button{padding:12px 3px;min-height:43px;font-size:9px;letter-spacing:.07em;background:#0a0d10c9;border-color:#b69a6b88}
+#hint{position:fixed;z-index:2;bottom:16px;left:50%;transform:translateX(-50%);font:9px Arial;letter-spacing:.14em;color:#ddd0b8;text-shadow:0 2px 8px #000;pointer-events:none;white-space:nowrap}
+#toast{display:none;position:fixed;z-index:4;bottom:23%;left:50%;transform:translateX(-50%);padding:10px 14px;background:#090d12e8;border:1px solid #a58c65;color:#ead9b9;font:10px Arial;letter-spacing:.1em;text-align:center;max-width:85vw}
 @media(min-width:800px){#controls{display:none!important}#hint:after{content:"  ·  WASD MOVE  ·  MOUSE LOOK  ·  F FLASHLIGHT  ·  SHIFT SPRINT"}}
 </style>
 </head>
 <body>
+<canvas id="world"></canvas>
 <div id="title"><strong>EXCAPE FROM THE NIGHTMARE FORGE</strong><span>RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</span></div>
-<div id="hud"><div id="chapter">CHAPTER 01 · THE ESTATE</div><div id="objective">Reach the gates of the manor.</div></div>
-<div id="cross"></div><div id="vignette"></div><div id="toast"></div>
-<div id="hint">FOLLOW THE LANTERNS</div>
-<div id="controls"><div id="stick"><div id="nub"></div></div><div id="actions"><button id="light">LIGHT · ON</button><button id="sprint">SPRINT</button><button id="interact">INSPECT</button><button id="scan">SENSE</button></div></div>
-<div id="start"><div class="panel"><h1>THE GATES ARE OPEN</h1><div class="tag">CHAPTER ONE · THE FORGOTTEN ESTATE</div><p>A forgotten road leads to a manor that should not exist. The grounds are silent. Every window is watching. Find the entrance — and do not answer if something calls your name.</p><button id="begin" type="button">ENTER THE GROUNDS</button></div></div>
+<div id="hud"><div id="chapter">CHAPTER 01 · THE FORGOTTEN ESTATE</div><div id="objective">Follow the lantern-lit drive to the mansion gates.</div></div>
+<div id="hint">FOLLOW THE LANTERNS</div><div id="toast"></div>
+<div id="start"><div class="panel"><h1>THE GATES ARE OPEN</h1><div class="tag">CHAPTER ONE · ASHCROFT ESTATE</div><p>A forgotten road leads to a mansion that should not exist. Its windows are watching. Find the entrance — and do not answer if something calls your name.</p><button id="begin" type="button">ENTER THE GROUNDS</button></div></div>
+<div id="controls"><div id="stick"><div id="nub"></div></div><div id="actions"><button id="light">FLASHLIGHT · ON</button><button id="sprint">SPRINT</button><button id="inspect">INSPECT</button><button id="sense">SENSE</button></div></div>
 <script>
-(function(){
-  const button=document.getElementById("begin");
-  const message=document.querySelector("#start p");
-  window.__beginRequested=false;
-  window.__showGame=function(){
-    document.getElementById("start").style.display="none";
-    document.getElementById("controls").style.display="block";
-  };
-  // A native click handles both mouse and mobile touch. Avoid competing
-  // pointerup/touchend handlers that can disable the button prematurely.
-  button.addEventListener("click",function(event){
-    event.preventDefault();
-    if(window.__gameReady){window.__showGame();return;}
-    window.__beginRequested=true;
-    button.textContent="STARTING THE GROUNDS…";
-    if(message) message.textContent="The 3D world is starting. Please wait a moment…";
-  });
+(()=>{
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d',{alpha:false});
+let W=innerWidth,H=innerHeight,dpr=1,started=false,yaw=0,pitch=0,torch=true,sprint=false,moveX=0,moveY=0,drag=null,lastX=0,lastY=0;
+const player={x:0,z:76};const keys={};
+function resize(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+const faces=[];
+function poly(points,color){faces.push({points,color,depth:points.reduce((a,p)=>a+p[2],0)/points.length})}
+function quad(a,b,c,d,color){poly([a,b,c,d],color)}
+function cube(x,y,z,w,h,d,colors){
+ const x0=x-w/2,x1=x+w/2,y0=y-h/2,y1=y+h/2,z0=z-d/2,z1=z+d/2;
+ const v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+ quad(v[0],v[1],v[2],v[3],colors[0]);quad(v[5],v[4],v[7],v[6],colors[1]);quad(v[4],v[0],v[3],v[7],colors[2]);quad(v[1],v[5],v[6],v[2],colors[3]);quad(v[3],v[2],v[6],v[7],colors[4]);quad(v[4],v[5],v[1],v[0],colors[5]);
+}
+const stone=['#625f58','#343638','#514e48','#77736a','#898477','#4c4b46'],pale=['#8a8578','#45494a','#716d64','#a09a8b','#b2aa98','#69665e'],roof=['#34383a','#202629','#292d2f','#414344','#53504a','#292d2f'],trim=['#a08b68','#514632','#887451','#b39a70','#c0a77d','#746448'],glass=['#34434a','#101a20','#27353b','#43565a','#9c7548','#17242a'];
+function tower(x,z,h=27){cube(x,h/2,z,8,h,9,pale);cube(x,h+1,z,8.8,1.4,9.8,trim);cube(x,h+5,z,9,7,10,stone); // steep roof silhouette
+ poly([[x-5,h+8,z-5,],[x+5,h+8,z-5],[x,h+20,z-5]],'#282e32');
+ poly([[x-5,h+8,z+5],[x+5,h+8,z+5],[x,h+20,z+5]],'#202629');
+ cube(x,h+9,z,10,1,11,roof);
+ for(let yy=5;yy<h-2;yy+=7)windowUnit(x,yy,z-4.58,1.6,3.2);
+}
+function windowUnit(x,y,z,w,h){cube(x,y,z,w,h,.22,glass);cube(x-w/2-.12,y,z-.08,.18,h+.3,.25,trim);cube(x+w/2+.12,y,z-.08,.18,h+.3,.25,trim);cube(x,y-h/2-.12,z-.08,w+.38,.2,.25,trim);cube(x,y+h/2+.12,z-.08,w+.38,.2,.25,trim);cube(x,y,z-.12,.1,h,.25,trim)}
+// Main mansion massing: wide wings, raised central block, towers, deep entrance.
+cube(0,8,0,38,16,12,pale);cube(-24,6,-1,15,12,14,pale);cube(24,6,-1,15,12,14,pale);
+cube(0,16.3,0,39,1,12,trim);cube(-24,12.3,-1,15.5,.8,14.5,trim);cube(24,12.3,-1,15.5,.8,14.5,trim);
+for(let x of [-31,-17,17,31])tower(x,-1,23);
+cube(0,23,-1,12,12,10,pale);cube(0,29,-1,13,.8,11,trim);
+poly([[-7,29,4],[7,29,4],[0,38,4]],'#393b3a');poly([[-7,29,-6],[7,29,-6],[0,38,-6]],'#272c30');
+cube(0,8,6.2,14,16,1.2,stone);cube(0,3.7,6.9,6.4,7.4,.4,['#211d19','#14191b','#211d19','#302820','#392e24','#211d19']);cube(-1.55,3.7,7.15,3,7,.18,['#30251e','#191715','#28211c','#3b3025','#4b3928','#211b17']);cube(1.55,3.7,7.15,3,7,.18,['#30251e','#191715','#28211c','#3b3025','#4b3928','#211b17']);
+for(let x of [-5.2,-2.7,2.7,5.2])cube(x,7,7.1,.65,14,.8,pale);
+for(let floor=0;floor<3;floor++)for(let x=-13;x<=13;x+=4.3)windowUnit(x,3+floor*4.4,6.08,1.65,2.8);
+for(let side of [-1,1])for(let x=side*24;x*side<32;x+=side*5)windowUnit(x,5,-8.15,1.7,3);
+for(let i=0;i<9;i++)cube(0,.12+i*.18,9+i*.9,15+i*.6,.35,1.05,stone);
+// Gate piers and iron bars.
+for(let x of [-16,16]){cube(x,4,32,5,8,5,pale);cube(x,8.5,32,5.8,1,5.8,trim);poly([[x-3,9,29],[x+3,9,29],[x,14,29]],'#292d30');}
+cube(0,1.7,32,27,.35,.4,roof);for(let x=-13;x<=13;x+=.8){cube(x,2.1,32,.09,4.2,.12,trim);poly([[x-.16,4.2,32],[x+.16,4.2,32],[x,4.65,32]],'#9c8966')}
+for(let side of [-1,1]){cube(side*8,2.5,53,.28,5,.28,roof);cube(side*8,5.2,53,1.1,1.1,1.1,trim)}
+function project(p){
+ const dx=p[0]-player.x,dy=p[1]-1.72,dz=p[2]-player.z,cy=Math.cos(yaw),sy=Math.sin(yaw);
+ const xx=dx*cy+dz*sy,zz=dx*sy-dz*cy;
+ const cp=Math.cos(pitch),sp=Math.sin(pitch),yy=dy*cp-zz*sp,depth=dy*sp+zz*cp;
+ if(depth<=.25)return null;
+ const focal=Math.min(W,H)*.92;
+ return [W/2+xx*focal/depth,H*.48-yy*focal/depth,depth];
+}
+function drawPoly(points,color){const q=points.map(project);if(q.some(p=>!p))return;ctx.beginPath();ctx.moveTo(q[0][0],q[0][1]);for(let i=1;i<q.length;i++)ctx.lineTo(q[i][0],q[i][1]);ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='rgba(10,12,13,.32)';ctx.lineWidth=1;ctx.stroke()}
+function sky(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#101c29');g.addColorStop(.52,'#394047');g.addColorStop(1,'#101514');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);const mx=W*.78,my=H*.19;const rg=ctx.createRadialGradient(mx,my,2,mx,my,Math.min(W,H)*.1);rg.addColorStop(0,'#e1ded0');rg.addColorStop(.25,'#aab2b4');rg.addColorStop(1,'rgba(151,167,173,0)');ctx.fillStyle=rg;ctx.fillRect(mx-Math.min(W,H)*.1,my-Math.min(W,H)*.1,Math.min(W,H)*.2,Math.min(W,H)*.2);
+ // silhouette treeline
+ ctx.fillStyle='#101b1a';for(let i=0;i<40;i++){let x=(i/39)*W;let h=H*(.08+((i*37)%17)/100);ctx.beginPath();ctx.moveTo(x-18,H*.58);ctx.lineTo(x,H*.58-h);ctx.lineTo(x+20,H*.58);ctx.fill()}
+ const grd=ctx.createLinearGradient(0,H*.53,0,H);grd.addColorStop(0,'#323a35');grd.addColorStop(1,'#080e0d');ctx.fillStyle=grd;ctx.fillRect(0,H*.53,W,H*.47);
+}
+function frame(){
+ sky();faces.length=0;
+ // broad approach drive
+ const road=[[-8,0,90],[8,0,90],[8,0,9],[-8,0,9]];drawPoly(road,'#4a4b46');
+ for(let i=0;i<16;i++){const z=86-i*4.7;drawPoly([[-5,0,z],[5,0,z],[5,0,z-.18],[-5,0,z-.18]],'#68675e')}
+ // lantern glow pools and distant estate landscaping
+ for(let side of [-1,1])for(let z=18;z<86;z+=17){const p=project([side*8,4,z]);if(p){const r=Math.max(3,Math.min(45,120/p[2]));const gg=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],r);gg.addColorStop(0,'rgba(255,190,112,.34)');gg.addColorStop(1,'rgba(255,190,112,0)');ctx.fillStyle=gg;ctx.fillRect(p[0]-r,p[1]-r,r*2,r*2)}}
+ faces.sort((a,b)=>b.depth-a.depth);for(const f of faces)drawPoly(f.points,f.color);
+ // atmospheric fog at horizon
+ const fog=ctx.createLinearGradient(0,H*.45,0,H*.83);fog.addColorStop(0,'rgba(180,190,190,.16)');fog.addColorStop(1,'rgba(180,190,190,0)');ctx.fillStyle=fog;ctx.fillRect(0,H*.42,W,H*.5);
+ if(torch&&started){const g=ctx.createRadialGradient(W/2,H*.63,4,W/2,H*.63,Math.min(W,H)*.42);g.addColorStop(0,'rgba(255,226,177,.10)');g.addColorStop(1,'rgba(255,226,177,0)');ctx.fillStyle=g;ctx.fillRect(0,H*.25,W,H*.75)}
+}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2400)}
+document.getElementById('begin').addEventListener('click',()=>{started=true;document.getElementById('start').style.display='none';document.getElementById('controls').style.display='block';toast('ASHCROFT ESTATE · Follow the lantern-lit drive.')});
+document.getElementById('light').addEventListener('click',()=>{torch=!torch;document.getElementById('light').textContent='FLASHLIGHT · '+(torch?'ON':'OFF');toast(torch?'Flashlight on.':'Flashlight off.')});
+document.getElementById('sprint').addEventListener('pointerdown',()=>sprint=true);['pointerup','pointercancel','pointerleave'].forEach(e=>document.getElementById('sprint').addEventListener(e,()=>sprint=false));
+document.getElementById('inspect').addEventListener('click',()=>toast('The mansion doors are waiting beyond the gates.'));
+document.getElementById('sense').addEventListener('click',()=>toast('A cold presence stirs behind the upper windows.'));
+const stick=document.getElementById('stick'),nub=document.getElementById('nub');let stickId=null;
+stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(e.pointerId);stickMove(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)stickMove(e)});function stickMove(e){const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,d=Math.min(36,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);moveX=Math.cos(a)*d/36;moveY=Math.sin(a)*d/36;nub.style.transform='translate('+Math.cos(a)*d+'px,'+Math.sin(a)*d+'px)'}function stickEnd(){stickId=null;moveX=moveY=0;nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',stickEnd);stick.addEventListener('pointercancel',stickEnd);
+addEventListener('pointerdown',e=>{if(!started||e.target.closest('#controls'))return;drag=e.pointerId;lastX=e.clientX;lastY=e.clientY});addEventListener('pointermove',e=>{if(drag!==e.pointerId)return;yaw-=(e.clientX-lastX)*.004;pitch=Math.max(-.4,Math.min(.35,pitch-(e.clientY-lastY)*.0025));lastX=e.clientX;lastY=e.clientY});addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='f'){torch=!torch;document.getElementById('light').textContent='FLASHLIGHT · '+(torch?'ON':'OFF')}if(e.key==='Shift')sprint=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')sprint=false});
+let last=0;function loop(t){const dt=Math.min((t-last)/1000||0,.04);last=t;if(started){let f=-moveY,s=moveX;if(keys.w||keys.arrowup)f+=1;if(keys.s||keys.arrowdown)f-=1;if(keys.a||keys.arrowleft)s-=1;if(keys.d||keys.arrowright)s+=1;const l=Math.hypot(f,s)||1;f/=l;s/=l;const speed=(sprint||keys.shift?15:8)*dt;player.x+=Math.cos(yaw)*s*speed+Math.sin(yaw)*f*speed;player.z+=Math.sin(yaw)*s*speed-Math.cos(yaw)*f*speed;player.x=Math.max(-42,Math.min(42,player.x));player.z=Math.max(13,Math.min(91,player.z))}frame();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 })();
 </script>
-<script type="module">
-let THREE;
-try {
-  THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
-} catch (primaryError) {
-  try {
-    THREE = await import("https://unpkg.com/three@0.160.0/build/three.module.js");
-  } catch (fallbackError) {
-    const message = document.querySelector("#start p");
-    if (message) message.textContent = "The 3D engine could not be reached. Check your connection, then tap RELOAD GAME.";
-    const begin = document.getElementById("begin");
-    if (begin) { begin.textContent = "RELOAD GAME"; begin.onclick = () => location.reload(); }
-    throw fallbackError;
-  }
-}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x101820);scene.fog=new THREE.FogExp2(0x101820,.009);
-const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,260);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0x9eafbd,0x24211d,.72));
-const moon=new THREE.DirectionalLight(0xa6b8c9,1.35);moon.position.set(-35,55,20);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.camera.left=-75;moon.shadow.camera.right=75;moon.shadow.camera.top=75;moon.shadow.camera.bottom=-75;scene.add(moon);
-const warm=new THREE.PointLight(0xffb66c,3,38);warm.position.set(0,7,-10);scene.add(warm);
-const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const stone=mat(0x66645e),pale=mat(0x858174),dark=mat(0x25282a),roof=mat(0x292d31),gold=mat(0x9b8058,.48,.55),glass=new THREE.MeshStandardMaterial({color:0x17282e,roughness:.2,metalness:.3,emissive:0x182b31,emissiveIntensity:.55}),ground=mat(0x202923),pathmat=mat(0x5c5a52),iron=mat(0x171c20,.55,.7);
-function box(parent,x,y,z,w,h,d,material,cast=true,receive=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=receive;parent.add(o);return o}
-function cylinder(parent,x,y,z,rt,rb,h,material,n=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-function roofCone(parent,x,y,z,r,h,material,n=4){const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,n),material);o.position.set(x,y,z);o.rotation.y=Math.PI/4;o.castShadow=true;parent.add(o);return o}
-function windowBay(parent,x,y,z,w,h){box(parent,x,y,z,w,h,.18,glass);for(const dx of [-w/2-.12,w/2+.12])box(parent,x+dx,y,z-.13,.18,h+.35,.25,pale);box(parent,x,y-h/2,z-.13,w+.38,.2,.3,gold);box(parent,x,y+h/2,z-.13,w+.38,.2,.3,gold);box(parent,x,y,z-.15,.09,h,.28,gold)}
-// Vast uneven grounds, approach road and distant tree line.
-box(scene,0,-.65,-30,180,1.2,190,ground,false);
-for(let i=0;i<17;i++){const z=54-i*5.1;box(scene,0,-.02,z,9.5,.16,4.2,pathmat,false)}
-// Low rolling hills and dark forest silhouettes frame the property.
-for(let side of [-1,1])for(let i=0;i<24;i++){const x=side*(27+(i%4)*7),z=48-i*5.4;const trunk=cylinder(scene,x,2.8,z,.28,.42,5.6,mat(0x282723),7);trunk.rotation.z=side*.12;for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.ConeGeometry(2.8+j*.25,7,7),mat(0x17221f));crown.position.set(x,6.5+j*1.1,z);scene.add(crown)}}
-// The estate: a broad, deep, asymmetrical Gothic chateau with monumental towers.
-const manor=new THREE.Group();scene.add(manor);
-// Long three-storey central block and side ranges.
-box(manor,0,8,-28,34,16,9,pale);box(manor,0,16.1,-28,35,.55,9.5,stone);box(manor,0,.65,-23.35,35,1.3,10,stone);
-for(let side of [-1,1]){const x=side*22;box(manor,x,6.2,-30,14,12.4,12,pale);box(manor,x,12.5,-30,14.5,.5,12.5,stone);box(manor,x,.7,-24,14.3,1.3,12.6,stone);
- for(let floor=0;floor<3;floor++)for(let k=0;k<3;k++)windowBay(manor,x+(k-1)*4.2,3.1+floor*4.1,-23.82,1.65,2.7);
- roofCone(manor,x,15.4,-30,8.8,7.5,roof,4);
-}
-// Central entrance pavilion projects toward the courtyard.
-box(manor,0,8,-20,13,16,8,pale);box(manor,0,16.1,-20,14,.6,8.8,stone);
-for(let x of [-5.5,-2.8,2.8,5.5]){cylinder(manor,x,7.1,-15.55,.42,.62,14,pale,20);cylinder(manor,x,.35,-15.55,.8,.8,.65,stone,20);cylinder(manor,x,14.3,-15.55,.7,.7,.45,gold,20)}
-// Deep recessed entrance, huge doors and arched upper glazing.
-box(manor,0,4.7,-15.82,5.4,9.4,.4,dark);box(manor,-1.25,4.3,-15.56,2.35,8.1,.25,mat(0x241c17));box(manor,1.25,4.3,-15.56,2.35,8.1,.25,mat(0x241c17));
-for(let x of [-1.25,1.25]){box(manor,x,4.3,-15.36,.12,8,.1,gold);for(let y of [1.2,3.2,5.3,7.3])cylinder(manor,x,y,-15.3,.09,.09,.1,gold,10)}
-box(manor,0,10.3,-15.7,5.3,2.5,.2,glass);box(manor,0,9.05,-15.48,5.7,.22,.3,gold);
-for(let x of [-2.55,0,2.55])box(manor,x,10.3,-15.45,.12,2.5,.25,gold);
-// Grand pediment and central clock tower.
-const ped=new THREE.Mesh(new THREE.ConeGeometry(8.6,5.4,3),pale);ped.rotation.z=Math.PI;ped.rotation.y=Math.PI/2;ped.position.set(0,19.1,-20);ped.scale.set(1,1,1.15);manor.add(ped);
-box(manor,0,23,-29,10,7,8,pale);for(let x of [-3,0,3])windowBay(manor,x,23,-24.82,1.5,3.7);box(manor,0,26.6,-29,10.5,.45,8.5,stone);roofCone(manor,0,30.5,-29,7.2,8,roof,4);
-for(let side of [-1,1])for(let x of [side*13,side*29]){box(manor,x,10,-29,7,20,8,pale);box(manor,x,20.2,-29,7.5,.5,8.5,stone);for(let y of [4,9,14])windowBay(manor,x,y,-24.82,1.7,3.2);roofCone(manor,x,23.2,-29,6.2,9,roof,4);cylinder(manor,x,27.8,-29,.35,.35,1.2,gold,12)}
-// Buttresses, pilasters and cornices add depth and scale.
-for(let side of [-1,1])for(let x=side*7;x*side<34;x+=7){box(manor,x,8,-23.2,.7,16.5,.8,stone);box(manor,x,16.3,-23.2,1.1,.35,1.1,gold)}
-// Entrance stair and terrace.
-for(let i=0;i<9;i++){const z=-13+i*.85;box(scene,0,.08+i*.13,z,14+i*.65,.28,.95,pathmat)}
-box(scene,0,1.3,-6,23,.45,4,stone);
-for(let side of [-1,1]){for(let i=0;i<12;i++){const x=side*(5.8+i*.85);cylinder(scene,x,1.95,-7.4,.14,.18,1.3,pale,10)}box(scene,side*10.5,2.65,-7.4,12,.25,.35,gold)}
-// Massive wrought-iron gates and stone gatehouses far ahead of player.
-for(let side of [-1,1]){const x=side*15;box(scene,x,4,-2,5,8,5,pale);roofCone(scene,x,9,-2,4.1,4.5,roof,4);box(scene,x,1.0,-2.1,5.4,.5,5.4,stone);for(let k=0;k<6;k++){cylinder(scene,x+side*(k-2.5)*.66,3,-4,.065,.065,4.4,iron,8)}box(scene,x,5.3,-4,5,.25,.3,gold)}
-box(scene,0,2,-4,25,.3,.35,iron);for(let x=-12;x<=12;x+=.8){cylinder(scene,x,2.3,-4,.045,.045,4.4,iron,8);roofCone(scene,x,4.6,-4,.13,.35,gold,4)}
-// Gate pillars, lanterns and long gravel drive.
-for(let side of [-1,1]){const lamp=cylinder(scene,side*7,2.3,14,.16,.22,4.6,iron,12);box(scene,side*7,4.9,14,.85,1,.85,gold);const glow=new THREE.PointLight(0xffbd79,2.5,13);glow.position.set(side*7,5,14);scene.add(glow)}
-// A distant moon and drifting ground mist.
-const moonDisc=new THREE.Mesh(new THREE.SphereGeometry(5,24,24),new THREE.MeshBasicMaterial({color:0xc9d2d4}));moonDisc.position.set(-42,48,-85);scene.add(moonDisc);
-for(let i=0;i<18;i++){const mist=new THREE.Mesh(new THREE.PlaneGeometry(12,3),new THREE.MeshBasicMaterial({color:0x9ca7a4,transparent:true,opacity:.045,depthWrite:false,side:THREE.DoubleSide}));mist.position.set((i%6-3)*9,.2+(i%3)*.15,25-Math.floor(i/6)*18);mist.rotation.x=-Math.PI/2;scene.add(mist)}
-// First-person player begins far down the estate drive, facing the full facade.
-const player={x:0,y:1.72,z:51};let yaw=0,pitch=-.025,moveX=0,moveY=0,sprint=false,torchOn=true,started=false,lookPointer=null,lastX=0,lastY=0;const keys={};
-camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";
-const spot=new THREE.SpotLight(0xffe5bd,95,38,Math.PI/8,.45,1.4);spot.position.set(0,0,0);spot.target.position.set(0,0,-1);camera.add(spot);camera.add(spot.target);const glow=new THREE.PointLight(0xffd8a0,1.2,5);glow.position.set(0,0,0);camera.add(glow);
-function notify(t){const el=document.getElementById("toast");el.textContent=t;el.style.display="block";clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.style.display="none",2800)}
-function toggleLight(){torchOn=!torchOn;spot.visible=torchOn;glow.visible=torchOn;document.getElementById("light").textContent="LIGHT · "+(torchOn?"ON":"OFF");notify(torchOn?"Flashlight on. The beam cuts through the fog.":"Flashlight off.");}
-document.getElementById("light").addEventListener("click",toggleLight);
-document.getElementById("sprint").addEventListener("pointerdown",()=>sprint=true);["pointerup","pointercancel","pointerleave"].forEach(e=>document.getElementById("sprint").addEventListener(e,()=>sprint=false));
-document.getElementById("scan").addEventListener("click",()=>notify("Your sensor detects a signal somewhere beyond the entrance."));
-document.getElementById("interact").addEventListener("click",()=>{if(Math.abs(player.z+15)<7)notify("The manor doors are sealed. Find another way inside.");else notify("The estate gates stand ahead. Keep moving toward the manor.");});
-const stick=document.getElementById("stick"),nub=document.getElementById("nub");let stickId=null;
-stick.addEventListener("pointerdown",e=>{stickId=e.pointerId;stick.setPointerCapture(stickId);setStick(e)});stick.addEventListener("pointermove",e=>{if(e.pointerId===stickId)setStick(e)});function setStick(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.min(34,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);nub.style.transform="translate("+(Math.cos(a)*d)+"px,"+(Math.sin(a)*d)+"px)";moveX=Math.cos(a)*d/34;moveY=Math.sin(a)*d/34}function resetStick(){stickId=null;moveX=moveY=0;nub.style.transform="translate(0,0)"}stick.addEventListener("pointerup",resetStick);stick.addEventListener("pointercancel",resetStick);
-renderer.domElement.addEventListener("pointerdown",e=>{if(!started||innerWidth<800)return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener("pointermove",e=>{if(e.pointerId!==lookPointer)return;yaw-=(e.clientX-lastX)*.0035;pitch=Math.max(-.65,Math.min(.55,pitch-(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});renderer.domElement.addEventListener("pointerup",()=>lookPointer=null);
-document.addEventListener("pointerdown",e=>{if(!started||innerWidth>=800||e.target.closest("#controls"))return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY});document.addEventListener("pointermove",e=>{if(e.pointerId!==lookPointer)return;yaw-=(e.clientX-lastX)*.004;pitch=Math.max(-.65,Math.min(.55,pitch-(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});document.addEventListener("pointerup",()=>lookPointer=null);
-addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key==="Shift")sprint=true;if(e.key.toLowerCase()==="f")toggleLight();if(e.key.toLowerCase()==="e")document.getElementById("interact").click()});addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;if(e.key==="Shift")sprint=false});
-
-const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(window.__beginRequested)started=true;if(started){let f=moveY,s=moveX;if(keys.w||keys.arrowup)f-=1;if(keys.s||keys.arrowdown)f+=1;if(keys.a||keys.arrowleft)s-=1;if(keys.d||keys.arrowright)s+=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=sprint||keys.shift?10:5.4;const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);player.x+=((fx*f+rx*s)*speed*dt);player.z+=((fz*f+rz*s)*speed*dt);player.x=THREE.MathUtils.clamp(player.x,-42,42);player.z=THREE.MathUtils.clamp(player.z,-18,58);camera.position.set(player.x,player.y,player.z);camera.rotation.y=yaw;camera.rotation.x=pitch;}const t=performance.now()*.001;warm.intensity=2.6+Math.sin(t*1.7)*.25;renderer.render(scene,camera)}
-addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-animate();
-window.__gameReady = true;
-if(window.__beginRequested && window.__showGame) window.__showGame();
-</script>
-<script>
-window.addEventListener("error", function () {
-  if (window.__gameReady) return;
-  const p = document.querySelector("#start p");
-  if (p) p.textContent = "The game hit a startup error. Please reload the page; if it repeats, tell me this message appeared.";
-  const b = document.getElementById("begin");
-  if (b) { b.disabled=false; b.textContent = "TRY LOADING AGAIN"; b.onclick = () => location.reload(); }
-});
-window.addEventListener("unhandledrejection", function () {
-  if (window.__gameReady) return;
-  const p = document.querySelector("#start p");
-  if (p) p.textContent = "The game could not finish loading its 3D engine. Please reload the page.";
-  const b = document.getElementById("begin");
-  if (b) { b.textContent = "RELOAD GAME"; b.onclick = () => location.reload(); }
-});
-setTimeout(function () {
-  if (window.__gameReady) return;
-  const p = document.querySelector("#start p");
-  if (p) p.textContent = "The 3D world did not finish loading. Tap RELOAD GAME to try again.";
-  const b = document.getElementById("begin");
-  if (b) {
-    b.disabled = false;
-    b.textContent = "RELOAD GAME";
-    b.onclick = function(){ location.reload(); };
-  }
-}, 15000);</script></body></html>
+</body></html>
