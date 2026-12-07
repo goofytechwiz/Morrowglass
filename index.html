@@ -60,9 +60,20 @@ function manorWindow(x,y,z,w=4,h=6.8){
  cube(x,y,z,w+.9,h+.9,.65,'trim');cube(x,y+.12,z+.39,w-.75,h-.8,.22,'glass');
  cube(x,y,z+.56,.18,h-.9,.12,'trim');cube(x,y,z+.58,w-.9,.18,.12,'trim');cube(x,y+1.15,z+.58,w-.9,.16,.12,'trim');
  cube(x,y-h/2-.25,z+.52,w+1.3,.45,1.05,'pale');cube(x,y+h/2+.25,z+.5,w+1.1,.38,.9,'trim');
- for(const side of [-1,1]){cube(x+side*(w/2+.25),y,z+.48,.42,h+.15,.45,'stone');cube(x+side*(w/2+.25),y,z+.73,.12,h-.2,.12,'trim')}
+ // pointed gothic crown and layered carved arch stones
+ tri([x-w/2-.5,y+h/2+.25,z+.58],[x+w/2+.5,y+h/2+.25,z+.58],[x,y+h/2+2.15,z+.58],'trim',1);
+ tri([x-w/2+.15,y+h/2+.35,z+.72],[x+w/2-.15,y+h/2+.35,z+.72],[x,y+h/2+1.65,z+.72],'stone',.9);
+ for(const side of [-1,1]){cube(x+side*(w/2+.25),y,z+.48,.42,h+.15,.45,'stone');cube(x+side*(w/2+.25),y,z+.73,.12,h-.2,.12,'trim');cube(x+side*(w/2+.48),y+h/2+.45,z+.55,.75,.38,.85,'pale')}
+ // central leaded-glass cross and lower transom detail
+ cube(x,y+.15,z+.72,w-.85,.12,.12,'trim');cube(x,y-h*.19,z+.72,.12,h*.36,.12,'trim');
 }
 for(let row=0;row<3;row++){let y=[5.5,14.5,23.5][row];for(let x=-39;x<=39;x+=9){if(Math.abs(x)<8&&row===0)continue;manorWindow(x,y,-26.7,3.4,6.4)}}
+// deep façade relief: projecting buttresses, carved belt courses and corner quoins
+for(const x of [-45,-33,-24,-15,15,24,33,45]){
+ cube(x,0,-26.9,1.5,29,.95,'pale');cube(x,29,-26.7,3.2,1.1,1.5,'trim');cube(x,2,-26.65,2.2,1.1,1.4,'trim');
+}
+for(const y of [10,20,29]){cube(0,y,-27.15,88,.42,.8,'trim');cube(0,y+.45,-27.12,86,.16,.65,'pale')}
+for(const side of [-1,1])for(let y=2;y<=27;y+=5){cube(side*45,y,-27.2,2.4,1.2,1.2,'pale');cube(side*45,y+1.1,-27.25,2.8,.22,1.35,'trim')}
 // side elevations receive matching rows of recessed windows
 for(const side of [-1,1])for(let row=0;row<2;row++)for(let z=-54;z<=-28;z+=9){let x=side*63,y=6+row*10;cube(x,y,z,.8,6.2,4,'trim');cube(x+side*.48,y+.1,z, .22,5,3.1,'glass');cube(x+side*.62,y,z,.14,.16,3.1,'trim');cube(x+side*.62,y,z, .14,5,.16,'trim');cube(x+side*.62,y,z-1.55,.14,5,.14,'glow');cube(x+side*.62,y,z+1.55,.14,5,.14,'glow')}
 for(let y= [8,19,30],i=0;i<3;i++){let yy=[8,19,30][i];cube(0,yy,-10,4,7,.7,'trim');cube(0,yy+.2,-9.55,2.8,5.8,.2,'glow')}
