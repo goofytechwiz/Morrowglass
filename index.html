@@ -55,7 +55,7 @@ import * as THREE from "three";
 "use strict";
 const $=id=>document.getElementById(id);
 let scene,camera,renderer,started=false,ready=false,yaw=0,pitch=0,moveX=0,moveY=0,sprinting=false,torchOn=true,scanOn=false,ghost=null,ghostLight=null,ghostCaptured=false,breakerOn=false,ledgerFound=false,doorUnlocked=false;
-const player={x:0,y:1.68,z:25},held={w:false,a:false,s:false,d:false},targets=[],solids=[];
+const player={x:0,y:1.68,z:43},held={w:false,a:false,s:false,d:false},targets=[],solids=[];
 let lookId=null,lastX=0,lastY=0,stickId=null,toastTimer,clock=new THREE.Clock();
 const toast=t=>{$("toast").textContent=t;$("toast").style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",3300)};
 const mat=(color,rough=.8,metal=0,extra={})=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,...extra});
@@ -443,7 +443,7 @@ function addExteriorMansion(){
 
 function setupFlashlight(){const spot=new THREE.SpotLight(0xe8f0e8,190,42,Math.PI/6,.52,1.1);spot.position.set(.12,-.08,-.1);camera.add(spot);const aim=new THREE.Object3D();aim.position.set(0,0,-16);camera.add(aim);spot.target=aim;const glow=new THREE.PointLight(0xe2eddd,2.2,4);glow.position.set(.1,-.05,-.35);camera.add(glow);const beam=new THREE.Mesh(new THREE.ConeGeometry(3.4,13,32,1,true),new THREE.MeshBasicMaterial({color:0xdce8df,transparent:true,opacity:.055,side:THREE.DoubleSide,depthWrite:false}));beam.rotation.x=-Math.PI/2;beam.position.set(.12,-.08,-6.7);camera.add(beam);camera.userData.torch=spot;camera.userData.glow=glow;camera.userData.beam=beam;}
 function build(){
- scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,100);camera.position.set(0,1.68,25);scene.add(camera);
+ scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,100);camera.position.set(0,1.68,43);scene.add(camera);
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.insertBefore(renderer.domElement,document.body.firstChild);
  scene.add(new THREE.HemisphereLight(0x9da9a5,0x26221e,.68));const moon=new THREE.DirectionalLight(0x8da5a4,.72);moon.position.set(-10,18,8);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.camera.left=-22;moon.shadow.camera.right=22;moon.shadow.camera.top=22;moon.shadow.camera.bottom=-22;scene.add(moon);
  room();addEstateArchitecture();addGrandMansionDetails();addExteriorMansion();setupFlashlight();
@@ -466,7 +466,7 @@ function update(dt,t){
  if(f||s){const n=Math.hypot(f,s)||1,step=(sprinting?4.2:2.35)*dt,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);let nx=player.x+((fx*f+rx*s)/n)*step,nz=player.z+((fz*f+rz*s)/n)*step;
  // Basic wall and furniture collision, with a small player radius.
  const blocked=(x,z)=>solids.some(c=>Math.abs(x-c.x)<c.hx+.34&&Math.abs(z-c.z)<c.hz+.34);
- if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;player.x=THREE.MathUtils.clamp(player.x,-14,14);player.z=THREE.MathUtils.clamp(player.z,-21,28);}
+ if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;player.x=THREE.MathUtils.clamp(player.x,-14,14);player.z=THREE.MathUtils.clamp(player.z,-21,52);}
  camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;
  const hit=rayTarget();$("prompt").style.display=hit?"block":"none";if(hit)$("prompt").textContent="INTERACT · "+hit.userData.label;
  if(ghost&&!ghostCaptured){ghost.position.x=Math.sin(t*.0008)*.5;ghost.position.y=.12+Math.sin(t*.0016)*.12;ghost.rotation.y=Math.sin(t*.0006)*.18;if(scanOn){ghostLight.intensity=5+Math.sin(t*.006)*1.2;}}
