@@ -92,11 +92,47 @@ for(const side of [-1,1]){for(let z=34;z<=76;z+=10){cube(side*19,0,z,8,.8,3,'tre
 for(const side of [-1,1])for(let i=0;i<5;i++){let x=side*(38+i*7),z=40+i*8;cube(x,0,z,5,.4,5,'path');for(let j=0;j<4;j++)sphere(x+(j%2?1:-1),.7,z+(j<2?1:-1),.55,'glow')}
 // perimeter stone walls, gate piers and monumental iron gates
 for(const side of [-1,1]){cube(side*91,0,24,3,8,4,'pale');cube(side*91,8,24,4,1.5,5,'trim');for(let x=side*17;Math.abs(x)<90;x+=side*5){cube(x,0,24,.35,4,.35,'dark');cone(x,4,24,.45,1,'trim',6)}cube(side*54,0,24,76,1,1,'stone')}
-cube(0,0,24,31,5,.7,'dark');for(let x=-15;x<=15;x+=2.5){cube(x,0,24,.22,5,.25,'trim');cone(x,5,24,.35,.8,'trim',5)}
+for(const side of [-1,1]){cube(side*8.5,0,24,14,5,.7,'dark');for(let x=side*2;x*side<=side*15;x+=side*2.2){cube(x,0,24,.22,5,.25,'trim');cone(x,5,24,.35,.8,'trim',5)}cube(side*2,2.5,24,.5,5,.8,'trim')}cube(0,0,24,3.6,1,.7,'dark');
 // forest edge: trunks with layered irregular canopies
 for(const side of [-1,1])for(let i=0;i<9;i++){let x=side*(78+i*8),z=36-i*19,h=11+(i%3)*2;cylinder(x,0,z,1.1,h,'wood',8);cone(x,h-1,z,7,12,'tree',9);cone(x,h+5,z,5.5,11,'grass',9)}
 // scattered gravestones and old estate markers
 for(const x of [-23,-18,18,23]){cube(x,0,34,1.8,2.5,.7,'stone');cube(x,2.5,34,2.2,.35,.8,'trim')}
+// final forecourt pass: broad stone arrival court and wheel-worn paving
+cube(0,-.02,32,66,.18,20,'path');
+for(let z=24;z<=75;z+=7){cube(0,.09,z,16,.08,.24,'pale');cube(-9,.04,z,1.1,.12,.18,'trim');cube(9,.04,z,1.1,.12,.18,'trim')}
+// flanking balustrades and monumental gate piers with carved caps
+for(const side of [-1,1]){
+ cube(side*20,0,13,1.4,3.8,17,'stone');
+ for(let z=7;z<=20;z+=3.2){cube(side*20,2,z,.75,2.4,.75,'trim')}
+ cube(side*20,4,13,3,1,20,'pale');
+ cube(side*17,0,24,3.8,11,4,'pale');cube(side*17,11,24,5,1.4,5,'trim');
+ cube(side*17,12.2,24,2.6,1.2,2.6,'stone');cone(side*17,13.2,24,1.5,3.4,'trim',8);
+}
+// decorative iron scrollwork across each gate leaf, leaving the central passage open
+for(const side of [-1,1])for(let x=side*3;x*side<=side*14;x+=side*3.6){
+ cube(x,2.5,23.55,.16,4.4,.18,'trim');cone(x,4.8,23.55,.32,.7,'trim',6);
+}
+// paired stone guardian statues at the entrance walk
+for(const side of [-1,1]){
+ cube(side*12,0,13,2.8,1.4,3,'trim');cube(side*12,1.4,13,1.7,2.8,1.7,'stone');
+ sphere(side*12,4.8,13,1.15,'pale');cone(side*12,5.6,13,1.1,1.8,'trim',8);
+}
+// clipped yew topiary rows and low flower borders
+for(const side of [-1,1])for(let z=30;z<=66;z+=9){
+ cylinder(side*24,.1,z,1.25,2.8,'tree',10);sphere(side*24,3.1,z,1.8,'grass');
+ cube(side*30,.15,z,7,.6,2.1,'tree');
+ for(let j=0;j<5;j++)sphere(side*(27+j*1.3),.8,z+1.4,.35,'glow');
+}
+// weathered stone garden markers and broken ornamental urns
+for(const side of [-1,1])for(let z=48;z<=72;z+=12){
+ cube(side*34,0,z,2.6,.8,2.6,'trim');cylinder(side*34,.8,z,1.05,1.5,'pale',10);
+ cone(side*34,2.3,z,1.3,1.5,'trim',10);sphere(side*34,3.8,z,.5,'dark');
+}
+// low boundary pillars and iron rail detail along the garden approach
+for(const side of [-1,1])for(let z=38;z<=78;z+=8){
+ cube(side*40,0,z,1.4,3.5,1.4,'stone');cube(side*40,3.5,z,2.2,.5,2.2,'trim');
+ cone(side*40,4,z,1,.9,'trim',6);
+}
 }
 buildEstate();
 const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(ac);gl.vertexAttribPointer(ac,3,gl.FLOAT,false,24,12);const count=data.length/6;
