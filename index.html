@@ -194,13 +194,14 @@ function nightmareTree(x,z,scale=1){
  const y=0,top=14*scale;
  deadBranch([x,y,z],[x+.7*scale,top,z+.25*scale],.72*scale);
  const limbs=[
-  [[x+.2,top*.42,z],[x-3.8,top*.62,z-.5],[x-5.2,top*.84,z-.8]],
-  [[x+.3,top*.54,z],[x+3.5,top*.72,z+.3],[x+5.4,top*.91,z+.7]],
-  [[x+.45,top*.69,z],[x-2.5,top*.91,z+1.2],[x-3.7,top*1.08,z+1.4]],
-  [[x+.5,top*.78,z],[x+2.2,top*1.02,z-1.1],[x+3.1,top*1.17,z-1.4]],
-  [[x+.15,top*.34,z],[x-1.7,top*.49,z+2],[x-2.6,top*.65,z+2.6]]
+  [[.2,top*.42,0],[-3.8,top*.62,-.5],[-5.2,top*.84,-.8]],
+  [[.3,top*.54,0],[3.5,top*.72,.3],[5.4,top*.91,.7]],
+  [[.45,top*.69,0],[-2.5,top*.91,1.2],[-3.7,top*1.08,1.4]],
+  [[.5,top*.78,0],[2.2,top*1.02,-1.1],[3.1,top*1.17,-1.4]],
+  [[.15,top*.34,0],[-1.7,top*.49,2],[-2.6,top*.65,2.6]]
  ];
- for(const path of limbs){deadBranch(path[0].map(v=>v*scale),path[1].map(v=>v*scale),.34*scale);deadBranch(path[1].map(v=>v*scale),path[2].map(v=>v*scale),.20*scale)}
+ const world=p=>[x+p[0]*scale,p[1]*scale,z+p[2]*scale];
+ for(const path of limbs){deadBranch(world(path[0]),world(path[1]),.34*scale);deadBranch(world(path[1]),world(path[2]),.20*scale)}
  // Exposed roots spread over the soil like fingers.
  for(let i=0;i<5;i++){let a=i*1.256;deadBranch([x,.12,z],[x+Math.cos(a)*2.7*scale,.06,z+Math.sin(a)*2.7*scale],.24*scale)}
 }
