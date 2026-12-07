@@ -40,6 +40,9 @@ function cube(x,y,z,w,h,d,col){let x0=x-w/2,x1=x+w/2,y0=y,y1=y+h,z0=z-d/2,z1=z+d
 function pyramidRoof(x,z,w,d,y,peak,col){let x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2,p=[x,y+peak,z];tri([x0,y,z1],[x1,y,z1],p,col,1);tri([x1,y,z0],[x0,y,z0],p,col,.82);tri([x0,y,z0],[x0,y,z1],p,col,.72);tri([x1,y,z1],[x1,y,z0],p,col,.9);face([x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],col,.55)}
 function gableRoof(x,z,w,d,eave,peak,col){let x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2,zm=z;face([x0,eave,z0],[x1,eave,z0],[x1,peak,zm],[x0,peak,zm],col,1);face([x1,eave,z1],[x0,eave,z1],[x0,peak,zm],[x1,peak,zm],col,.82);tri([x0,eave,z0],[x1,eave,z0],[x,peak,z],col,.72);tri([x1,eave,z1],[x0,eave,z1],[x,peak,z],col,.88);cube(x,eave-.15,z0,w+2,.5,.8,'roof2');cube(x,eave-.15,z1,w+2,.5,.8,'roof2');cube(x,peak+.12,z,w+1,.35,.7,'trim');}
 function cylinder(x,y,z,r,h,col,n=12){for(let i=0;i<n;i++){let a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n,A=[x+Math.cos(a)*r,y,z+Math.sin(a)*r],B=[x+Math.cos(b)*r,y,z+Math.sin(b)*r],T=[x+Math.cos(b)*r,y+h,z+Math.sin(b)*r],U=[x+Math.cos(a)*r,y+h,z+Math.sin(a)*r];tri([x,y,z],A,B,col,.65);face(A,B,T,U,col,.82)}}
+function pavingStone(x,z,w,d,seed=1){const count=7+(seed%3),ring=[],baseY=.055,topY=.19;for(let i=0;i<count;i++){let a=-i*Math.PI*2/count,warp=.86+.14*Math.sin(seed*7.13+i*4.7);ring.push([x+Math.cos(a)*w*.5*warp,topY+.025*Math.sin(seed+i*2.1),z+Math.sin(a)*d*.5*warp])}const center=[x,topY,z],bottom=ring.map(p=>[p[0],baseY,p[2]]);for(let i=0;i<count;i++){let j=(i+1)%count;tri(center,ring[j],ring[i],seed%4===0?'pale':'path',.84+(i%3)*.055);face(bottom[i],bottom[j],ring[j],ring[i],seed%5===0?'stone':'path',.72)}}
+function grassTuft(x,z,scale=1,shade=0){for(let i=0;i<5;i++){let a=i*2.4+shade,dx=Math.cos(a)*.34*scale,dz=Math.sin(a)*.34*scale;tri([x+dx*.2,.04,z+dz*.2],[x+dx,.55*scale,z+dz],[x-dz*.28,.04,z+dx*.28],i%2?'grass':'tree',.8+i*.04)}}
+function fernCluster(x,z,scale=1){for(let i=0;i<7;i++){let a=i*Math.PI*2/7,dx=Math.cos(a),dz=Math.sin(a),len=1.1*scale;tri([x,.08,z],[x+dx*len,.42*scale,z+dz*len],[x+dx*len*.5-dz*.18*scale,.08,z+dz*len*.5+dx*.18*scale],i%2?'grass':'tree',.85)}sphere(x,.12,z,.22*scale,'grass')}
 function cone(x,y,z,r,h,col,n=12){for(let i=0;i<n;i++){let a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;tri([x+Math.cos(a)*r,y,z+Math.sin(a)*r],[x+Math.cos(b)*r,y,z+Math.sin(b)*r],[x,y+h,z],col,.85)}}
 function sphere(x,y,z,r,col){let lat=9,lon=16;for(let i=0;i<lat;i++){let p1=-Math.PI/2+i*Math.PI/lat,p2=-Math.PI/2+(i+1)*Math.PI/lat;for(let j=0;j<lon;j++){let t1=j*2*Math.PI/lon,t2=(j+1)*2*Math.PI/lon;let v=(p,t)=>[x+r*Math.cos(p)*Math.cos(t),y+r*Math.sin(p),z+r*Math.cos(p)*Math.sin(t)];face(v(p1,t1),v(p1,t2),v(p2,t2),v(p2,t1),col,.95)}}}
 function buildTerrain(){
@@ -183,8 +186,9 @@ for(const side of [-1,1])for(let i=0;i<24;i++){
 }
 // scattered gravestones and old estate markers
 for(const x of [-23,-18,18,23]){cube(x,0,34,1.8,2.5,.7,'stone');cube(x,2.5,34,2.2,.35,.8,'trim')}
-// final forecourt pass: broad stone arrival court and wheel-worn paving
-cube(0,-.02,32,66,.18,20,'path');
+// Forecourt: irregular worn setts, subtly varied in size and tone.
+cube(0,-.08,32,66,.12,20,'stone');
+for(let row=0;row<9;row++)for(let col=0;col<24;col++){let x=-31+col*2.7+(row%2)*1.2,z=23.5+row*2.15;pavingStone(x,z,2.35,1.85,row*29+col*3)}
 for(let z=24;z<=75;z+=7){cube(0,.09,z,16,.08,.24,'pale');cube(-9,.04,z,1.1,.12,.18,'trim');cube(9,.04,z,1.1,.12,.18,'trim')}
 // flanking balustrades and monumental gate piers with carved caps
 for(const side of [-1,1]){
@@ -234,6 +238,11 @@ for(const side of [-1,1])for(let i=0;i<18;i++){
  cube(x,.08,z,1.4,.18,1.1,'stone');
  for(let j=0;j<4;j++)cone(x+(j-1.5)*.35,.15,z+(j%2)*.25,.16,.65+(j%3)*.18,'grass',5);
 }
+// Natural ground cover: layered grass tufts, fern rosettes and low bracken.
+for(let i=0;i<210;i++){let x=(Math.sin(i*12.989)*.5+.5)*150-75,z=18+(i*19.73)%112;if(Math.abs(x)<11&&z>25&&z<115)continue;grassTuft(x,z,.55+(i%5)*.13,i)}
+for(const side of [-1,1])for(let i=0;i<26;i++){let x=side*(30+(i%6)*5.2),z=24+i*3.1;fernCluster(x,z,.8+(i%4)*.16)}
+// Mossy rock clusters and exposed roots break up the clean lawn edges.
+for(const side of [-1,1])for(let i=0;i<18;i++){let x=side*(47+(i%4)*7),z=26+i*5.1;let r=.7+(i%3)*.28;sphere(x,.16,z,r,'stone');sphere(x+.42,.2,z+.3,r*.68,'grass');for(let j=0;j<3;j++)cylinder(x+(j-1)*.55,.06,z+.55,.09,1.25,'wood',5)}
 // old fallen timber and roots near the outer tree line
 for(const side of [-1,1])for(let i=0;i<7;i++){
  let x=side*(70+i*7),z=52+i*11;
@@ -299,13 +308,8 @@ for(let i=0;i<18;i++){
 cube(65,1,42,13,.8,3,'pale');
 for(let x=59;x<=71;x+=2)cube(x,2,42,.22,1.5,.22,'trim');
 cube(65,2.8,42,13,.22,.35,'trim');
-// A more natural arrival route: broken stone paving curves through the lawns
-for(let i=0;i<26;i++){
- let t=i/25,z=112-t*83,x=Math.sin(t*Math.PI*1.35)*13;
- cube(x,.12,z,8,.16,3.8,i%3===0?'pale':'path');
- cube(x-4.5,.05,z,1.1,.12,2.8,'stone');
- cube(x+4.5,.05,z,1.1,.12,2.8,'stone');
-}
+// Hand-laid, irregular flagstones follow the winding arrival route.
+for(let i=0;i<31;i++){let t=i/30,z=112-t*83,centerX=Math.sin(t*Math.PI*1.35)*13;for(let j=0;j<5;j++){let x=centerX+(j-2)*1.62+Math.sin(i*1.7+j*2.1)*.22;pavingStone(x,z+(j%2)*.42,1.48,2.75,i*7+j)}}
 // Low stone retaining walls follow the sloping outer garden
 for(const side of [-1,1]){
  for(let i=0;i<12;i++){
