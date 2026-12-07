@@ -1,95 +1,101 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#10171b"><title>EXCAPE FROM THE NIGHTMARE FORGE</title>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10151a"><title>EXCAPE FROM THE NIGHTMARE FORGE</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#11191d;color:#eee;touch-action:none;font-family:Georgia,serif}#view{position:fixed;inset:0;width:100%;height:100%;display:block}
-#brand{position:fixed;z-index:3;top:13px;left:0;right:0;text-align:center;text-shadow:0 2px 12px #000;pointer-events:none}#brand b{font-size:clamp(13px,2.7vw,22px);font-weight:normal;letter-spacing:.15em}#brand small{display:block;margin-top:5px;color:#dfc493;font:9px Arial;letter-spacing:.2em}
-#hud{position:fixed;z-index:3;top:65px;left:14px;font:10px Arial;letter-spacing:.1em;text-shadow:0 2px 8px #000;pointer-events:none}#hud b{display:block;color:#dfc493;margin-bottom:5px}
-#intro{position:fixed;z-index:8;inset:0;display:grid;place-items:center;padding:22px;text-align:center;background:linear-gradient(#081014c9,#081014eF)}#intro article{max-width:520px}#intro h1{font-size:clamp(28px,6vw,48px);font-weight:normal;letter-spacing:.12em;margin:0 0 12px}#intro .sub{font:10px Arial;letter-spacing:.2em;color:#dfc493;margin-bottom:22px}#intro p{font:14px/1.65 Arial;color:#d8d6d0;margin:0 auto 23px}button{border:1px solid #c4a675;background:#171e21;color:#f5ead7;padding:12px 16px;font:10px Arial;letter-spacing:.12em;touch-action:manipulation}
-#controls{display:none;position:fixed;z-index:4;inset:0;pointer-events:none}#pad{position:absolute;left:17px;bottom:20px;width:116px;height:116px;border:1px solid #d7c49a88;border-radius:50%;background:#0b111477;pointer-events:auto}#dot{position:absolute;left:34px;top:34px;width:46px;height:46px;border:1px solid #d7c49aaa;border-radius:50%;background:#d7c49a33}#actions{position:absolute;right:13px;bottom:19px;display:grid;grid-template-columns:repeat(2,78px);gap:7px;pointer-events:auto}#actions button{min-height:42px;padding:7px 2px;font-size:9px;background:#0c1316db;border-color:#c4a67599}#hint{position:fixed;z-index:3;bottom:14px;left:50%;transform:translateX(-50%);font:9px Arial;letter-spacing:.12em;text-shadow:0 2px 8px #000;white-space:nowrap;pointer-events:none}#toast{display:none;position:fixed;z-index:6;bottom:23%;left:50%;transform:translateX(-50%);padding:10px 14px;background:#0b1216ed;border:1px solid #c4a675;color:#f0dfbf;font:10px Arial;letter-spacing:.08em;white-space:nowrap}
-@media(min-width:800px){#controls{display:none!important}#hint:after{content:" · WASD MOVE · A/D LOOK · F FLASHLIGHT · SHIFT SPRINT"}}
-</style></head><body>
-<svg id="view" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A huge Gothic mansion beyond an iron gate">
-<defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#101c2a"/><stop offset=".5" stop-color="#59666a"/><stop offset="1" stop-color="#202a29"/></linearGradient>
- <linearGradient id="stone" x2=".8" y2="1"><stop stop-color="#999487"/><stop offset=".45" stop-color="#676b69"/><stop offset="1" stop-color="#363d3e"/></linearGradient>
- <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#51585a"/><stop offset="1" stop-color="#171f23"/></linearGradient>
- <linearGradient id="road" x2="0" y2="1"><stop stop-color="#64635a"/><stop offset="1" stop-color="#171c1a"/></linearGradient>
- <radialGradient id="moon"><stop stop-color="#f1e8d1"/><stop offset=".35" stop-color="#c1c9c4"/><stop offset="1" stop-color="#c1c9c4" stop-opacity="0"/></radialGradient>
- <radialGradient id="lamp"><stop stop-color="#ffe0a0" stop-opacity=".7"/><stop offset="1" stop-color="#ffc66a" stop-opacity="0"/></radialGradient>
- <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#b99a61"/><stop offset=".2" stop-color="#35444a"/><stop offset="1" stop-color="#111a20"/></linearGradient>
-</defs>
-<rect width="1000" height="600" fill="url(#sky)"/><circle cx="790" cy="125" r="105" fill="url(#moon)"/>
-<g id="distant" fill="#101a1a">
- <path d="M0 320L20 245 42 320 66 220 92 320 120 250 148 320 175 230 205 320 235 245 260 320 290 225 320 320 350 250 380 320 420 225 455 320 490 245 525 320 560 225 590 320 625 245 660 320 695 225 730 320 765 240 800 320 835 215 865 320 895 235 925 320 955 220 980 320 1000 250V390H0Z"/>
-</g>
-<rect y="315" width="1000" height="285" fill="#29312d"/>
-<g id="grounds"><path d="M0 345Q500 305 1000 345V600H0Z" fill="#30372f"/><path d="M390 315L610 315 920 600H80Z" fill="url(#road)"/><path d="M490 322L510 322 555 600H445Z" fill="#898578" opacity=".16"/><path d="M0 410Q190 380 340 405M660 405Q820 380 1000 415" fill="none" stroke="#657065" stroke-width="5" opacity=".5"/></g>
-<!-- estate silhouette and enormous layered manor -->
-<g id="estate">
- <g fill="#111a19"><path d="M85 365V275L110 240 137 275V365ZM850 365V270L880 232 910 270V365Z"/></g>
- <g id="building">
-  <!-- wide wings -->
-  <rect x="175" y="245" width="650" height="165" fill="url(#stone)" stroke="#242c2d" stroke-width="5"/>
-  <rect x="105" y="285" width="210" height="125" fill="url(#stone)" stroke="#242c2d" stroke-width="5"/>
-  <rect x="685" y="285" width="210" height="125" fill="url(#stone)" stroke="#242c2d" stroke-width="5"/>
-  <!-- cornices and floors -->
-  <path d="M98 285H902V300H98Z M165 245H835V260H165Z M170 330H830V338H170Z" fill="#b09b77" stroke="#4c4c43" stroke-width="3"/>
-  <!-- central raised block -->
-  <rect x="365" y="145" width="270" height="265" fill="url(#stone)" stroke="#242c2d" stroke-width="5"/>
-  <path d="M350 150H650V165H350Z M355 245H645V254H355Z" fill="#b4a07d" stroke="#4c4c43" stroke-width="3"/>
-  <!-- rooflines -->
-  <path d="M340 150L500 48 660 150Z" fill="url(#roof)" stroke="#11191c" stroke-width="7"/>
-  <path d="M365 148L500 65 635 148" fill="none" stroke="#8b806a" stroke-width="3"/>
-  <path d="M80 287L210 205 340 287Z M660 287L790 205 920 287Z" fill="url(#roof)" stroke="#11191c" stroke-width="7"/>
-  <!-- four high towers -->
-  <g>
-   <rect x="120" y="170" width="78" height="240" fill="url(#stone)" stroke="#242c2d" stroke-width="5"/>
-   <path d="M105 174L159 68 213 174Z" fill="url(#roof)" stroke="#11191c" stroke-width="6"/><path d="M120 174H198V188H120Z" fill="#b5a17e"/>
-   <rect x="802" y="170" width="78" height="240" fill="url(#stone)" stroke="#242c2d" stroke-width="5"/>
-   <path d="M787 174L841 68 895 174Z" fill="url(#roof)" stroke="#11191c" stroke-width="6"/><path d="M802 174H880V188H802Z" fill="#b5a17e"/>
-   <rect x="285" y="205" width="64" height="205" fill="url(#stone)" stroke="#242c2d" stroke-width="4"/>
-   <path d="M273 208L317 118 361 208Z" fill="url(#roof)" stroke="#11191c" stroke-width="5"/>
-   <rect x="651" y="205" width="64" height="205" fill="url(#stone)" stroke="#242c2d" stroke-width="4"/>
-   <path d="M639 208L683 118 727 208Z" fill="url(#roof)" stroke="#11191c" stroke-width="5"/>
-  </g>
-  <!-- dormers -->
-  <g fill="#343d40" stroke="#11191c" stroke-width="4"><path d="M410 148L440 110 470 148Z"/><path d="M530 148L560 110 590 148Z"/></g>
-  <!-- windows repeated as clear architectural details -->
-  <g fill="url(#glass)" stroke="#b5a17e" stroke-width="4">
-   <rect x="145" y="215" width="27" height="47" rx="12"/><rect x="145" y="295" width="27" height="51" rx="12"/>
-   <rect x="827" y="215" width="27" height="47" rx="12"/><rect x="827" y="295" width="27" height="51" rx="12"/>
-   <rect x="300" y="250" width="26" height="50" rx="12"/><rect x="670" y="250" width="26" height="50" rx="12"/>
-   <rect x="390" y="185" width="32" height="52" rx="15"/><rect x="450" y="185" width="32" height="52" rx="15"/><rect x="518" y="185" width="32" height="52" rx="15"/><rect x="578" y="185" width="32" height="52" rx="15"/>
-   <rect x="205" y="285" width="34" height="55" rx="16"/><rect x="260" y="285" width="34" height="55" rx="16"/><rect x="370" y="275" width="34" height="55" rx="16"/><rect x="430" y="275" width="34" height="55" rx="16"/><rect x="536" y="275" width="34" height="55" rx="16"/><rect x="596" y="275" width="34" height="55" rx="16"/><rect x="710" y="285" width="34" height="55" rx="16"/><rect x="765" y="285" width="34" height="55" rx="16"/>
-   <rect x="205" y="350" width="34" height="48" rx="15"/><rect x="260" y="350" width="34" height="48" rx="15"/><rect x="370" y="350" width="34" height="48" rx="15"/><rect x="430" y="350" width="34" height="48" rx="15"/><rect x="536" y="350" width="34" height="48" rx="15"/><rect x="596" y="350" width="34" height="48" rx="15"/><rect x="710" y="350" width="34" height="48" rx="15"/><rect x="765" y="350" width="34" height="48" rx="15"/>
-  </g>
-  <g stroke="#b5a17e" stroke-width="3"><path d="M158 215V262M840 215V262M403 185V237M466 185V237M534 185V237M594 185V237M222 285V340M277 285V340M387 275V330M447 275V330M553 275V330M613 275V330M727 285V340M782 285V340"/></g>
-  <!-- grand entrance -->
-  <rect x="455" y="294" width="90" height="116" fill="#292725" stroke="#c1a77b" stroke-width="7"/>
-  <path d="M449 300Q500 245 551 300" fill="#202526" stroke="#c1a77b" stroke-width="6"/>
-  <rect x="472" y="313" width="56" height="97" rx="27" fill="#10171a" stroke="#8c7959" stroke-width="3"/>
-  <circle cx="518" cy="365" r="3" fill="#d6b77d"/>
-  <g fill="#a99777"><rect x="435" y="278" width="13" height="133"/><rect x="552" y="278" width="13" height="133"/><rect x="420" y="273" width="43" height="9"/><rect x="537" y="273" width="43" height="9"/></g>
-  <!-- balcony -->
-  <path d="M385 260H615V270H385Z" fill="#b39d76"/><path d="M390 238V260M412 238V260M434 238V260M456 238V260M478 238V260M500 238V260M522 238V260M544 238V260M566 238V260M588 238V260M610 238V260" stroke="#c4b18c" stroke-width="4"/>
-  <!-- front steps -->
-  <path d="M430 410H570L590 425H410Z M410 425H590L610 441H390Z M390 441H610L630 458H370Z M370 458H630L650 476H350Z" fill="#aaa18d" stroke="#4a4c49" stroke-width="3"/>
- </g>
-</g>
-<!-- iron gates and lamp posts -->
-<g id="foreground">
- <g stroke="#252d2e" stroke-width="6" fill="none"><path d="M100 415V510M100 420H350M350 415V510M650 415V510M650 420H900M900 415V510"/></g>
- <g stroke="#a28b65" stroke-width="3"><path d="M115 420V510M140 420V510M165 420V510M190 420V510M215 420V510M240 420V510M265 420V510M290 420V510M315 420V510M665 420V510M690 420V510M715 420V510M740 420V510M765 420V510M790 420V510M815 420V510M840 420V510M865 420V510M890 420V510"/></g>
- <g fill="#b19a70" stroke="#202729" stroke-width="4"><path d="M90 420L100 395 110 420Z M340 420L350 395 360 420Z M640 420L650 395 660 420Z M890 420L900 395 910 420Z"/></g>
- <g><path d="M70 355V430M930 355V430" stroke="#202729" stroke-width="8"/><path d="M55 360H85L80 342H60Z M915 360H945L940 342H920Z" fill="#d3b37b"/><circle cx="70" cy="351" r="38" fill="url(#lamp)"/><circle cx="930" cy="351" r="38" fill="url(#lamp)"/></g>
-</g>
-<rect width="1000" height="600" fill="#10191d" opacity=".12" pointer-events="none"/>
-</svg>
-<div id="brand"><b>EXCAPE FROM THE NIGHTMARE FORGE</b><small>RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</small></div>
-<div id="hud"><b>CHAPTER 01 · ASHCROFT ESTATE</b><span id="objective">The gates stand between you and the manor.</span></div>
-<div id="hint">THE ESTATE IS WATCHING</div><div id="toast"></div>
-<div id="intro"><article><h1>ASHCROFT ESTATE</h1><div class="sub">CHAPTER ONE · THE FORGOTTEN ESTATE</div><p>A vast manor rises beyond the iron gates. The upper windows glow faintly in the moonlight. Find a way inside — and do not answer if something calls your name.</p><button id="enter">ENTER THE GROUNDS</button></article></div>
-<div id="controls"><div id="pad"><div id="dot"></div></div><div id="actions"><button id="flash">FLASHLIGHT · ON</button><button id="sprint">SPRINT</button><button id="inspect">INSPECT</button><button id="listen">LISTEN</button></div></div>
+:root{color-scheme:dark;font-family:Georgia,serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080c10;color:#eee}#game{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;background:#10171b}#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}#top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.plaque{background:#101820dc;border:1px solid #a98b5b88;padding:9px 12px;box-shadow:0 4px 20px #0008;backdrop-filter:blur(5px)}#brand{font-size:clamp(12px,2.8vw,17px);letter-spacing:.15em;color:#e5d4b2}#objective{font:12px/1.4 system-ui;color:#d7d4cb;margin-top:5px;max-width:240px}#status{font:11px system-ui;color:#d7c49e;text-align:right}#bottom{display:flex;align-items:end;justify-content:space-between;gap:12px}#hint{font:12px system-ui;color:#e8dfce;max-width:48%;text-shadow:0 2px 5px #000;background:#101820b8;padding:8px 10px;border-radius:4px}.controls{display:flex;gap:8px;pointer-events:auto;align-items:end}.action{border:1px solid #b69a6b;background:#17212adf;color:#f2e7d4;border-radius:50%;width:58px;height:58px;font:10px system-ui;letter-spacing:.06em;touch-action:none;box-shadow:0 3px 14px #0009}.action:active,.action.active{background:#806b49;color:white;transform:scale(.96)}#stick{pointer-events:auto;width:118px;height:118px;border:1px solid #d3c29b88;border-radius:50%;background:#17212a88;position:relative;touch-action:none;flex:none}#nub{position:absolute;width:46px;height:46px;border-radius:50%;left:35px;top:35px;background:#cbb58a99;border:1px solid #f4e2bd;box-shadow:0 2px 8px #0008}#overlay{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#080c10aa,#080c10e8),radial-gradient(ellipse at center,#29343a,#080c10);z-index:5;padding:22px}#panel{max-width:520px;width:100%;text-align:center;padding:30px 24px;border:1px solid #a98b5b88;background:#101820f2;box-shadow:0 20px 70px #000b}#panel h1{font-size:clamp(27px,7vw,48px);line-height:1.05;letter-spacing:.07em;color:#ead9b9;margin:0 0 12px}#panel .tag{font:italic 14px system-ui;letter-spacing:.12em;color:#bca77e;margin-bottom:22px}#panel p{font:14px/1.6 system-ui;color:#c8c9c4}#start{margin-top:18px;padding:14px 28px;border:1px solid #d2b77f;background:#8b7048;color:#fff5e4;font: bold 13px system-ui;letter-spacing:.16em;min-width:190px}#start:active{background:#ad8b57}#help{font:11px system-ui;color:#9b9b94;margin-top:15px}@media(min-width:800px){#stick{width:130px;height:130px}#nub{left:41px;top:41px}#bottom{padding:0 12px}.action{width:64px;height:64px}}@media(max-width:420px){#bottom{gap:5px}.controls{gap:5px}.action{width:51px;height:51px;font-size:9px}#stick{width:104px;height:104px}#nub{left:29px;top:29px;width:44px;height:44px}#hint{font-size:10px;max-width:43%}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Top-down haunted mansion game"></canvas>
+<div id="hud">
+ <div id="top"><div class="plaque"><div id="brand">ASHCROFT ESTATE</div><div id="objective">Find the library key. The front doors are sealed.</div></div><div class="plaque" id="status">CHAPTER I · THE FORGOTTEN ESTATE<br>KEY: NOT FOUND</div></div>
+ <div id="bottom"><div><div id="stick"><div id="nub"></div></div></div><div id="hint">Explore the estate. Stay out of the dark.</div><div class="controls"><button class="action" id="light">LIGHT<br>ON</button><button class="action" id="run">SPRINT</button><button class="action" id="use">INTERACT</button></div></div>
+</div>
+<div id="overlay"><div id="panel"><h1>EXCAPE FROM<br>THE NIGHTMARE FORGE</h1><div class="tag">RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</div><p>ASHCROFT ESTATE — CHAPTER ONE<br><br>The manor has gone quiet. The front doors are locked, and something is moving beyond the candlelight. Search the library for the brass key. Find your way back to the entrance.</p><button id="start">ENTER THE ESTATE</button><div id="help">Touch joystick to move · drag anywhere to look around · WASD / arrow keys on desktop</div></div></div>
 <script>
-(()=>{const svg=document.getElementById('view'),layers=[...svg.querySelectorAll('#distant,#grounds,#estate,#foreground')];let active=false,yaw=0,progress=0,torch=true,fast=false,ax=0,ay=0,drag=false,lastX=0,pid=null;const keys={};function render(){layers[0].setAttribute('transform','translate('+(-yaw*.12)+' 0)');layers[1].setAttribute('transform','translate('+(-yaw*.3)+' 0)');layers[2].setAttribute('transform','translate('+(-yaw*.75)+' 0) scale('+(1+progress*.0007)+')');layers[3].setAttribute('transform','translate('+(-yaw)+' 0)');svg.style.filter=torch?'brightness(1.04)':'brightness(.72)';}function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2200)}document.getElementById('enter').addEventListener('click',()=>{active=true;document.getElementById('intro').style.display='none';document.getElementById('controls').style.display='block';toast('ASHCROFT ESTATE · Move toward the gates.')});document.getElementById('flash').addEventListener('click',()=>{torch=!torch;document.getElementById('flash').textContent='FLASHLIGHT · '+(torch?'ON':'OFF');render()});document.getElementById('sprint').addEventListener('pointerdown',()=>fast=true);['pointerup','pointercancel','pointerleave'].forEach(e=>document.getElementById('sprint').addEventListener(e,()=>fast=false));document.getElementById('inspect').addEventListener('click',()=>toast('The iron gates are locked. The manor doors wait beyond them.'));document.getElementById('listen').addEventListener('click',()=>toast('A faint bell rings somewhere inside the east tower.'));let pad=document.getElementById('pad'),dot=document.getElementById('dot');pad.addEventListener('pointerdown',e=>{pid=e.pointerId;pad.setPointerCapture(pid);move(e)});pad.addEventListener('pointermove',e=>{if(e.pointerId===pid)move(e)});function move(e){let r=pad.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,d=Math.min(34,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);ax=Math.cos(a)*d/34;ay=Math.sin(a)*d/34;dot.style.transform='translate('+Math.cos(a)*d+'px,'+Math.sin(a)*d+'px)'}function end(){pid=null;ax=ay=0;dot.style.transform='translate(0,0)'}pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);svg.addEventListener('pointerdown',e=>{if(!active)return;drag=true;lastX=e.clientX});svg.addEventListener('pointermove',e=>{if(!drag)return;yaw=Math.max(-150,Math.min(150,yaw+(e.clientX-lastX)*.45));lastX=e.clientX;render()});svg.addEventListener('pointerup',()=>drag=false);svg.addEventListener('pointercancel',()=>drag=false);addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='f')document.getElementById('flash').click()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);let last=0;function loop(t){let dt=Math.min((t-last)/1000||0,.05);last=t;if(active){let f=-ay;if(keys.w||keys.arrowup)f+=1;if(keys.s||keys.arrowdown)f-=1;let side=ax;if(keys.a)yaw=Math.max(-150,yaw-70*dt);if(keys.d)yaw=Math.min(150,yaw+70*dt);progress=Math.max(0,Math.min(150,progress+f*(fast||keys.shift?38:20)*dt));if(side)yaw=Math.max(-150,Math.min(150,yaw+side*65*dt));render();if(progress>135)document.getElementById('objective').textContent='The entrance is close. Find another way through.'}requestAnimationFrame(loop)}render();requestAnimationFrame(loop)})();
-</script></body></html>
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const overlay=document.getElementById('overlay'),start=document.getElementById('start'),stick=document.getElementById('stick'),nub=document.getElementById('nub');
+const objective=document.getElementById('objective'),status=document.getElementById('status'),hint=document.getElementById('hint');
+let W=0,H=0,dpr=1,started=false,hasKey=false,flash=true,won=false,run=false,joy={x:0,y:0},keys={},last=0,look={x:0,y:0};
+const world={w:1700,h:1280};
+const player={x:850,y:700,r:15,angle:-Math.PI/2};
+const rooms=[
+{x:560,y:370,w:580,h:480,name:'GRAND FOYER',tone:'#55483a'},
+{x:110,y:390,w:370,h:340,name:'THE LIBRARY',tone:'#4c4033'},
+{x:1220,y:340,w:390,h:420,name:'BALLROOM',tone:'#55443b'},
+{x:590,y:100,w:520,h:190,name:'PORTRAIT GALLERY',tone:'#51483c'},
+{x:590,y:930,w:520,h:230,name:'CONSERVATORY',tone:'#39483e'},
+{x:650,y:1140,w:400,h:90,name:'FRONT VESTIBULE',tone:'#514536'}
+];
+const walls=[
+{x:530,y:340,w:30,h:520},{x:1140,y:340,w:30,h:520},
+{x:500,y:340,w:680,h:30},{x:500,y:830,w:680,h:30},
+{x:80,y:360,w:450,h:30},{x:80,y:730,w:450,h:30},{x:80,y:360,w:30,h:400},{x:470,y:360,w:30,h:110},{x:470,y:570,w:30,h:190},
+{x:1170,y:310,w:480,h:30},{x:1170,y:760,w:480,h:30},{x:1170,y:310,w:30,h:450},{x:1620,y:310,w:30,h:450},
+{x:560,y:70,w:30,h:270},{x:1130,y:70,w:30,h:270},{x:560,y:70,w:600,h:30},
+{x:560,y:860,w:30,h:300},{x:1130,y:860,w:30,h:300},{x:560,y:1160,w:600,h:30},
+{x:800,y:1160,w:80,h:30}
+];
+const furniture=[
+{x:175,y:470,w:190,h:42,type:'shelf'},{x:175,y:620,w:190,h:42,type:'shelf'},{x:360,y:520,w:55,h:130,type:'shelf'},
+{x:1300,y:470,w:220,h:55,type:'table'},{x:1350,y:630,w:120,h:55,type:'table'},
+{x:700,y:520,w:110,h:65,type:'sofa'},{x:900,y:520,w:110,h:65,type:'sofa'},
+{x:810,y:690,w:80,h:80,type:'table'},{x:770,y:180,w:90,h:30,type:'table'},
+{x:700,y:1010,w:70,h:120,type:'plant'},{x:990,y:1010,w:70,h:120,type:'plant'}
+];
+const keyItem={x:280,y:555};
+const exit={x:850,y:1210};
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function rectHit(x,y,r,b){return x+r>b.x&&x-r<b.x+b.w&&y+r>b.y&&y-r<b.y+b.h}
+function blocked(x,y){if(x<20||y<20||x>world.w-20||y>world.h-20)return true;return walls.some(b=>rectHit(x,y,player.r,b))||furniture.some(b=>rectHit(x,y,player.r,b))}
+function move(dx,dy){let nx=player.x+dx,ny=player.y;if(!blocked(nx,ny))player.x=nx;ny=player.y+dy;nx=player.x;if(!blocked(nx,ny))player.y=ny;if(Math.abs(dx)+Math.abs(dy)>.1)player.angle=Math.atan2(dy,dx)}
+function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke()}}
+function drawRoom(r){roundRect(r.x,r.y,r.w,r.h,8,r.tone,'#9a805b');ctx.strokeStyle='#b69a6a55';ctx.lineWidth=3;ctx.strokeRect(r.x+12,r.y+12,r.w-24,r.h-24);ctx.strokeStyle='#c3a97b22';ctx.lineWidth=1;for(let x=r.x+28;x<r.x+r.w-20;x+=48){ctx.beginPath();ctx.moveTo(x,r.y+18);ctx.lineTo(x,r.y+r.h-18);ctx.stroke()}for(let y=r.y+28;y<r.y+r.h-20;y+=48){ctx.beginPath();ctx.moveTo(r.x+18,y);ctx.lineTo(r.x+r.w-18,y);ctx.stroke()}ctx.fillStyle='#e2cfaa99';ctx.font='bold 15px Georgia';ctx.textAlign='center';ctx.fillText(r.name,r.x+r.w/2,r.y+34)}
+function drawFurniture(b){ctx.save();if(b.type==='shelf'){roundRect(b.x,b.y,b.w,b.h,3,'#30241c','#a27b4e');for(let x=b.x+12;x<b.x+b.w-8;x+=24){ctx.fillStyle=['#8d4435','#b18b54','#536c69','#7d5b86'][Math.floor(x)%4];ctx.fillRect(x,b.y+7,12,b.h-14)}}else if(b.type==='plant'){roundRect(b.x+16,b.y+65,b.w-32,40,4,'#59402a','#a88957');ctx.fillStyle='#5d795b';for(let i=0;i<7;i++){ctx.beginPath();ctx.ellipse(b.x+35+(i%3)*7,b.y+25+(i-3)*7,13,28,i*.7,0,Math.PI*2);ctx.fill()}}else{roundRect(b.x,b.y,b.w,b.h,10,b.type==='sofa'?'#48343a':'#3a2920','#b49a70');ctx.strokeStyle='#d1b68166';ctx.strokeRect(b.x+8,b.y+8,b.w-16,b.h-16)}ctx.restore()}
+function draw(){ctx.clearRect(0,0,W,H);let scale=Math.min(W/900,H/650);scale=Math.max(.48,Math.min(scale,1.12));let camX=player.x-W/(2*scale),camY=player.y-H/(2*scale);camX=Math.max(0,Math.min(world.w-W/scale,camX));camY=Math.max(0,Math.min(world.h-H/scale,camY));ctx.save();ctx.scale(scale,scale);ctx.translate(-camX,-camY);
+ctx.fillStyle='#171b1b';ctx.fillRect(0,0,world.w,world.h);
+for(const r of rooms)drawRoom(r);
+// connecting passage floors
+ctx.fillStyle='#514436';ctx.fillRect(500,470,60,110);ctx.fillRect(1140,500,80,110);ctx.fillRect(810,290,80,80);ctx.fillRect(810,850,80,80);ctx.fillRect(810,1160,80,30);
+for(let x=20;x<world.w;x+=80)for(let y=20;y<world.h;y+=80){ctx.fillStyle='#d7bd8a0b';ctx.fillRect(x,y,1,1)}
+// rugs and ceiling medallions
+roundRect(670,440,360,290,12,'#5b2928','#c5a36c');roundRect(690,460,320,250,8,'#7a3c32','#d4b77d');roundRect(710,480,280,210,4,'#54302e','#c6a56e');
+for(const p of [[850,420],[850,690],[290,550],[1410,550],[850,190],[850,1030]]){ctx.beginPath();ctx.arc(p[0],p[1],38,0,Math.PI*2);ctx.strokeStyle='#d6bb7c88';ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.arc(p[0],p[1],24,0,Math.PI*2);ctx.strokeStyle='#d6bb7c55';ctx.stroke();ctx.fillStyle='#e8cf9b55';ctx.beginPath();ctx.arc(p[0],p[1],6,0,Math.PI*2);ctx.fill()}
+for(const b of furniture)drawFurniture(b);
+for(const b of walls){roundRect(b.x,b.y,b.w,b.h,3,'#292a28','#9a805b');ctx.strokeStyle='#d7bd8a33';ctx.strokeRect(b.x+4,b.y+4,b.w-8,b.h-8)}
+// front door
+roundRect(805,1180,90,30,4,'#38251d','#c39c5c');ctx.fillStyle='#d6b16b';ctx.beginPath();ctx.arc(850,1195,5,0,Math.PI*2);ctx.fill();
+// key
+if(!hasKey){ctx.save();ctx.translate(keyItem.x,keyItem.y);ctx.shadowColor='#ffd87a';ctx.shadowBlur=20;ctx.strokeStyle='#f2cb69';ctx.lineWidth=5;ctx.beginPath();ctx.arc(-5,0,10,0,Math.PI*2);ctx.moveTo(5,0);ctx.lineTo(34,0);ctx.lineTo(34,9);ctx.moveTo(24,0);ctx.lineTo(24,7);ctx.stroke();ctx.restore()}
+// player shadow and body
+ctx.beginPath();ctx.ellipse(player.x,player.y+8,16,10,0,0,Math.PI*2);ctx.fillStyle='#0009';ctx.fill();ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,Math.PI*2);ctx.fillStyle='#b5b9b4';ctx.fill();ctx.strokeStyle='#27343a';ctx.lineWidth=4;ctx.stroke();ctx.beginPath();ctx.moveTo(player.x,player.y);ctx.lineTo(player.x+Math.cos(player.angle)*22,player.y+Math.sin(player.angle)*22);ctx.strokeStyle='#e9d7ac';ctx.lineWidth=4;ctx.stroke();
+// lighting overlay with local light pool
+ctx.restore();
+ctx.save();ctx.fillStyle='rgba(5,9,13,.72)';ctx.fillRect(0,0,W,H);
+let sx=(player.x-camX)*scale,sy=(player.y-camY)*scale;
+let radius=flash?Math.min(W,H)*.43:Math.min(W,H)*.18;
+let grad=ctx.createRadialGradient(sx,sy,10,sx,sy,radius);grad.addColorStop(0,'rgba(255,224,157,.44)');grad.addColorStop(.35,'rgba(236,194,116,.18)');grad.addColorStop(1,'rgba(5,9,13,0)');
+ctx.globalCompositeOperation='destination-out';ctx.fillStyle=grad;ctx.beginPath();ctx.arc(sx,sy,radius,0,Math.PI*2);ctx.fill();ctx.globalCompositeOperation='source-over';
+ctx.restore();
+}
+function near(a,b,d){return Math.hypot(a.x-b.x,a.y-b.y)<d}
+function interact(){if(!started||won)return;if(!hasKey&&near(player,keyItem,58)){hasKey=true;objective.textContent='The brass key is yours. Return to the front entrance.';status.innerHTML='CHAPTER I · THE FORGOTTEN ESTATE<br>KEY: FOUND';hint.textContent='A cold draft sweeps through the foyer. Something heard that.';return}if(near(player,exit,85)){if(hasKey){won=true;objective.textContent='The front doors open… but the nightmare is only beginning.';hint.textContent='CHAPTER COMPLETE — THE ESTATE HAS LET YOU GO.';status.innerHTML='CHAPTER I COMPLETE<br>THE NIGHTMARE CONTINUES';}else{hint.textContent='The front doors are locked. Find the brass key in the library.';}return}hint.textContent='Nothing close enough to interact with. Explore the library.'}
+start.addEventListener('click',()=>{started=true;overlay.style.display='none';last=performance.now();hint.textContent='Find the library. The brass key is somewhere inside.';});
+document.getElementById('light').addEventListener('click',e=>{flash=!flash;e.currentTarget.classList.toggle('active',!flash);e.currentTarget.innerHTML=flash?'LIGHT<br>ON':'LIGHT<br>OFF'});
+document.getElementById('run').addEventListener('pointerdown',()=>run=true);['pointerup','pointercancel','pointerleave'].forEach(t=>document.getElementById('run').addEventListener(t,()=>run=false));
+document.getElementById('use').addEventListener('click',interact);
+function joySet(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,m=Math.hypot(dx,dy),lim=r.width*.34;if(m>lim){dx=dx/m*lim;dy=dy/m*lim}joy.x=dx/lim;joy.y=dy/lim;nub.style.transform='translate('+dx+'px,'+dy+'px)'}
+stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);joySet(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)joySet(e)});function joyEnd(){joy={x:0,y:0};nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
+let dragging=false,lastTouch=null;canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){dragging=true;lastTouch={x:e.clientX,y:e.clientY}}});canvas.addEventListener('pointermove',e=>{if(dragging&&lastTouch){let dx=e.clientX-lastTouch.x,dy=e.clientY-lastTouch.y;look.x+=dx;look.y+=dy;lastTouch={x:e.clientX,y:e.clientY}}});addEventListener('pointerup',()=>{dragging=false;lastTouch=null});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '){e.preventDefault();interact()}if(e.key.toLowerCase()==='f'){flash=!flash}if(e.key==='Shift')run=true});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')run=false});
+function tick(t){let dt=Math.min((t-last)/1000,.04);last=t;if(started&&!won){let x=joy.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let y=joy.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);let m=Math.hypot(x,y);if(m>1){x/=m;y/=m}let speed=run||keys.shift?245:150;move(x*speed*dt,y*speed*dt);if(!hasKey&&near(player,keyItem,38))hint.textContent='BRASS KEY NEARBY — TAP INTERACT';else if(near(player,exit,70))hint.textContent=hasKey?'THE FRONT DOORS — TAP INTERACT':'THE FRONT DOORS ARE LOCKED';}draw();requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+})();
+</script>
+</body></html>
