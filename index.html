@@ -27,11 +27,11 @@ function toggleSound(){soundOn=!soundOn;$('sound').innerHTML=soundOn?'SOUND<br>O
 let moving=false;const startButton=$('start');startButton.addEventListener('pointerup',e=>{e.preventDefault();moving=true;overlay.style.display='none';if(soundOn){startSoundscape();resumeSoundscape()}hint.textContent='Walk toward the monumental gates. The manor fills the skyline.'},{passive:false});startButton.addEventListener('click',()=>{moving=true;overlay.style.display='none';hint.textContent='Walk toward the monumental gates. The manor fills the skyline.'});
 if(!gl){hint.textContent='WebGL is unavailable in this browser.';return;}
 const vertex='attribute vec3 aPos;attribute vec3 aCol;attribute vec3 aNormal;uniform mat4 uMvp;uniform mat4 uModelView;varying vec3 vCol;varying vec3 vNormal;varying vec3 vWorld;varying float vDepth;void main(){vec4 v=uModelView*vec4(aPos,1.0);gl_Position=uMvp*vec4(aPos,1.0);vCol=aCol;vNormal=normalize(mat3(uModelView)*aNormal);vWorld=aPos;vDepth=-v.z;}';
-const fragment='precision mediump float;varying vec3 vCol;varying vec3 vNormal;varying vec3 vWorld;varying float vDepth;uniform vec3 uEye;uniform vec3 uForward;uniform float uFlash;void main(){vec3 n=normalize(vNormal);vec3 sun=normalize(vec3(-0.42,0.82,0.31));float diffuse=max(dot(n,sun),0.0);float hemi=0.50+0.24*max(n.y,0.0);float grain=sin(dot(floor(vWorld*2.3),vec3(12.9898,78.233,37.719)))*43758.5453;float fineNoise=fract(grain);vec3 base=vCol*(0.91+0.09*fineNoise);vec2 surface=abs(n.y)>0.65?vWorld.xz:(abs(n.x)>0.65?vWorld.zy:vWorld.xy);vec2 cell=surface/vec2(4.6,3.1);float row=floor(cell.y);vec2 local=vec2(fract(cell.x+mod(row,2.0)*0.5),fract(cell.y));float edge=min(min(local.x,1.0-local.x),min(local.y,1.0-local.y));float joints=1.0-smoothstep(0.018,0.052,edge);float stoneMask=smoothstep(0.20,0.34,vCol.r)*smoothstep(0.17,0.32,vCol.g)*(1.0-smoothstep(0.36,0.54,vCol.b));float stoneNoise=0.94+0.06*sin(vWorld.x*2.1+sin(vWorld.y*1.7)*2.0)*sin(vWorld.z*1.8);base*=mix(1.0,stoneNoise,stoneMask);base*=1.0-stoneMask*joints*0.19;float roofMask=(1.0-smoothstep(0.16,0.25,vCol.r))*(1.0-smoothstep(0.18,0.29,vCol.g));float slate=1.0-0.12*(1.0-smoothstep(0.02,0.075,abs(fract(surface.y*1.35+floor(surface.x*0.32)*0.5)-0.5)));base*=mix(1.0,slate,roofMask);float foliage=smoothstep(vCol.r*1.15,vCol.r*1.7,vCol.g)*smoothstep(vCol.b*1.05,vCol.b*1.5,vCol.g);float leafNoise=0.78+0.22*fract(sin(dot(floor(vWorld*3.8),vec3(17.1,41.7,9.2)))*43758.5);base*=mix(1.0,leafNoise,foliage);float glassMask=(1.0-smoothstep(0.10,0.18,vCol.r))*smoothstep(0.15,0.24,vCol.g)*smoothstep(0.20,0.32,vCol.b);float reflection=pow(max(0.0,sin(vWorld.x*0.16+vWorld.y*0.31+vWorld.z*0.08)),18.0);base+=vec3(0.12,0.17,0.18)*reflection*glassMask;vec3 lit=base*(hemi+diffuse*0.52);float warm=smoothstep(0.72,0.92,vCol.r)*smoothstep(0.32,0.50,vCol.g)*(1.0-smoothstep(0.24,0.42,vCol.b));lit+=vec3(0.34,0.17,0.055)*warm;vec3 toPoint=vWorld-uEye;float dist=length(toPoint);float cone=dot(normalize(toPoint),normalize(uForward));float beam=smoothstep(0.91,0.97,cone)*(1.0-smoothstep(8.0,78.0,dist))*uFlash;float flashlight=max(dot(n,normalize(uEye-vWorld)),0.0);lit+=base*(beam*(0.9+flashlight*1.8));float fog=smoothstep(135.0,300.0,vDepth);vec3 mist=vec3(0.105,0.135,0.155);gl_FragColor=vec4(mix(lit,mist,fog),1.0);}';
+const fragment='precision mediump float;varying vec3 vCol;varying vec3 vNormal;varying vec3 vWorld;varying float vDepth;uniform vec3 uEye;uniform vec3 uForward;uniform float uFlash;void main(){vec3 n=normalize(vNormal);vec3 sun=normalize(vec3(-0.35,0.94,0.12));float diffuse=max(dot(n,sun),0.0);float hemi=0.34+0.20*max(n.y,0.0);float grain=sin(dot(floor(vWorld*2.3),vec3(12.9898,78.233,37.719)))*43758.5453;float fineNoise=fract(grain);vec3 base=vCol*(0.91+0.09*fineNoise);vec2 surface=abs(n.y)>0.65?vWorld.xz:(abs(n.x)>0.65?vWorld.zy:vWorld.xy);vec2 cell=surface/vec2(4.6,3.1);float row=floor(cell.y);vec2 local=vec2(fract(cell.x+mod(row,2.0)*0.5),fract(cell.y));float edge=min(min(local.x,1.0-local.x),min(local.y,1.0-local.y));float joints=1.0-smoothstep(0.018,0.052,edge);float stoneMask=smoothstep(0.20,0.34,vCol.r)*smoothstep(0.17,0.32,vCol.g)*(1.0-smoothstep(0.36,0.54,vCol.b));float stoneNoise=0.94+0.06*sin(vWorld.x*2.1+sin(vWorld.y*1.7)*2.0)*sin(vWorld.z*1.8);base*=mix(1.0,stoneNoise,stoneMask);base*=1.0-stoneMask*joints*0.19;float roofMask=(1.0-smoothstep(0.16,0.25,vCol.r))*(1.0-smoothstep(0.18,0.29,vCol.g));float slate=1.0-0.12*(1.0-smoothstep(0.02,0.075,abs(fract(surface.y*1.35+floor(surface.x*0.32)*0.5)-0.5)));base*=mix(1.0,slate,roofMask);float foliage=smoothstep(vCol.r*1.15,vCol.r*1.7,vCol.g)*smoothstep(vCol.b*1.05,vCol.b*1.5,vCol.g);float leafNoise=0.78+0.22*fract(sin(dot(floor(vWorld*3.8),vec3(17.1,41.7,9.2)))*43758.5);base*=mix(1.0,leafNoise,foliage);float glassMask=(1.0-smoothstep(0.10,0.18,vCol.r))*smoothstep(0.15,0.24,vCol.g)*smoothstep(0.20,0.32,vCol.b);float reflection=pow(max(0.0,sin(vWorld.x*0.16+vWorld.y*0.31+vWorld.z*0.08)),18.0);base+=vec3(0.12,0.17,0.18)*reflection*glassMask;vec3 lit=base*(hemi+diffuse*0.68);float warm=smoothstep(0.72,0.92,vCol.r)*smoothstep(0.32,0.50,vCol.g)*(1.0-smoothstep(0.24,0.42,vCol.b));lit+=vec3(0.34,0.17,0.055)*warm;vec3 toPoint=vWorld-uEye;float dist=length(toPoint);float cone=dot(normalize(toPoint),normalize(uForward));float beam=smoothstep(0.91,0.97,cone)*(1.0-smoothstep(8.0,78.0,dist))*uFlash;float flashlight=max(dot(n,normalize(uEye-vWorld)),0.0);lit+=base*(beam*(0.9+flashlight*1.8));float fog=smoothstep(92.0,245.0,vDepth);vec3 mist=vec3(0.075,0.085,0.105);gl_FragColor=vec4(mix(lit,mist,fog),1.0);}';
 function compile(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
 const prog=gl.createProgram();gl.attachShader(prog,compile(gl.VERTEX_SHADER,vertex));gl.attachShader(prog,compile(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
 const ap=gl.getAttribLocation(prog,'aPos'),ac=gl.getAttribLocation(prog,'aCol'),an=gl.getAttribLocation(prog,'aNormal'),um=gl.getUniformLocation(prog,'uMvp'),uv=gl.getUniformLocation(prog,'uModelView'),ue=gl.getUniformLocation(prog,'uEye'),uf=gl.getUniformLocation(prog,'uForward'),ufl=gl.getUniformLocation(prog,'uFlash');
-const C={stone:[.39,.39,.37],pale:[.56,.53,.46],trim:[.68,.57,.39],roof:[.105,.135,.17],roof2:[.16,.18,.20],glass:[.075,.22,.29],glow:[.95,.57,.22],dark:[.045,.06,.075],grass:[.075,.13,.105],tree:[.10,.17,.14],wood:[.20,.12,.085],path:[.24,.23,.21],moon:[.65,.68,.69],water:[.035,.13,.16],brick:[.29,.25,.21]};
+const C={stone:[.39,.39,.37],pale:[.56,.53,.46],trim:[.68,.57,.39],roof:[.105,.135,.17],roof2:[.16,.18,.20],glass:[.075,.22,.29],glow:[.66,.22,.15],dark:[.045,.06,.075],grass:[.075,.13,.105],tree:[.10,.17,.14],wood:[.20,.12,.085],path:[.24,.23,.21],moon:[.65,.68,.69],water:[.035,.13,.16],brick:[.29,.25,.21]};
 let data=[];
 function face(a,b,c,d,col,shade=1){let k=typeof col==='string'?C[col]:col;if(!Array.isArray(k)||k.length<3)k=C.stone;k=k.map(v=>Math.min(1,v*shade));let u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],nn=norm3([u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]);for(const p of [a,b,c,a,c,d])data.push(...p,...k,...nn)}
 function norm3(v){let l=Math.hypot(...v)||1;return v.map(x=>x/l)}
@@ -178,12 +178,49 @@ for(const side of [-1,1]){
  // closer framing trees create a natural approach corridor without hiding the manor
  for(let i=0;i<9;i++){let x=side*(62+i*5),z=65+i*8;tree(x,z,.8+(i%3)*.16,i%3===0?1:0)}
 }
+// Nightmare woodland: angular, leafless trees with exposed, claw-like limbs.
+function deadBranch(a,b,r,col='wood'){
+ const d=sub3(b,a),len=Math.hypot(...d)||1,axis=d.map(v=>v/len);
+ let ref=Math.abs(axis[1])>.88?[1,0,0]:[0,1,0];
+ let u=norm3([axis[1]*ref[2]-axis[2]*ref[1],axis[2]*ref[0]-axis[0]*ref[2],axis[0]*ref[1]-axis[1]*ref[0]]);
+ let v=[axis[1]*u[2]-axis[2]*u[1],axis[2]*u[0]-axis[0]*u[2],axis[0]*u[1]-axis[1]*u[0]];
+ const ring=(p,radius)=>[u,v].map(()=>null);
+ let A=[],B=[];
+ for(let i=0;i<5;i++){let q=i*Math.PI*2/5;A.push(a.map((n,k)=>n+(u[k]*Math.cos(q)+v[k]*Math.sin(q))*r));B.push(b.map((n,k)=>n+(u[k]*Math.cos(q)+v[k]*Math.sin(q))*r*.16))}
+ for(let i=0;i<5;i++){let j=(i+1)%5;face(A[i],A[j],B[j],B[i],col,.62+(i%2)*.12)}
+}
+function sub3(a,b){return a.map((v,i)=>v-b[i])}
+function nightmareTree(x,z,scale=1){
+ const y=0,top=14*scale;
+ deadBranch([x,y,z],[x+.7*scale,top,z+.25*scale],.72*scale);
+ const limbs=[
+  [[x+.2,top*.42,z],[x-3.8,top*.62,z-.5],[x-5.2,top*.84,z-.8]],
+  [[x+.3,top*.54,z],[x+3.5,top*.72,z+.3],[x+5.4,top*.91,z+.7]],
+  [[x+.45,top*.69,z],[x-2.5,top*.91,z+1.2],[x-3.7,top*1.08,z+1.4]],
+  [[x+.5,top*.78,z],[x+2.2,top*1.02,z-1.1],[x+3.1,top*1.17,z-1.4]],
+  [[x+.15,top*.34,z],[x-1.7,top*.49,z+2],[x-2.6,top*.65,z+2.6]]
+ ];
+ for(const path of limbs){deadBranch(path[0].map(v=>v*scale),path[1].map(v=>v*scale),.34*scale);deadBranch(path[1].map(v=>v*scale),path[2].map(v=>v*scale),.20*scale)}
+ // Exposed roots spread over the soil like fingers.
+ for(let i=0;i<5;i++){let a=i*1.256;deadBranch([x,.12,z],[x+Math.cos(a)*2.7*scale,.06,z+Math.sin(a)*2.7*scale],.24*scale)}
+}
+function graveCross(x,z,h=3){
+ cube(x,0,z,.72,h,.62,'stone');cube(x,h*.72,z,2.1,.62,.72,'pale');
+ cube(x,h,z,.9,.25,.72,'dark');
+}
 // scattered boulders, exposed roots and scrub at the woodland edge
 for(const side of [-1,1])for(let i=0;i<24;i++){
  let x=side*(55+(i%6)*11),z=-100+i*8,rr=.7+(i%4)*.42;
  sphere(x,.25,z,rr,'stone');sphere(x+rr*.55,.18,z+rr*.25,rr*.55,'pale');
  for(let j=0;j<3;j++)cone(x+(j-1)*1.2,.2,z+j*.7,.35,.8,'grass',6);
 }
+// Dead trees frame the approach and puncture the skyline around the manor.
+for(const side of [-1,1]){
+ for(let i=0;i<8;i++){let x=side*(48+i*8),z=18+i*13;nightmareTree(x,z,.82+(i%3)*.17)}
+ for(let i=0;i<5;i++){let x=side*(88+i*10),z=-118+i*35;nightmareTree(x,z,1.05+(i%2)*.2)}
+}
+// Forgotten burial ground: leaning, weathered crosses half-swallowed by the earth.
+for(let i=0;i<13;i++){let x=-43+(i%5)*5.2,z=48+Math.floor(i/5)*9;graveCross(x,z,2.1+(i%3)*.55)}
 // scattered gravestones and old estate markers
 for(const x of [-23,-18,18,23]){cube(x,0,34,1.8,2.5,.7,'stone');cube(x,2.5,34,2.2,.35,.8,'trim')}
 // Forecourt: irregular worn setts, subtly varied in size and tone.
