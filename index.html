@@ -36,7 +36,26 @@ button:active{background:#55432e}
 <div id="cross"></div><div id="vignette"></div><div id="toast"></div>
 <div id="hint">FOLLOW THE LANTERNS</div>
 <div id="controls"><div id="stick"><div id="nub"></div></div><div id="actions"><button id="light">LIGHT · ON</button><button id="sprint">SPRINT</button><button id="interact">INSPECT</button><button id="scan">SENSE</button></div></div>
-<div id="start"><div class="panel"><h1>THE GATES ARE OPEN</h1><div class="tag">CHAPTER ONE · THE FORGOTTEN ESTATE</div><p>A forgotten road leads to a manor that should not exist. The grounds are silent. Every window is watching. Find the entrance — and do not answer if something calls your name.</p><button id="begin" type="button" onclick="window.__beginPressed=true;document.getElementById('start').style.display='none';document.getElementById('controls').style.display='block'">ENTER THE GROUNDS</button></div></div>
+<div id="start"><div class="panel"><h1>THE GATES ARE OPEN</h1><div class="tag">CHAPTER ONE · THE FORGOTTEN ESTATE</div><p>A forgotten road leads to a manor that should not exist. The grounds are silent. Every window is watching. Find the entrance — and do not answer if something calls your name.</p><button id="begin" type="button">ENTER THE GROUNDS</button></div></div>
+<script>
+(function(){
+  function startRequest(e){
+    const b=e.target && e.target.closest ? e.target.closest("#begin") : null;
+    if(!b) return;
+    e.preventDefault();
+    window.__beginPressed=true;
+    b.textContent="OPENING THE GROUNDS…";
+    b.disabled=true;
+    const p=document.querySelector("#start p");
+    if(!window.__gameReady && p) p.textContent="The 3D world is still starting. Please wait a moment…";
+    if(window.__gameReady && window.__showGame) window.__showGame();
+  }
+  document.addEventListener("click",startRequest,true);
+  document.addEventListener("pointerup",startRequest,true);
+  document.addEventListener("touchend",startRequest,{capture:true,passive:false});
+  window.__showGame=function(){document.getElementById("start").style.display="none";document.getElementById("controls").style.display="block";};
+})();
+</script>
 <script type="module">
 let THREE;
 try {
@@ -125,6 +144,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 animate();
 window.__gameReady = true;
+if(window.__beginPressed && window.__showGame) window.__showGame();
 </script>
 <script>
 window.addEventListener("error", function () {
@@ -132,7 +152,7 @@ window.addEventListener("error", function () {
   const p = document.querySelector("#start p");
   if (p) p.textContent = "The game hit a startup error. Please reload the page; if it repeats, tell me this message appeared.";
   const b = document.getElementById("begin");
-  if (b) { b.textContent = "RELOAD GAME"; b.onclick = () => location.reload(); }
+  if (b) { b.disabled=false; b.textContent = "TRY LOADING AGAIN"; b.onclick = () => location.reload(); }
 });
 window.addEventListener("unhandledrejection", function () {
   if (window.__gameReady) return;
@@ -146,6 +166,6 @@ setTimeout(function () {
   const p = document.querySelector("#start p");
   if (p && p.textContent.includes("A forgotten road")) p.textContent = "Still loading the 3D world. If this message does not change, tap RELOAD GAME.";
   const b = document.getElementById("begin");
-  if (b && b.textContent === "ENTER THE GROUNDS") { b.textContent = "RELOAD GAME"; b.onclick = () => location.reload(); }
+  if (b && b.textContent === "ENTER THE GROUNDS") { b.disabled=false; b.textContent = "TRY LOADING AGAIN"; b.onclick = () => location.reload(); }
 }, 15000);
 </script></body></html>
