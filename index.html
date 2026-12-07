@@ -55,7 +55,7 @@ import * as THREE from "three";
 "use strict";
 const $=id=>document.getElementById(id);
 let scene,camera,renderer,started=false,ready=false,yaw=0,pitch=0,moveX=0,moveY=0,sprinting=false,torchOn=true,scanOn=false,ghost=null,ghostLight=null,ghostCaptured=false,breakerOn=false,ledgerFound=false,doorUnlocked=false;
-const player={x:0,y:1.68,z:10.8},held={w:false,a:false,s:false,d:false},targets=[],solids=[];
+const player={x:0,y:1.68,z:25},held={w:false,a:false,s:false,d:false},targets=[],solids=[];
 let lookId=null,lastX=0,lastY=0,stickId=null,toastTimer,clock=new THREE.Clock();
 const toast=t=>{$("toast").textContent=t;$("toast").style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",3300)};
 const mat=(color,rough=.8,metal=0,extra={})=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,...extra});
@@ -70,7 +70,7 @@ function room(){
  // Main foyer: generous walkable footprint with perimeter collision.
  box(scene,0,-.18,-4,30,.35,38,stone,false);
  box(scene,0,8.3,-4,30,.45,38,darkWood);
- wall(-15,4,-4,.6,8.5,38);wall(15,4,-4,.6,8.5,38);wall(0,4,-23,30,8.5,.6);wall(0,4,15,30,8.5,.6);
+ wall(-15,4,-4,.6,8.5,38);wall(15,4,-4,.6,8.5,38);wall(0,4,-23,30,8.5,.6);wall(-9.2,4,15,11.6,8.5,.6);wall(9.2,4,15,11.6,8.5,.6);box(scene,0,7.85,15,6.8,.8,.7,trim,true);
  // Tall entrance arch and the two side wings.
  for(const x of [-10,-5,5,10]){box(scene,x,3.8,-5,.38,7.6,.55,trim,true);cyl(scene,x,7.8,-5,.28,.28,.35,gold,16)}
  box(scene,0,7.6,-5,10,.45,.6,trim);
@@ -88,8 +88,19 @@ function room(){
  // Rugs and worn floor runner.
  const rug=mat(0x3b1716,.98);box(scene,0,.025,3,7,.06,13,rug);
  // Entrance doors.
- const door=box(scene,0,3,14.58,5.8,6,.38,wood,true);box(scene,0,3,14.34,5.4,5.6,.06,darkWood);for(const x of [-2.3,2.3])sphere(scene,x,3,14.05,.12,brass);
+ const door=box(scene,0,3,14.58,5.8,6,.38,wood,false);box(scene,0,3,14.34,5.4,5.6,.06,darkWood);for(const x of [-2.3,2.3])sphere(scene,x,3,14.05,.12,brass);
  target(door,"SEALED FRONT DOORS",()=>toast(doorUnlocked?"The front doors groan open. The road outside is gone.":"The doors are sealed. Find out what happened inside first."));
+  // Exterior arrival court: begin outside, facing the mansion's front doors.
+  const drive=mat(0x292b29,.96),steps=mat(0x55534d,.92);
+  box(scene,0,-.22,21,24,.3,18,drive,false);
+  box(scene,0,-.03,16.8,12,.18,5.2,steps,false);
+  for(let i=0;i<4;i++)box(scene,0,-.12+i*.12,18.8-i*.72,8+i*1.3,.18,.65,steps,false);
+  box(scene,0,7.1,16.5,13,.55,5.8,darkWood);
+  for(const x of [-5.4,5.4]){cyl(scene,x,3.55,17.4,.42,.55,7.1,trim,20);cyl(scene,x,7.15,17.4,.72,.72,.35,gold,20);cyl(scene,x,.12,17.4,.72,.72,.28,trim,20);}
+  for(const x of [-10.5,10.5]){box(scene,x,3.4,15.4,1.1,6.8,.9,stone);box(scene,x,6.95,15.4,1.6,.35,1.2,trim);}
+  for(const x of [-3.2,3.2]){cyl(scene,x,5.8,17.1,.12,.12,.55,brass);sphere(scene,x,6.2,17.1,.2,mat(0xffc98b,.2,0,{emissive:0xffa64d,emissiveIntensity:.8}));}
+  box(scene,0,.02,26,10,.08,8,drive);
+
  // Console table and framed portraits.
  box(scene,-8,.95,7,3.6,.25,1.1,wood);for(const x of [-9.4,-6.6])box(scene,x,.47,7,.18,.9,.18,trim);
  for(const [x,z] of [[-13,-10],[13,-10],[-13,5],[13,5],[-7,-20],[7,-20]]){box(scene,x,4.9,z,.12,2.1,.18,gold);box(scene,x,4.9,z-.12,.08,1.9,.05,darkWood);box(scene,x,5.0,z-.18,.04,1.25,.02,mat(0x343b38,.95))}
@@ -316,14 +327,14 @@ function interact(){if(!started)return;const t=rayTarget();if(t){t.userData.acti
 function finishChapter(){started=false;$("eyebrow").textContent="CHAPTER 01 COMPLETE · FIELD FILE 001";$("desc").textContent="The first entity is contained, but the ledger has revealed something impossible: your name appears in the estate records from twenty-seven years ago. The investigation has only just begun."; $("start").textContent="REPLAY CHAPTER 01";$("splash").style.display="grid";$("meta").innerHTML="<span>01 / 15 COMPLETE</span><span>ASHCROFT ESTATE</span><span>THE SIGNAL CONTINUES</span>";}
 function setupFlashlight(){const spot=new THREE.SpotLight(0xe8f0e8,190,42,Math.PI/6,.52,1.1);spot.position.set(.12,-.08,-.1);camera.add(spot);const aim=new THREE.Object3D();aim.position.set(0,0,-16);camera.add(aim);spot.target=aim;const glow=new THREE.PointLight(0xe2eddd,2.2,4);glow.position.set(.1,-.05,-.35);camera.add(glow);const beam=new THREE.Mesh(new THREE.ConeGeometry(3.4,13,32,1,true),new THREE.MeshBasicMaterial({color:0xdce8df,transparent:true,opacity:.055,side:THREE.DoubleSide,depthWrite:false}));beam.rotation.x=-Math.PI/2;beam.position.set(.12,-.08,-6.7);camera.add(beam);camera.userData.torch=spot;camera.userData.glow=glow;camera.userData.beam=beam;}
 function build(){
- scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,100);camera.position.set(0,1.68,10.8);scene.add(camera);
+ scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,100);camera.position.set(0,1.68,25);scene.add(camera);
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.insertBefore(renderer.domElement,document.body.firstChild);
  scene.add(new THREE.HemisphereLight(0x9da9a5,0x26221e,.68));const moon=new THREE.DirectionalLight(0x8da5a4,.72);moon.position.set(-10,18,8);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.camera.left=-22;moon.shadow.camera.right=22;moon.shadow.camera.top=22;moon.shadow.camera.bottom=-22;scene.add(moon);
  room();addEstateArchitecture();addGrandMansionDetails();setupFlashlight();
  // Floating dust motes catch the light without obscuring the room.
  const n=280,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*28;pos[i*3+1]=Math.random()*7;pos[i*3+2]=(Math.random()-.5)*36-4}
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(pos,3));const dust=new THREE.Points(geo,new THREE.PointsMaterial({color:0xd2c5a6,size:.025,transparent:true,opacity:.5,depthWrite:false}));scene.add(dust);
- $("loading").style.display="none";$("start").disabled=false;$("start").textContent="ENTER ASHCROFT ESTATE";ready=true;
+ $("loading").style.display="none";$("start").disabled=false;$("start").textContent="APPROACH ASHCROFT ESTATE";ready=true;
 }
 function toggleLight(){torchOn=!torchOn;camera.userData.torch.visible=torchOn;camera.userData.glow.visible=torchOn;camera.userData.beam.visible=torchOn;$("light").textContent=torchOn?"🔦 LIGHT ON":"🔦 LIGHT OFF";toast(torchOn?"The flashlight beam cuts through the dust.":"You are left with the estate's weak wall lights.");}
 $("light").addEventListener("click",toggleLight);$("scan").addEventListener("click",scan);$("capture").addEventListener("click",capture);$("interact").addEventListener("click",interact);$("run").addEventListener("pointerdown",e=>{e.preventDefault();sprinting=true});["pointerup","pointercancel","pointerleave"].forEach(ev=>$("run").addEventListener(ev,()=>sprinting=false));
@@ -339,7 +350,7 @@ function update(dt,t){
  if(f||s){const n=Math.hypot(f,s)||1,step=(sprinting?4.2:2.35)*dt,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);let nx=player.x+((fx*f+rx*s)/n)*step,nz=player.z+((fz*f+rz*s)/n)*step;
  // Basic wall and furniture collision, with a small player radius.
  const blocked=(x,z)=>solids.some(c=>Math.abs(x-c.x)<c.hx+.34&&Math.abs(z-c.z)<c.hz+.34);
- if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;player.x=THREE.MathUtils.clamp(player.x,-14,14);player.z=THREE.MathUtils.clamp(player.z,-21,14);}
+ if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;player.x=THREE.MathUtils.clamp(player.x,-14,14);player.z=THREE.MathUtils.clamp(player.z,-21,28);}
  camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;
  const hit=rayTarget();$("prompt").style.display=hit?"block":"none";if(hit)$("prompt").textContent="INTERACT · "+hit.userData.label;
  if(ghost&&!ghostCaptured){ghost.position.x=Math.sin(t*.0008)*.5;ghost.position.y=.12+Math.sin(t*.0016)*.12;ghost.rotation.y=Math.sin(t*.0006)*.18;if(scanOn){ghostLight.intensity=5+Math.sin(t*.006)*1.2;}}
@@ -347,7 +358,7 @@ function update(dt,t){
  if(doorUnlocked&&player.z>13.3&&Math.abs(player.x)<3)finishChapter();
 }
 let previous=performance.now();function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-previous)/1000,.04);previous=now;if(started)update(dt,now);renderer.render(scene,camera)}
-$("start").addEventListener("click",()=>{if(!ready)return;if(doorUnlocked){location.reload();return}started=true;$("splash").style.display="none";toast("The front doors shut behind you. Find the estate ledger.");});
+$("start").addEventListener("click",()=>{if(!ready)return;if(doorUnlocked){location.reload();return}started=true;$("splash").style.display="none";toast("You stand before Ashcroft Estate. The front doors are ahead. Enter and find the estate ledger.");});
 addEventListener("resize",()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 try{build();requestAnimationFrame(loop)}catch(e){console.error(e);$("loading").textContent="THE ESTATE COULD NOT INITIALIZE ON THIS DEVICE";}
 })();
