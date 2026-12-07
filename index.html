@@ -357,7 +357,10 @@ function addExteriorMansion(){
   box(scene,x,.55,15.05,11.5,.8,1.55,shadowStone);
  }
  // Grand central entrance pavilion, deliberately taller than the wings.
- box(scene,0,5.2,16.25,7.7,10.4,1.35,limestone);
+ // Keep the central entrance portal open so the front doors remain visible and reachable.
+ for(const side of [-1,1])box(scene,side*3.38,5.15,16.25,.95,10.3,1.35,limestone);
+ box(scene,0,9.85,16.25,7.7,1.0,1.35,limestone);
+ box(scene,0,10.5,16.25,8.2,.22,1.55,shadowStone);
  box(scene,0,10.25,16.2,9.2,.48,1.8,shadowStone);
  for(const x of [-4.25,4.25]){
   cyl(scene,x,4.25,14.45,.5,.66,8.5,limestone,28);
@@ -383,6 +386,32 @@ function addExteriorMansion(){
   box(scene,x,5.2,15.24,.1,5.55,.22,gold);
   box(scene,x,5.2,15.2,1.1,.1,.24,gold);
  }
+
+ // Upper entrance balcony with stone balustrade and a deep shadowed loggia.
+ box(scene,0,8.05,14.0,7.9,.32,2.1,shadowStone);
+ box(scene,0,8.24,13.08,7.9,.18,.18,trim);
+ for(let i=0;i<=18;i++){
+  const x=-3.75+i*.416;
+  cyl(scene,x,8.58,13.12,.065,.08,.62,limestone,10);
+ }
+ box(scene,0,8.92,13.12,8.0,.22,.25,trim);
+ // Tall arched-looking entrance glazing above the doors.
+ box(scene,0,7.0,15.28,3.5,2.2,.14,windowGlass);
+ for(const x of [-1.8,0,1.8])box(scene,x,7.0,15.16,.1,2.2,.24,gold);
+ box(scene,0,8.1,15.16,3.65,.12,.25,gold);
+ // Stone steps flare outward at the foot of the portico.
+ for(let i=0;i<5;i++){
+  const width=7.2+i*1.25;
+  box(scene,0,-.05+i*.13,17.0+i*.68,width,.22,.72,pathStone);
+ }
+ // Carved stone urns mark the base of the stairs.
+ for(const x of [-6.3,6.3]){
+  box(scene,x,.38,19.0,.95,.5,.95,shadowStone);
+  cyl(scene,x,1.0,19.0,.5,.36,.75,limestone,18);
+  cyl(scene,x,1.43,19.0,.62,.62,.16,trim,18);
+  sphere(scene,x,1.75,19.0,.28,ivy);
+ }
+
  // Forecourt: broad stone path, cracked slabs, hedges, iron fencing and lanterns.
  for(let i=0;i<7;i++)box(scene,0,-.025,22.5+i*2.2,8.5,.08,1.75,pathStone);
  for(const side of [-1,1]){
