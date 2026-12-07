@@ -1,94 +1,89 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#080d13">
-<title>EXCAPE FROM THE NIGHTMARE FORGE</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#090f16"><title>EXCAPE FROM THE NIGHTMARE FORGE</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d13;color:#f0e5d0;font-family:Georgia,serif}#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}#top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.plaque{background:#101923d9;border:1px solid #b99a6888;padding:9px 12px;box-shadow:0 5px 24px #0008}#brand{font-size:14px;letter-spacing:.18em;color:#e8d5ae}#objective,#status{font:12px/1.5 system-ui;color:#d5c9b5}#status{text-align:right}#bottom{display:flex;align-items:end;justify-content:space-between;gap:12px}#stick{width:112px;height:112px;border:1px solid #d4bd8d99;border-radius:50%;background:#17212a99;position:relative;pointer-events:auto;touch-action:none}#nub{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:#d0b98b99;border:1px solid #f2dfb7}#hint{font:12px system-ui;background:#101923c9;padding:9px 12px;max-width:48%;color:#eadfc9}.actions{display:flex;gap:8px;pointer-events:auto}.action{width:58px;height:58px;border-radius:50%;border:1px solid #c2a16a;background:#17212ae8;color:#f4e7ce;font:10px system-ui;touch-action: manipulation}.action:active{background:#806743}#overlay{position:fixed;inset:0;z-index:4;display:grid;place-items:center;padding:20px;background:linear-gradient(#050a10a8,#050a10e8),radial-gradient(ellipse at 50% 40%,#31404a,#080d13)}#panel{max-width:560px;width:100%;text-align:center;padding:30px 24px;background:#101923f2;border:1px solid #b99a6888;box-shadow:0 20px 80px #000c}h1{font-size:clamp(28px,7vw,48px);line-height:1.05;letter-spacing:.07em;color:#efdfc0;margin:0 0 12px}.tag{font:italic 13px system-ui;letter-spacing:.1em;color:#c1a77b;margin:14px 0 20px}p{font:14px/1.6 system-ui;color:#d2d1cb}#start{margin-top:14px;padding:14px 30px;border:1px solid #d7b77c;background:#806744;color:#fff1d6;font-weight:bold;letter-spacing:.14em}#help{font:11px system-ui;color:#aeb1b0;margin-top:14px}@media(max-width:430px){#bottom{gap:5px}#stick{width:100px;height:100px}#nub{left:28px;top:28px}#hint{font-size:10px;max-width:40%}.action{width:50px;height:50px;font-size:9px}.actions{gap:5px}}
-</style>
-</head>
-<body>
-<canvas id="scene"></canvas>
-<div id="hud">
- <div id="top"><div class="plaque"><div id="brand">ASHCROFT ESTATE</div><div id="objective">Approach the gates. The manor is waiting.</div></div><div class="plaque" id="status">CHAPTER I · THE FORGOTTEN ESTATE<br>EXTERIOR GROUNDS</div></div>
- <div id="bottom"><div id="stick"><div id="nub"></div></div><div id="hint">Explore the grounds. Drag the view to look around.</div><div class="actions"><button class="action" id="light">FLASH<br>LIGHT</button><button class="action" id="run">SPRINT</button></div></div>
-</div>
-<div id="overlay"><div id="panel"><h1>EXCAPE FROM<br>THE NIGHTMARE FORGE</h1><div class="tag">RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</div><p>ASHCROFT ESTATE — CHAPTER ONE<br><br>A vast old manor stands beyond the iron gates. Walk the grounds and take in the estate before you decide to enter.</p><button id="start">APPROACH THE ESTATE</button><div id="help">Mobile: joystick to walk · drag screen to look · Desktop: WASD to move, mouse drag to look</div></div></div>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090f16;color:#eee2c9;font-family:Georgia,serif}#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}.panel{background:#0b121bd9;border:1px solid #b69a6b88;box-shadow:0 5px 25px #0008;padding:9px 12px}#top{display:flex;justify-content:space-between;gap:8px}#brand{font-size:13px;letter-spacing:.2em;color:#e7d3a9}#objective,#chapter{font:11px/1.5 system-ui;color:#d0c6b6}#chapter{text-align:right}#bottom{display:flex;align-items:end;justify-content:space-between;gap:8px}#stick{width:108px;height:108px;border:1px solid #cbb58caa;border-radius:50%;background:#17202caa;position:relative;pointer-events:auto;touch-action:none;flex:none}#nub{position:absolute;left:32px;top:32px;width:42px;height:42px;border-radius:50%;background:#d2bd92aa;border:1px solid #f1dfbd}#hint{font:11px/1.4 system-ui;color:#eee0c6;background:#0b121bd9;padding:9px 10px;max-width:42%}.actions{display:flex;gap:6px;pointer-events:auto}.action{width:54px;height:54px;border-radius:50%;border:1px solid #c5a66f;background:#111c29ed;color:#f5e9d0;font:9px system-ui;touch-action:manipulation}.action:active{background:#826b47}@media(max-width:420px){#stick{width:96px;height:96px}#nub{left:27px;top:27px}#hint{font-size:10px;max-width:39%}.action{width:49px;height:49px}}#overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 42%,#293b49cc,#050a11f5)}#intro{width:min(560px,100%);padding:30px 24px;text-align:center;background:#0b121bf2;border:1px solid #b89b6c;box-shadow:0 25px 90px #000d}h1{font-size:clamp(28px,7vw,48px);line-height:1.02;letter-spacing:.07em;margin:0;color:#f0e1c4}.tag{font:italic 12px system-ui;letter-spacing:.1em;color:#c5a978;margin:15px 0 18px}p{font:13px/1.6 system-ui;color:#d4d1c8}#start{margin-top:12px;padding:14px 25px;background:#79613f;color:#fff0d5;border:1px solid #ddc18d;letter-spacing:.14em;font-weight:bold}#help{font:10px/1.5 system-ui;color:#aeb8be;margin-top:14px}
+</style></head><body>
+<canvas id="scene"></canvas><div id="hud"><div id="top"><div class="panel"><div id="brand">ASHCROFT ESTATE</div><div id="objective">The gates stand between you and the manor.</div></div><div class="panel" id="chapter">CHAPTER I · THE FORGOTTEN ESTATE<br>THE OUTER GROUNDS</div></div><div id="bottom"><div id="stick"><div id="nub"></div></div><div id="hint">The manor is ahead. Use the stick to walk and drag the view to look.</div><div class="actions"><button class="action" id="flash">FLASH<br>LIGHT</button><button class="action" id="sprint">SPRINT</button></div></div></div>
+<div id="overlay"><div id="intro"><h1>EXCAPE FROM<br>THE NIGHTMARE FORGE</h1><div class="tag">RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</div><p>ASHCROFT ESTATE<br><br>A forgotten gothic manor rises beyond the iron gates. Its towers have watched the valley for centuries. Tonight, one of its windows is lit.</p><button id="start">ENTER THE GROUNDS</button><div id="help">MOBILE: joystick to move · drag the open screen to look<br>DESKTOP: WASD to move · mouse drag to look</div></div></div>
 <script>
 (()=>{'use strict';
 const canvas=document.getElementById('scene'),gl=canvas.getContext('webgl',{antialias:true,alpha:false});
-const overlay=document.getElementById('overlay'),start=document.getElementById('start'),stick=document.getElementById('stick'),nub=document.getElementById('nub'),hint=document.getElementById('hint');
-if(!gl){hint.textContent='This browser does not support WebGL.';return;}
-const vs='attribute vec3 p;attribute vec3 c;uniform mat4 mvp;varying vec3 col;void main(){gl_Position=mvp*vec4(p,1.0);col=c;}';
-const fs='precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1.0);}';
-function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
-const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));gl.useProgram(program);
-const locP=gl.getAttribLocation(program,'p'),locC=gl.getAttribLocation(program,'c'),locM=gl.getUniformLocation(program,'mvp');
-let verts=[];
-const palette={stone:[.39,.39,.36],light:[.57,.54,.46],roof:[.13,.16,.19],roof2:[.20,.22,.23],glass:[.13,.28,.34],gold:[.72,.56,.31],wood:[.24,.15,.10],dark:[.08,.09,.10],grass:[.10,.16,.13],path:[.30,.29,.26],warm:[.88,.62,.28]};
-function tri(a,b,c,col){for(const v of [a,b,c])verts.push(...v,...col)}
-function quad(a,b,c,d,col){tri(a,b,c,col);tri(a,c,d,col)}
-function box(x,y,z,w,h,d,col){let x0=x-w/2,x1=x+w/2,y0=y,y1=y+h,z0=z-d/2,z1=z+d/2;let k=palette[col]||col;quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],k);quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],k.map(v=>v*.72));quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],k.map(v=>v*.8));quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],k.map(v=>v*.9));quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],k.map(v=>v*1.12));quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],k.map(v=>v*.6))}
-function roof(x,z,w,d,yBase,yPeak,col){const x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2,k=palette[col]||col;quad([x0,yBase,z1],[x1,yBase,z1],[x,yPeak,z1], [x0,yBase,z1],k);tri([x1,yBase,z1],[x1,yBase,z1],[x,yPeak,z1],k);quad([x1,yBase,z0],[x0,yBase,z0],[x,yPeak,z0],[x1,yBase,z0],k.map(v=>v*.82));quad([x0,yBase,z0],[x0,yBase,z1],[x,yPeak,z], [x0,yBase,z0],k)}
-function prismRoof(x,z,w,d,y,peak,col){const x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2,k=palette[col];tri([x0,y,z0],[x1,y,z0],[x,y+peak,z0],k);tri([x1,y,z1],[x0,y,z1],[x,y+peak,z1],k.map(v=>v*.85));quad([x0,y,z0],[x0,y,z1],[x,y+peak,z1],[x,y+peak,z0],k.map(v=>v*.72));quad([x1,y,z1],[x1,y,z0],[x,y+peak,z0],[x,y+peak,z1],k.map(v=>v*.92));quad([x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],k.map(v=>v*.6))}
-function cylinder(x,y,z,r,h,col,n=10){const k=palette[col];for(let i=0;i<n;i++){let a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;tri([x,y,z],[x+Math.cos(a)*r,y,z+Math.sin(a)*r],[x+Math.cos(b)*r,y,z+Math.sin(b)*r],k);quad([x+Math.cos(a)*r,y,z+Math.sin(a)*r],[x+Math.cos(b)*r,y,z+Math.sin(b)*r],[x+Math.cos(b)*r,y+h,z+Math.sin(b)*r],[x+Math.cos(a)*r,y+h,z+Math.sin(a)*r],k.map(v=>v*.78))}}
-function cone(x,y,z,r,h,col,n=12){const k=palette[col];for(let i=0;i<n;i++){let a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;tri([x+Math.cos(a)*r,y,z+Math.sin(a)*r],[x+Math.cos(b)*r,y,z+Math.sin(b)*r],[x,y+h,z],k)}}
-function build(){
- verts=[];
- // broad estate grounds and approach
- box(0,-.7,-35,260,1.2,250,'grass');box(0,-.05,36,16,.2,105,'path');
- for(let side of [-1,1]){for(let z=5;z<88;z+=12){box(side*11,.5,z,.55,1.5,.55,'gold');box(side*11,2,z,.35,.4,.35,'light')}}
- // huge main manor mass, three wings
- box(0,0,-30,76,24,24,'stone');box(-43,0,-28,22,18,30,'light');box(43,0,-28,22,18,30,'light');
- box(0,24,-30,34,12,25,'light');box(-43,18,-28,16,8,23,'stone');box(43,18,-28,16,8,23,'stone');
- // roofs over all wings
- prismRoof(0,-30,82,30,24,17,'roof');prismRoof(-43,-28,26,36,18,13,'roof2');prismRoof(43,-28,26,36,18,13,'roof2');prismRoof(0,-30,39,29,36,13,'roof2');
- // central tower and tall roof
- box(0,0,-16,22,47,22,'light');box(0,47,-16,25,3,25,'gold');prismRoof(0,-16,29,29,50,20,'roof');
- // flanking towers, tall turrets
- for(const x of [-52,-34,34,52]){cylinder(x,0,-17,5,31,'light',12);box(x,31,-17,11,2,11,'gold');cone(x,33,-17,7,18,'roof',12);box(x,12,-11,1.1,10,.4,'gold')}
- // front gables and dormers
- for(const x of [-28,-14,14,28]){box(x,16,-17,10,12,2,'stone');prismRoof(x,-17,13,9,28,9,'roof2')}
- // grand entrance portico, pediment, columns and stairs
- box(0,0,-1,25,2,15,'light');box(0,2,-2,25,18,4,'stone');prismRoof(0,-2,29,8,20,9,'roof2');
- for(const x of [-10,-5,5,10]){cylinder(x,2,4,0.65,16,'light',12);box(x,18,4,1.8,1,1.8,'gold')}
- box(0,0,8,30,.8,8,'light');box(0,-.25,13,36,.5,5,'stone');box(0,-.5,17,42,.5,5,'light');
- // rows of tall glowing windows on front facade
- for(const y of [4,12,21])for(let x=-34;x<=34;x+=8){box(x,y,-17.7,3.1,6,0.6,'gold');box(x,y+.3,-17.35,2.35,5.2,.25,'glass');box(x,y+.3,-17.1,.18,5.2,.15,'gold');box(x,y+2.8,-17.1,2.4,.18,.15,'gold')}
- // tower windows
- for(const x of [-52,-34,34,52])for(const y of [5,16,25]){box(x,y,-11.9,1.8,4,.3,'gold');box(x,y+.2,-11.7,1.25,3.4,.2,'glass')}
- // balcony rails
- for(const x of [-23,23]){box(x,14,-14,15,.35,3,'gold');for(let i=-7;i<=7;i+=2)box(x+i,12.5,-14,.18,3,.18,'gold')}
- // roofline ridge caps and chimneys
- for(const x of [-24,0,24]){box(x,39,-30,2,8,3,'stone');box(x,47,-30,3,1,4,'gold')}
- // fences and gate pillars in foreground
- for(let side of [-1,1]){for(let x=side*15;x*side<side*92;x+=side*5){box(x,0,22,.35,3,.35,'dark');cone(x,3,22,.35,.8,'gold',6)}box(side*94,0,22,3,7,3,'light');box(side*94,7,22,4,1,4,'gold')}
- box(0,0,22,30,4,.7,'dark');for(let x=-14;x<=14;x+=3)box(x,0,22,.25,4,.25,'gold');
- // trees framing estate
- for(const side of [-1,1])for(let i=0;i<7;i++){let x=side*(65+i*9),z=8-i*17;cylinder(x,0,z,1.2,9,'wood',8);cone(x,7,z,6,13,'grass',9);cone(x,13,z,4.5,11,'grass',9)}
- // moon and distant mountain silhouettes
- box(0,-1,-150,280,2,2,'dark');
- const data=new Float32Array(verts);const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
- gl.enableVertexAttribArray(locP);gl.vertexAttribPointer(locP,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(locC);gl.vertexAttribPointer(locC,3,gl.FLOAT,false,24,12);window.sceneBuffer=buf;window.vertexCount=data.length/6;
+const $=id=>document.getElementById(id),overlay=$('overlay'),stick=$('stick'),nub=$('nub'),hint=$('hint');
+if(!gl){hint.textContent='WebGL is unavailable in this browser.';return;}
+const vertex='attribute vec3 aPos;attribute vec3 aCol;uniform mat4 uMvp;uniform mat4 uModelView;varying vec3 vCol;varying float vDepth;void main(){vec4 v=uModelView*vec4(aPos,1.0);gl_Position=uMvp*vec4(aPos,1.0);vCol=aCol;vDepth=-v.z;}';
+const fragment='precision mediump float;varying vec3 vCol;varying float vDepth;void main(){float fog=smoothstep(90.0,260.0,vDepth);vec3 night=vec3(0.035,0.055,0.078);vec3 lit=vCol*(0.78+0.22*max(vCol.r, max(vCol.g,vCol.b)));gl_FragColor=vec4(mix(lit,night,fog),1.0);}';
+function compile(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+const prog=gl.createProgram();gl.attachShader(prog,compile(gl.VERTEX_SHADER,vertex));gl.attachShader(prog,compile(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
+const ap=gl.getAttribLocation(prog,'aPos'),ac=gl.getAttribLocation(prog,'aCol'),um=gl.getUniformLocation(prog,'uMvp'),uv=gl.getUniformLocation(prog,'uModelView');
+const C={stone:[.39,.39,.37],pale:[.56,.53,.46],trim:[.68,.57,.39],roof:[.105,.135,.17],roof2:[.16,.18,.20],glass:[.075,.22,.29],glow:[.95,.57,.22],dark:[.045,.06,.075],grass:[.075,.13,.105],tree:[.10,.17,.14],wood:[.20,.12,.085],path:[.24,.23,.21],moon:[.65,.68,.69]};
+let data=[];
+function face(a,b,c,d,col,shade=1){let k=typeof col==='string'?C[col]:col;k=k.map(v=>Math.min(1,v*shade));data.push(...a,...k,...b,...k,...c,...k,...a,...k,...c,...k,...d,...k)}
+function tri(a,b,c,col,shade=1){face(a,b,c,c,col,shade)}
+function cube(x,y,z,w,h,d,col){let x0=x-w/2,x1=x+w/2,y0=y,y1=y+h,z0=z-d/2,z1=z+d/2;face([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],col,1);face([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],col,.68);face([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],col,.78);face([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],col,.86);face([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],col,1.18);face([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],col,.55)}
+function pyramidRoof(x,z,w,d,y,peak,col){let x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2,p=[x,y+peak,z];tri([x0,y,z1],[x1,y,z1],p,col,1);tri([x1,y,z0],[x0,y,z0],p,col,.82);tri([x0,y,z0],[x0,y,z1],p,col,.72);tri([x1,y,z1],[x1,y,z0],p,col,.9);face([x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],col,.55)}
+function cylinder(x,y,z,r,h,col,n=12){for(let i=0;i<n;i++){let a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n,A=[x+Math.cos(a)*r,y,z+Math.sin(a)*r],B=[x+Math.cos(b)*r,y,z+Math.sin(b)*r],T=[x+Math.cos(b)*r,y+h,z+Math.sin(b)*r],U=[x+Math.cos(a)*r,y+h,z+Math.sin(a)*r];tri([x,y,z],A,B,col,.65);face(A,B,T,U,col,.82)}}
+function cone(x,y,z,r,h,col,n=12){for(let i=0;i<n;i++){let a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;tri([x+Math.cos(a)*r,y,z+Math.sin(a)*r],[x+Math.cos(b)*r,y,z+Math.sin(b)*r],[x,y+h,z],col,.85)}}
+function sphere(x,y,z,r,col){let lat=9,lon=16;for(let i=0;i<lat;i++){let p1=-Math.PI/2+i*Math.PI/lat,p2=-Math.PI/2+(i+1)*Math.PI/lat;for(let j=0;j<lon;j++){let t1=j*2*Math.PI/lon,t2=(j+1)*2*Math.PI/lon;let v=(p,t)=>[x+r*Math.cos(p)*Math.cos(t),y+r*Math.sin(p),z+r*Math.cos(p)*Math.sin(t)];face(v(p1,t1),v(p1,t2),v(p2,t2),v(p2,t1),col,.95)}}}
+function buildEstate(){
+data=[];
+cube(0,-1,-36,300,2,300,'grass');cube(0,-.02,48,18,.18,120,'path');cube(0,.02,-22,20,.12,22,'path');
+// distant ridge and moon
+for(let i=0;i<13;i++){let x=-150+i*25,h=18+(i%4)*7;cone(x,-1,-160,28,h,'dark',5)}
+sphere(82,67,-145,13,'moon');
+// huge gothic manor, layered wings and central keep
+cube(0,0,-42,90,29,30,'stone');
+cube(-51,0,-39,24,22,38,'pale');cube(51,0,-39,24,22,38,'pale');
+cube(-25,0,-24,28,20,25,'stone');cube(25,0,-24,28,20,25,'stone');
+cube(0,29,-42,44,14,29,'pale');
+cube(0,0,-23,26,54,25,'stone');cube(0,54,-23,30,3,29,'trim');
+pyramidRoof(0,-23,34,33,57,25,'roof');
+// roof masses
+pyramidRoof(0,-42,96,36,29,20,'roof2');pyramidRoof(-51,-39,31,43,22,17,'roof');pyramidRoof(51,-39,31,43,22,17,'roof');
+pyramidRoof(-25,-24,34,29,20,14,'roof2');pyramidRoof(25,-24,34,29,20,14,'roof2');pyramidRoof(0,-42,48,33,43,16,'roof');
+// four round towers, corner turrets and spires
+for(const x of [-57,-39,39,57]){cylinder(x,0,-25,6.2,37,'pale',16);cube(x,37,-25,13,2,13,'trim');cone(x,39,-25,8.5,24,'roof',16);cube(x,14,-18.7,1.2,12,.35,'trim')}
+for(const x of [-36,36]){cylinder(x,0,-59,4.6,34,'stone',14);cube(x,34,-59,10,2,10,'trim');cone(x,36,-59,7,20,'roof2',14)}
+// central grand entrance and high arched portal
+cube(0,0,-4,31,23,8,'pale');cube(0,23,-4,34,3,10,'trim');pyramidRoof(0,-4,39,13,26,12,'roof');
+for(const x of [-12,-7,7,12]){cylinder(x,2,2,0.8,19,'trim',12);cube(x,20,2,2,1.2,2,'pale')}
+cube(0,0,3,20,.8,9,'trim');cube(0,-.2,8,28,.55,5,'pale');cube(0,-.5,13,36,.55,5,'stone');cube(0,-.8,18,44,.55,5,'pale');
+// windows, deep surrounds, mullions and warm glass across every facade
+for(let row=0;row<3;row++){let y=[5,14,23][row];for(let x=-39;x<=39;x+=9){if(Math.abs(x)<8&&row===0)continue;cube(x,y,-26.65,3.9,6.7,.9,'trim');cube(x,y+.15,-26.12,2.8,5.5,.25,'glass');cube(x,y+.1,-25.94,.18,5.4,.14,'glow');cube(x,y+.1,-25.94,2.8,.16,.14,'glow');cube(x,y+2.7,-25.94,2.8,.16,.14,'glow')}}
+for(const side of [-1,1])for(let row=0;row<2;row++)for(let z=-54;z<=-28;z+=9){let x=side*63;cube(x,6+row*10,z, .7,5.6,3.1,'trim');cube(x+side*.42,6.1+row*10,z, .25,4.5,2.25,'glass')}
+for(let y= [8,19,30],i=0;i<3;i++){let yy=[8,19,30][i];cube(0,yy,-10,4,7,.7,'trim');cube(0,yy+.2,-9.55,2.8,5.8,.2,'glow')}
+// tall narrow tower windows
+for(const y of [8,20,33,45]){cube(0,y,-10.1,4,7,.5,'trim');cube(0,y+.2,-9.8,2.6,5.7,.2,'glass');cube(0,y+.2,-9.65,.15,5.6,.1,'glow')}
+// balcony terraces and balustrades
+for(const x of [-27,27]){cube(x,16,-19,17,.6,5,'trim');for(let i=-8;i<=8;i+=2)cube(x+i,13,-19,.2,3,.2,'trim');cube(x,18,-19,18,.5,1,'pale')}
+// roof dormers, attic windows, chimney stacks, ornate finials
+for(const x of [-32,-16,16,32]){cube(x,26,-25,7,7,2,'stone');pyramidRoof(x,-25,9,6,33,7,'roof');cube(x,28,-23.8,2.4,3,.3,'glow')}
+for(const x of [-30,0,30]){cube(x,43,-42,3,10,4,'stone');cube(x,53,-42,4,1,5,'trim');cone(x,54,-42,1.3,4,'trim',8)}
+// grand forecourt lamp posts
+for(const x of [-15,15]){cube(x,0,22,1.2,8,1.2,'dark');sphere(x,9,22,1.5,'glow')}
+// perimeter stone walls, gate piers and monumental iron gates
+for(const side of [-1,1]){cube(side*91,0,24,3,8,4,'pale');cube(side*91,8,24,4,1.5,5,'trim');for(let x=side*17;Math.abs(x)<90;x+=side*5){cube(x,0,24,.35,4,.35,'dark');cone(x,4,24,.45,1,'trim',6)}cube(side*54,0,24,76,1,1,'stone')}
+cube(0,0,24,31,5,.7,'dark');for(let x=-15;x<=15;x+=2.5){cube(x,0,24,.22,5,.25,'trim');cone(x,5,24,.35,.8,'trim',5)}
+// forest edge: trunks with layered irregular canopies
+for(const side of [-1,1])for(let i=0;i<9;i++){let x=side*(78+i*8),z=36-i*19,h=11+(i%3)*2;cylinder(x,0,z,1.1,h,'wood',8);cone(x,h-1,z,7,12,'tree',9);cone(x,h+5,z,5.5,11,'grass',9)}
+// scattered gravestones and old estate markers
+for(const x of [-23,-18,18,23]){cube(x,0,34,1.8,2.5,.7,'stone');cube(x,2.5,34,2.2,.35,.8,'trim')}
 }
-build();
-function perspective(fovy,aspect,near,far){let f=1/Math.tan(fovy/2),nf=1/(near-far);return [f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0]}
-function lookAt(eye,center,up){let z=norm(sub(eye,center)),x=norm(cross(up,z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]}
-function norm(v){let l=Math.hypot(...v)||1;return v.map(x=>x/l)}function sub(a,b){return a.map((x,i)=>x-b[i])}function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}function dot(a,b){return a.reduce((s,x,i)=>s+x*b[i],0)}
-function mul(a,b){let o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
-let w=innerWidth,h=innerHeight;function resize(){w=innerWidth;h=innerHeight;let d=Math.min(devicePixelRatio||1,1.8);canvas.width=Math.floor(w*d);canvas.height=Math.floor(h*d);gl.viewport(0,0,canvas.width,canvas.height)}addEventListener('resize',resize);resize();
-let player={x:0,y:5,z:85,yaw:0,pitch:-.08},joy={x:0,y:0},keys={},running=false,flash=false,started=false,drag=false,last={x:0,y:0};
-function render(){gl.clearColor(.035,.055,.075,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);let dir=[Math.sin(player.yaw)*Math.cos(player.pitch),Math.sin(player.pitch),-Math.cos(player.yaw)*Math.cos(player.pitch)];let view=lookAt([player.x,player.y,player.z],[player.x+dir[0],player.y+dir[1],player.z+dir[2]],[0,1,0]);let proj=perspective(Math.PI/3,w/h,.1,450);gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,window.sceneBuffer);gl.vertexAttribPointer(locP,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(locC,3,gl.FLOAT,false,24,12);gl.uniformMatrix4fv(locM,false,new Float32Array(mul(proj,view)));gl.drawArrays(gl.TRIANGLES,0,window.vertexCount)}
-function tick(){if(started){let x=joy.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),z=joy.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);let m=Math.hypot(x,z);if(m>1){x/=m;z/=m}let sp=running||keys.shift?32:19;player.x+=(x*Math.cos(player.yaw)+z*Math.sin(player.yaw))*sp/60;player.z+=(-z*Math.cos(player.yaw)+x*Math.sin(player.yaw))*sp/60;player.x=Math.max(-105,Math.min(105,player.x));player.z=Math.max(-10,Math.min(135,player.z))}render();requestAnimationFrame(tick)}
-start.addEventListener('click',()=>{started=true;overlay.style.display='none';hint.textContent='The entire estate is ahead. Walk closer or look around.';});
-function setJoy(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),lim=r.width*.34,m=Math.hypot(dx,dy);if(m>lim){dx=dx/m*lim;dy=dy/m*lim}joy.x=dx/lim;joy.y=dy/lim;nub.style.transform='translate('+dx+'px,'+dy+'px)'}
-stick.addEventListener('pointerdown',e=>{e.preventDefault();stick.setPointerCapture(e.pointerId);setJoy(e)});stick.addEventListener('pointermove',e=>{if(stick.hasPointerCapture(e.pointerId))setJoy(e)});function endJoy(){joy={x:0,y:0};nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',endJoy);stick.addEventListener('pointercancel',endJoy);
-canvas.addEventListener('pointerdown',e=>{drag=true;last={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-last.x,dy=e.clientY-last.y;player.yaw-=dx*.004;player.pitch=Math.max(-.65,Math.min(.45,player.pitch-dy*.003));last={x:e.clientX,y:e.clientY}});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Shift')running=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')running=false});
-document.getElementById('run').addEventListener('pointerdown',()=>running=true);['pointerup','pointercancel','pointerleave'].forEach(t=>document.getElementById('run').addEventListener(t,()=>running=false));
-document.getElementById('light').addEventListener('click',()=>{flash=!flash;hint.textContent=flash?'Flashlight enabled.':'Flashlight disabled.'});
-tick();
-})();</script>
-</body></html>
+buildEstate();
+const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(ac);gl.vertexAttribPointer(ac,3,gl.FLOAT,false,24,12);const count=data.length/6;
+function sub(a,b){return a.map((v,i)=>v-b[i])}function dot(a,b){return a.reduce((s,v,i)=>s+v*b[i],0)}function cross(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}function norm(v){let n=Math.hypot(...v)||1;return v.map(x=>x/n)}
+function lookAt(e,c,u){let z=norm(sub(e,c)),x=norm(cross(u,z)),y=cross(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]}
+function perspective(f,a,n,f2){let q=1/Math.tan(f/2),nf=1/(n-f2);return[q/a,0,0,0,0,q,0,0,0,0,(f2+n)*nf,-1,0,0,2*f2*n*nf,0]}
+function multiply(a,b){let o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
+let W=innerWidth,H=innerHeight;function resize(){W=innerWidth;H=innerHeight;let d=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.floor(W*d);canvas.height=Math.floor(H*d);gl.viewport(0,0,canvas.width,canvas.height)}addEventListener('resize',resize);resize();
+let player={x:0,y:6,z:112,yaw:0,pitch:-.08},joy={x:0,y:0},keys={},moving=false,sprinting=false,flash=false,drag=false,last={x:0,y:0};
+function frame(){gl.clearColor(.025,.043,.064,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);let d=[Math.sin(player.yaw)*Math.cos(player.pitch),Math.sin(player.pitch),-Math.cos(player.yaw)*Math.cos(player.pitch)],view=lookAt([player.x,player.y,player.z],[player.x+d[0],player.y+d[1],player.z+d[2]],[0,1,0]),proj=perspective(Math.PI/3,W/H,.1,420);gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(ac,3,gl.FLOAT,false,24,12);gl.uniformMatrix4fv(um,false,new Float32Array(multiply(proj,view)));gl.uniformMatrix4fv(uv,false,new Float32Array(view));gl.drawArrays(gl.TRIANGLES,0,count)}
+function loop(){if(moving){let x=joy.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),z=joy.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),m=Math.hypot(x,z);if(m>1){x/=m;z/=m}let speed=sprinting||keys.shift?30:17;player.x+=(x*Math.cos(player.yaw)+z*Math.sin(player.yaw))*speed/60;player.z+=(-z*Math.cos(player.yaw)+x*Math.sin(player.yaw))*speed/60;player.x=Math.max(-115,Math.min(115,player.x));player.z=Math.max(8,Math.min(145,player.z))}frame();requestAnimationFrame(loop)}
+$('start').addEventListener('click',()=>{moving=true;overlay.style.display='none';hint.textContent='Walk toward the monumental gates. The manor fills the skyline.'});
+function joyAt(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,lim=r.width*.34,m=Math.hypot(dx,dy);if(m>lim){dx=dx/m*lim;dy=dy/m*lim}joy={x:dx/lim,y:dy/lim};nub.style.transform='translate('+dx+'px,'+dy+'px)'}
+stick.addEventListener('pointerdown',e=>{e.preventDefault();stick.setPointerCapture(e.pointerId);joyAt(e)});stick.addEventListener('pointermove',e=>{if(stick.hasPointerCapture(e.pointerId))joyAt(e)});function release(){joy={x:0,y:0};nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
+canvas.addEventListener('pointerdown',e=>{drag=true;last={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-last.x,dy=e.clientY-last.y;player.yaw-=dx*.004;player.pitch=Math.max(-.55,Math.min(.4,player.pitch-dy*.003));last={x:e.clientX,y:e.clientY}});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Shift')sprinting=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')sprinting=false});
+const sprint=$('sprint');sprint.addEventListener('pointerdown',()=>sprinting=true);['pointerup','pointercancel','pointerleave'].forEach(t=>sprint.addEventListener(t,()=>sprinting=false));
+$('flash').addEventListener('click',()=>{flash=!flash;hint.textContent=flash?'Flashlight switched on.':'Flashlight switched off.'});
+loop();
+})();</script></body></html>
