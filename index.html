@@ -1,104 +1,62 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#080b0d">
-<title>EXCAPE FROM THE NIGHTMARE FORGE</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101316"><title>EXCAPE FROM THE NIGHTMARE FORGE</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0d;color:#eee;font-family:Georgia,serif;touch-action:none}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-#title{position:fixed;z-index:2;top:16px;left:0;right:0;text-align:center;text-shadow:0 2px 14px #000;pointer-events:none}#title strong{display:block;font-weight:normal;font-size:clamp(15px,3vw,24px);letter-spacing:.2em}#title span{display:block;margin-top:6px;color:#c9ad7e;font:9px Arial;letter-spacing:.22em}
-#hud{position:fixed;z-index:2;top:18px;left:16px;font:10px Arial;letter-spacing:.12em;text-shadow:0 2px 8px #000;pointer-events:none}#chapter{color:#c9ad7e;margin-bottom:7px}#objective{max-width:210px;line-height:1.5}
-#start{position:fixed;z-index:5;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:linear-gradient(180deg,#05080bdc,#090c10f2)}#start .panel{max-width:540px}#start h1{font-weight:normal;font-size:clamp(27px,6vw,48px);letter-spacing:.13em;margin:0 0 14px}#start .tag{font:10px Arial;letter-spacing:.22em;color:#c9ad7e;margin-bottom:25px}#start p{font:14px/1.7 Arial;color:#d0ccc4;margin:0 auto 24px;max-width:440px}
-button{color:#f2e8d7;background:#181b1d;border:1px solid #b69a6b;padding:13px 18px;font:11px Arial;letter-spacing:.15em;touch-action:manipulation;cursor:pointer}button:active{background:#57462f}
-#controls{display:none;position:fixed;z-index:3;inset:0;pointer-events:none}#stick{position:absolute;left:20px;bottom:22px;width:118px;height:118px;border:1px solid #d3bd9266;border-radius:50%;background:#0b101566;pointer-events:auto}#nub{position:absolute;left:35px;top:35px;width:46px;height:46px;border:1px solid #d3bd92aa;border-radius:50%;background:#d3bd9233}
-#actions{position:absolute;right:14px;bottom:20px;display:grid;grid-template-columns:repeat(2,76px);gap:8px;pointer-events:auto}#actions button{padding:12px 3px;min-height:43px;font-size:9px;letter-spacing:.07em;background:#0a0d10c9;border-color:#b69a6b88}
-#hint{position:fixed;z-index:2;bottom:16px;left:50%;transform:translateX(-50%);font:9px Arial;letter-spacing:.14em;color:#ddd0b8;text-shadow:0 2px 8px #000;pointer-events:none;white-space:nowrap}
-#toast{display:none;position:fixed;z-index:4;bottom:23%;left:50%;transform:translateX(-50%);padding:10px 14px;background:#090d12e8;border:1px solid #a58c65;color:#ead9b9;font:10px Arial;letter-spacing:.1em;text-align:center;max-width:85vw}
-@media(min-width:800px){#controls{display:none!important}#hint:after{content:"  ·  WASD MOVE  ·  MOUSE LOOK  ·  F FLASHLIGHT  ·  SHIFT SPRINT"}}
-</style>
-</head>
-<body>
-<canvas id="world"></canvas>
-<div id="title"><strong>EXCAPE FROM THE NIGHTMARE FORGE</strong><span>RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</span></div>
-<div id="hud"><div id="chapter">CHAPTER 01 · THE FORGOTTEN ESTATE</div><div id="objective">Follow the lantern-lit drive to the mansion gates.</div></div>
-<div id="hint">FOLLOW THE LANTERNS</div><div id="toast"></div>
-<div id="start"><div class="panel"><h1>THE GATES ARE OPEN</h1><div class="tag">CHAPTER ONE · ASHCROFT ESTATE</div><p>A forgotten road leads to a mansion that should not exist. Its windows are watching. Find the entrance — and do not answer if something calls your name.</p><button id="begin" type="button">ENTER THE GROUNDS</button></div></div>
-<div id="controls"><div id="stick"><div id="nub"></div></div><div id="actions"><button id="light">FLASHLIGHT · ON</button><button id="sprint">SPRINT</button><button id="inspect">INSPECT</button><button id="sense">SENSE</button></div></div>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101316;color:#eee;font-family:Georgia,serif;touch-action:none}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#brand{position:fixed;z-index:2;top:14px;left:0;right:0;text-align:center;text-shadow:0 2px 12px #000;pointer-events:none}#brand b{font-size:clamp(13px,2.8vw,21px);font-weight:normal;letter-spacing:.16em}#brand small{display:block;margin-top:5px;color:#d0b68a;font:9px Arial;letter-spacing:.2em}
+#hud{position:fixed;z-index:2;left:14px;top:66px;font:10px Arial;letter-spacing:.1em;text-shadow:0 2px 8px #000;pointer-events:none}#hud strong{color:#d7bb8d;display:block;margin-bottom:5px}
+#intro{position:fixed;z-index:5;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:linear-gradient(#0b1115d9,#0a0d10f0)}#intro section{max-width:510px}#intro h1{font-size:clamp(27px,6vw,46px);font-weight:normal;letter-spacing:.12em;margin:0 0 12px}#intro .tag{color:#d1b487;font:10px Arial;letter-spacing:.2em;margin-bottom:22px}#intro p{font:14px/1.65 Arial;color:#d7d3ca;margin:0 auto 22px}button{background:#171d20;color:#f0e4cf;border:1px solid #b69a6b;padding:13px 17px;font:10px Arial;letter-spacing:.13em;touch-action:manipulation}
+#controls{display:none;position:fixed;z-index:3;inset:0;pointer-events:none}#stick{position:absolute;left:18px;bottom:20px;width:116px;height:116px;border:1px solid #d3bd9277;border-radius:50%;background:#10171a66;pointer-events:auto}#nub{position:absolute;left:35px;top:35px;width:44px;height:44px;border:1px solid #d3bd92aa;border-radius:50%;background:#d3bd9233}#buttons{position:absolute;right:12px;bottom:18px;display:grid;grid-template-columns:repeat(2,78px);gap:7px;pointer-events:auto}#buttons button{min-height:42px;padding:8px 2px;font-size:9px;background:#10171ad9;border-color:#b69a6b88}#hint{position:fixed;z-index:2;bottom:14px;left:50%;transform:translateX(-50%);font:9px Arial;letter-spacing:.12em;text-shadow:0 2px 8px #000;white-space:nowrap;pointer-events:none}
+#toast{display:none;position:fixed;z-index:4;left:50%;bottom:22%;transform:translateX(-50%);padding:10px 14px;background:#0b1115eF;border:1px solid #b69a6b;color:#ead9b9;font:10px Arial;letter-spacing:.08em;text-align:center}
+@media(min-width:800px){#controls{display:none!important}#hint:after{content:" · WASD MOVE · MOUSE LOOK · F FLASHLIGHT · SHIFT SPRINT"}}
+</style></head><body>
+<canvas id="scene"></canvas>
+<div id="brand"><b>EXCAPE FROM THE NIGHTMARE FORGE</b><small>RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</small></div>
+<div id="hud"><strong>CHAPTER 01 · ASHCROFT ESTATE</strong><span>Reach the front gates.</span></div>
+<div id="hint">FOLLOW THE LANTERN-LIT DRIVE</div><div id="toast"></div>
+<div id="intro"><section><h1>ASHCROFT ESTATE</h1><div class="tag">CHAPTER ONE · THE FORGOTTEN ESTATE</div><p>A colossal manor waits beyond the iron gates. Its towers rise above the trees, and a single light burns behind the upper windows. Find the entrance. Do not answer the voice.</p><button id="enter">ENTER THE GROUNDS</button></section></div>
+<div id="controls"><div id="stick"><div id="nub"></div></div><div id="buttons"><button id="flash">FLASHLIGHT · ON</button><button id="run">SPRINT</button><button id="inspect">INSPECT</button><button id="listen">LISTEN</button></div></div>
 <script>
-(()=>{
-const canvas=document.getElementById('world'),ctx=canvas.getContext('2d',{alpha:false});
-let W=innerWidth,H=innerHeight,dpr=1,started=false,yaw=0,pitch=0,torch=true,sprint=false,moveX=0,moveY=0,drag=null,lastX=0,lastY=0;
-const player={x:0,z:76};const keys={};
-function resize(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+(()=> {
+const c=document.getElementById('scene'),g=c.getContext('2d');let w=0,h=0,dpr=1,active=false,yaw=0,pitch=0,torch=true,sprinting=false,mx=0,my=0,drag=null,lx=0,ly=0,stickId=null;const keys={};const player={x:0,z:-112};
+function size(){dpr=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;c.style.width=w+'px';c.style.height=h+'px';g.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',size);size();
 const faces=[];
-function poly(points,color){faces.push({points,color,depth:points.reduce((a,p)=>a+p[2],0)/points.length})}
-function quad(a,b,c,d,color){poly([a,b,c,d],color)}
-function cube(x,y,z,w,h,d,colors){
- const x0=x-w/2,x1=x+w/2,y0=y-h/2,y1=y+h/2,z0=z-d/2,z1=z+d/2;
- const v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
- quad(v[0],v[1],v[2],v[3],colors[0]);quad(v[5],v[4],v[7],v[6],colors[1]);quad(v[4],v[0],v[3],v[7],colors[2]);quad(v[1],v[5],v[6],v[2],colors[3]);quad(v[3],v[2],v[6],v[7],colors[4]);quad(v[4],v[5],v[1],v[0],colors[5]);
-}
-const stone=['#625f58','#343638','#514e48','#77736a','#898477','#4c4b46'],pale=['#8a8578','#45494a','#716d64','#a09a8b','#b2aa98','#69665e'],roof=['#34383a','#202629','#292d2f','#414344','#53504a','#292d2f'],trim=['#a08b68','#514632','#887451','#b39a70','#c0a77d','#746448'],glass=['#34434a','#101a20','#27353b','#43565a','#9c7548','#17242a'];
-function tower(x,z,h=27){cube(x,h/2,z,8,h,9,pale);cube(x,h+1,z,8.8,1.4,9.8,trim);cube(x,h+5,z,9,7,10,stone); // steep roof silhouette
- poly([[x-5,h+8,z-5,],[x+5,h+8,z-5],[x,h+20,z-5]],'#282e32');
- poly([[x-5,h+8,z+5],[x+5,h+8,z+5],[x,h+20,z+5]],'#202629');
- cube(x,h+9,z,10,1,11,roof);
- for(let yy=5;yy<h-2;yy+=7)windowUnit(x,yy,z-4.58,1.6,3.2);
-}
-function windowUnit(x,y,z,w,h){cube(x,y,z,w,h,.22,glass);cube(x-w/2-.12,y,z-.08,.18,h+.3,.25,trim);cube(x+w/2+.12,y,z-.08,.18,h+.3,.25,trim);cube(x,y-h/2-.12,z-.08,w+.38,.2,.25,trim);cube(x,y+h/2+.12,z-.08,w+.38,.2,.25,trim);cube(x,y,z-.12,.1,h,.25,trim)}
-// Main mansion massing: wide wings, raised central block, towers, deep entrance.
-cube(0,8,0,38,16,12,pale);cube(-24,6,-1,15,12,14,pale);cube(24,6,-1,15,12,14,pale);
-cube(0,16.3,0,39,1,12,trim);cube(-24,12.3,-1,15.5,.8,14.5,trim);cube(24,12.3,-1,15.5,.8,14.5,trim);
-for(let x of [-31,-17,17,31])tower(x,-1,23);
-cube(0,23,-1,12,12,10,pale);cube(0,29,-1,13,.8,11,trim);
-poly([[-7,29,4],[7,29,4],[0,38,4]],'#393b3a');poly([[-7,29,-6],[7,29,-6],[0,38,-6]],'#272c30');
-cube(0,8,6.2,14,16,1.2,stone);cube(0,3.7,6.9,6.4,7.4,.4,['#211d19','#14191b','#211d19','#302820','#392e24','#211d19']);cube(-1.55,3.7,7.15,3,7,.18,['#30251e','#191715','#28211c','#3b3025','#4b3928','#211b17']);cube(1.55,3.7,7.15,3,7,.18,['#30251e','#191715','#28211c','#3b3025','#4b3928','#211b17']);
-for(let x of [-5.2,-2.7,2.7,5.2])cube(x,7,7.1,.65,14,.8,pale);
-for(let floor=0;floor<3;floor++)for(let x=-13;x<=13;x+=4.3)windowUnit(x,3+floor*4.4,6.08,1.65,2.8);
-for(let side of [-1,1])for(let x=side*24;x*side<32;x+=side*5)windowUnit(x,5,-8.15,1.7,3);
-for(let i=0;i<9;i++)cube(0,.12+i*.18,9+i*.9,15+i*.6,.35,1.05,stone);
-// Gate piers and iron bars.
-for(let x of [-16,16]){cube(x,4,32,5,8,5,pale);cube(x,8.5,32,5.8,1,5.8,trim);poly([[x-3,9,29],[x+3,9,29],[x,14,29]],'#292d30');}
-cube(0,1.7,32,27,.35,.4,roof);for(let x=-13;x<=13;x+=.8){cube(x,2.1,32,.09,4.2,.12,trim);poly([[x-.16,4.2,32],[x+.16,4.2,32],[x,4.65,32]],'#9c8966')}
-for(let side of [-1,1]){cube(side*8,2.5,53,.28,5,.28,roof);cube(side*8,5.2,53,1.1,1.1,1.1,trim)}
-function project(p){
- const dx=p[0]-player.x,dy=p[1]-1.72,dz=p[2]-player.z,cy=Math.cos(yaw),sy=Math.sin(yaw);
- const xx=dx*cy+dz*sy,zz=dx*sy-dz*cy;
- const cp=Math.cos(pitch),sp=Math.sin(pitch),yy=dy*cp-zz*sp,depth=dy*sp+zz*cp;
- if(depth<=.25)return null;
- const focal=Math.min(W,H)*.92;
- return [W/2+xx*focal/depth,H*.48-yy*focal/depth,depth];
-}
-function drawPoly(points,color){const q=points.map(project);if(q.some(p=>!p))return;ctx.beginPath();ctx.moveTo(q[0][0],q[0][1]);for(let i=1;i<q.length;i++)ctx.lineTo(q[i][0],q[i][1]);ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='rgba(10,12,13,.32)';ctx.lineWidth=1;ctx.stroke()}
-function sky(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#101c29');g.addColorStop(.52,'#394047');g.addColorStop(1,'#101514');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);const mx=W*.78,my=H*.19;const rg=ctx.createRadialGradient(mx,my,2,mx,my,Math.min(W,H)*.1);rg.addColorStop(0,'#e1ded0');rg.addColorStop(.25,'#aab2b4');rg.addColorStop(1,'rgba(151,167,173,0)');ctx.fillStyle=rg;ctx.fillRect(mx-Math.min(W,H)*.1,my-Math.min(W,H)*.1,Math.min(W,H)*.2,Math.min(W,H)*.2);
- // silhouette treeline
- ctx.fillStyle='#101b1a';for(let i=0;i<40;i++){let x=(i/39)*W;let h=H*(.08+((i*37)%17)/100);ctx.beginPath();ctx.moveTo(x-18,H*.58);ctx.lineTo(x,H*.58-h);ctx.lineTo(x+20,H*.58);ctx.fill()}
- const grd=ctx.createLinearGradient(0,H*.53,0,H);grd.addColorStop(0,'#323a35');grd.addColorStop(1,'#080e0d');ctx.fillStyle=grd;ctx.fillRect(0,H*.53,W,H*.47);
-}
-function frame(){
- sky();
- // broad approach drive
- const road=[[-8,0,90],[8,0,90],[8,0,9],[-8,0,9]];drawPoly(road,'#4a4b46');
- for(let i=0;i<16;i++){const z=86-i*4.7;drawPoly([[-5,0,z],[5,0,z],[5,0,z-.18],[-5,0,z-.18]],'#68675e')}
- // lantern glow pools and distant estate landscaping
- for(let side of [-1,1])for(let z=18;z<86;z+=17){const p=project([side*8,4,z]);if(p){const r=Math.max(3,Math.min(45,120/p[2]));const gg=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],r);gg.addColorStop(0,'rgba(255,190,112,.34)');gg.addColorStop(1,'rgba(255,190,112,0)');ctx.fillStyle=gg;ctx.fillRect(p[0]-r,p[1]-r,r*2,r*2)}}
- faces.sort((a,b)=>b.depth-a.depth);for(const f of faces)drawPoly(f.points,f.color);
- // atmospheric fog at horizon
- const fog=ctx.createLinearGradient(0,H*.45,0,H*.83);fog.addColorStop(0,'rgba(180,190,190,.16)');fog.addColorStop(1,'rgba(180,190,190,0)');ctx.fillStyle=fog;ctx.fillRect(0,H*.42,W,H*.5);
- if(torch&&started){const g=ctx.createRadialGradient(W/2,H*.63,4,W/2,H*.63,Math.min(W,H)*.42);g.addColorStop(0,'rgba(255,226,177,.10)');g.addColorStop(1,'rgba(255,226,177,0)');ctx.fillStyle=g;ctx.fillRect(0,H*.25,W,H*.75)}
-}
-function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2400)}
-document.getElementById('begin').addEventListener('click',()=>{started=true;document.getElementById('start').style.display='none';document.getElementById('controls').style.display='block';toast('ASHCROFT ESTATE · Follow the lantern-lit drive.')});
-document.getElementById('light').addEventListener('click',()=>{torch=!torch;document.getElementById('light').textContent='FLASHLIGHT · '+(torch?'ON':'OFF');toast(torch?'Flashlight on.':'Flashlight off.')});
-document.getElementById('sprint').addEventListener('pointerdown',()=>sprint=true);['pointerup','pointercancel','pointerleave'].forEach(e=>document.getElementById('sprint').addEventListener(e,()=>sprint=false));
-document.getElementById('inspect').addEventListener('click',()=>toast('The mansion doors are waiting beyond the gates.'));
-document.getElementById('sense').addEventListener('click',()=>toast('A cold presence stirs behind the upper windows.'));
-const stick=document.getElementById('stick'),nub=document.getElementById('nub');let stickId=null;
-stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(e.pointerId);stickMove(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)stickMove(e)});function stickMove(e){const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,d=Math.min(36,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);moveX=Math.cos(a)*d/36;moveY=Math.sin(a)*d/36;nub.style.transform='translate('+Math.cos(a)*d+'px,'+Math.sin(a)*d+'px)'}function stickEnd(){stickId=null;moveX=moveY=0;nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',stickEnd);stick.addEventListener('pointercancel',stickEnd);
-addEventListener('pointerdown',e=>{if(!started||e.target.closest('#controls'))return;drag=e.pointerId;lastX=e.clientX;lastY=e.clientY});addEventListener('pointermove',e=>{if(drag!==e.pointerId)return;yaw-=(e.clientX-lastX)*.004;pitch=Math.max(-.4,Math.min(.35,pitch-(e.clientY-lastY)*.0025));lastX=e.clientX;lastY=e.clientY});addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='f'){torch=!torch;document.getElementById('light').textContent='FLASHLIGHT · '+(torch?'ON':'OFF')}if(e.key==='Shift')sprint=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')sprint=false});
-let last=0;function loop(t){const dt=Math.min((t-last)/1000||0,.04);last=t;if(started){let f=-moveY,s=moveX;if(keys.w||keys.arrowup)f+=1;if(keys.s||keys.arrowdown)f-=1;if(keys.a||keys.arrowleft)s-=1;if(keys.d||keys.arrowright)s+=1;const l=Math.hypot(f,s)||1;f/=l;s/=l;const speed=(sprint||keys.shift?15:8)*dt;player.x+=Math.cos(yaw)*s*speed+Math.sin(yaw)*f*speed;player.z+=Math.sin(yaw)*s*speed-Math.cos(yaw)*f*speed;player.x=Math.max(-42,Math.min(42,player.x));player.z=Math.max(13,Math.min(91,player.z))}frame();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+function face(p,col){faces.push({p,col})}
+function box(x,y,z,wx,hy,dz,colors){let a=[x-wx/2,y-hy/2,z-dz/2],b=[x+wx/2,y-hy/2,z-dz/2],cc=[x+wx/2,y+hy/2,z-dz/2],d=[x-wx/2,y+hy/2,z-dz/2],e=[x-wx/2,y-hy/2,z+dz/2],f=[x+wx/2,y-hy/2,z+dz/2],q=[x+wx/2,y+hy/2,z+dz/2],r=[x-wx/2,y+hy/2,z+dz/2];face([a,b,cc,d],colors[0]);face([f,e,r,q],colors[1]);face([e,a,d,r],colors[2]);face([b,f,q,cc],colors[3]);face([d,cc,q,r],colors[4]);face([e,f,b,a],colors[5])}
+const stone=['#77766f','#343a3c','#565a58','#89877d','#a19b8d','#4a4d4b'],dark=['#45494a','#202629','#353b3d','#62635e','#77736a','#292e30'],roof=['#32383b','#171e22','#252c30','#45494a','#59574f','#252b2e'],gold=['#a28d6c','#514631','#806e50','#b7a078','#c5ad83','#66563d'];
+function window(x,y,z,ww=2.1,hh=3.5){box(x,y,z,ww,hh,.28,['#25363c','#111b20','#273b42','#506064','#6d644e','#182328']);box(x-ww/2-.13,y,z-.17,.2,hh+.3,.22,gold);box(x+ww/2+.13,y,z-.17,.2,hh+.3,.22,gold);box(x,y-hh/2-.15,z-.17,ww+.4,.2,.22,gold);box(x,y+hh/2+.15,z-.17,ww+.4,.2,.22,gold);box(x,y,z-.2,.12,hh,.16,gold)}
+function tower(x,z,ht=33){box(x,ht/2,z,10,ht,11,stone);box(x,ht+.6,z,10.8,1.2,11.8,gold);box(x,ht+4,z,10.3,6,11.3,dark);face([[x-5.8,ht+7,z-5.8],[x+5.8,ht+7,z-5.8],[x,ht+21,z-5.8]],roof[0]);face([[x-5.8,ht+7,z+5.8],[x+5.8,ht+7,z+5.8],[x,ht+21,z+5.8]],roof[1]);box(x,ht+8,z,11.8,1,12.8,roof);for(let yy=7;yy<ht-3;yy+=8)window(x,yy,z-5.65,1.7,3.3)}
+// Wide, layered Victorian manor: unmistakably larger than a house.
+box(0,10,0,48,20,17,stone);box(-29,8,-1,17,16,19,stone);box(29,8,-1,17,16,19,stone);
+box(0,20.5,0,49,1.3,18,gold);box(-29,16.5,-1,18,1.1,20,gold);box(29,16.5,-1,18,1.1,20,gold);
+tower(-35,-2,27);tower(35,-2,27);tower(-18,-5,23);tower(18,-5,23);
+box(0,26,-2,20,15,15,stone);box(0,33.8,-2,21,1,16,gold);
+face([[-11,34,5.7],[11,34,5.7],[0,48,5.7]],roof[0]);face([[-11,34,-9.7],[11,34,-9.7],[0,48,-9.7]],roof[1]);box(0,35,-2,22,1,17,roof);
+for(let floor=0;floor<4;floor++){let yy=4+floor*4.7;for(let x=-25;x<=25;x+=5){if(Math.abs(x)>8||floor<3)window(x,yy,8.62,2.1,3.2)}}
+for(let x of [-8,-4,4,8])box(x,9,9,.9,17,1.2,stone);
+box(0,8.5,9.2,10,17.5,1.2,dark);box(0,4,10,4.5,8,.35,['#29241f','#15191b','#29241f','#373027','#59462e','#1d1b18']);box(-1.1,4,10.22,2.1,7.6,.16,dark);box(1.1,4,10.22,2.1,7.6,.16,dark);
+for(let i=0;i<10;i++)box(0,.25+i*.2,12+i*1.05,17+i*.7,.45,1.2,stone);
+for(let side of [-1,1]){box(side*15,2.8,38,.7,5.6,.7,dark);box(side*15,5.9,38,1.5,1.2,1.5,gold);for(let x=side*10;x*side<=15;x+=side*1.15){box(x,1.7,38,.1,3.4,.15,gold)}}
+box(0,.3,38,21,.4,.45,dark);
+// Landscape, approach lamps and path furniture.
+for(let side of [-1,1]){for(let z=-99;z<=-18;z+=17){box(side*13,1.7,z,.6,3.4,.6,dark);box(side*13,3.7,z,1.1,.7,1.1,gold);box(side*13,4.3,z,.75,.5,.75,gold)}for(let z=-105;z<-8;z+=13){box(side*22,5,z,2,10,2,dark);face([[side*24,10,z-2],[side*20,10,z-2],[side*22,19,z-2]],'#182321')}}
+function project(p){let dx=p[0]-player.x,dz=p[2]-player.z,cy=Math.cos(yaw),sy=Math.sin(yaw);let xx=dx*cy-dz*sy,zz=dx*sy+dz*cy;let cp=Math.cos(pitch),sp=Math.sin(pitch),yy=(p[1]-1.7)*cp-zz*sp,depth=(p[1]-1.7)*sp+zz*cp;if(depth<.5)return null;let focal=Math.min(w,h)*1.05;return [w/2+xx*focal/depth,h*.49-yy*focal/depth,depth]}
+function drawFace(f){let pts=f.p.map(project);if(pts.some(v=>!v))return;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath();g.fillStyle=f.col;g.fill();g.strokeStyle='rgba(5,8,9,.45)';g.lineWidth=1;g.stroke()}
+function sky(){let grad=g.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#111d2a');grad.addColorStop(.48,'#657078');grad.addColorStop(.7,'#303b3b');grad.addColorStop(1,'#101615');g.fillStyle=grad;g.fillRect(0,0,w,h);let moon=g.createRadialGradient(w*.78,h*.2,2,w*.78,h*.2,Math.min(w,h)*.13);moon.addColorStop(0,'#e6e1d0');moon.addColorStop(.16,'#b9c0bc');moon.addColorStop(1,'rgba(185,192,188,0)');g.fillStyle=moon;g.fillRect(w*.62,h*.04,w*.32,h*.32);g.fillStyle='#101b1b';for(let i=0;i<65;i++){let x=i*w/64,ht=h*(.08+(i*19%17)/100);g.beginPath();g.moveTo(x-12,h*.63);g.lineTo(x,h*.63-ht);g.lineTo(x+13,h*.63);g.fill()}let grd=g.createLinearGradient(0,h*.6,0,h);grd.addColorStop(0,'#414640');grd.addColorStop(1,'#111714');g.fillStyle=grd;g.fillRect(0,h*.6,w,h*.4)}
+function drawRoad(){let a=project([-8,.02,-112]),b=project([8,.02,-112]),d=project([8,.02,18]),e=project([-8,.02,18]);if(a&&b&&d&&e){g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(d[0],d[1]);g.lineTo(e[0],e[1]);g.closePath();g.fillStyle='#55554f';g.fill()}for(let z=-105;z<15;z+=5){let p=project([0,.05,z]);if(p){let r=Math.max(1,Math.min(7,90/p[2]));g.fillStyle='rgba(190,180,153,.5)';g.fillRect(p[0]-r,p[1],r*2,Math.max(1,r*.25))}}}
+function draw(){sky();drawRoad();const sorted=faces.map(f=>({f,depth:f.p.reduce((s,p)=>s+Math.max(.1,(p[2]-player.z)*Math.cos(yaw)-(p[0]-player.x)*Math.sin(yaw)),0)/f.p.length})).sort((a,b)=>b.depth-a.depth);for(let q of sorted)drawFace(q.f);
+let fog=g.createLinearGradient(0,h*.48,0,h*.85);fog.addColorStop(0,'rgba(184,192,190,.13)');fog.addColorStop(1,'rgba(184,192,190,0)');g.fillStyle=fog;g.fillRect(0,h*.45,w,h*.42);
+if(torch&&active){let beam=g.createRadialGradient(w/2,h*.68,5,w/2,h*.68,Math.min(w,h)*.48);beam.addColorStop(0,'rgba(255,221,164,.17)');beam.addColorStop(1,'rgba(255,221,164,0)');g.fillStyle=beam;g.fillRect(0,h*.28,w,h*.72)}}
+function say(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';clearTimeout(say.timer);say.timer=setTimeout(()=>t.style.display='none',2300)}
+document.getElementById('enter').addEventListener('click',()=>{active=true;document.getElementById('intro').style.display='none';document.getElementById('controls').style.display='block';say('ASHCROFT ESTATE · THE GATES ARE AHEAD')});
+document.getElementById('flash').addEventListener('click',()=>{torch=!torch;document.getElementById('flash').textContent='FLASHLIGHT · '+(torch?'ON':'OFF')});
+document.getElementById('run').addEventListener('pointerdown',()=>sprinting=true);['pointerup','pointercancel','pointerleave'].forEach(e=>document.getElementById('run').addEventListener(e,()=>sprinting=false));
+document.getElementById('inspect').addEventListener('click',()=>say('A vast manor. Every window is dark — except one.'));document.getElementById('listen').addEventListener('click',()=>say('A whisper drifts from the upper floor.'));
+const stick=document.getElementById('stick'),nub=document.getElementById('nub');stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)moveStick(e)});function moveStick(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,dist=Math.min(36,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);mx=Math.cos(a)*dist/36;my=Math.sin(a)*dist/36;nub.style.transform='translate('+Math.cos(a)*dist+'px,'+Math.sin(a)*dist+'px)'}function stopStick(){stickId=null;mx=my=0;nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',stopStick);stick.addEventListener('pointercancel',stopStick);
+addEventListener('pointerdown',e=>{if(!active||e.target.closest('#controls'))return;drag=e.pointerId;lx=e.clientX;ly=e.clientY});addEventListener('pointermove',e=>{if(drag!==e.pointerId)return;yaw+=(e.clientX-lx)*.0035;pitch=Math.max(-.25,Math.min(.25,pitch+(e.clientY-ly)*.0018));lx=e.clientX;ly=e.clientY});addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='f'){torch=!torch;document.getElementById('flash').textContent='FLASHLIGHT · '+(torch?'ON':'OFF')}if(e.key==='Shift')sprinting=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')sprinting=false});
+let prev=0;function loop(t){let dt=Math.min((t-prev)/1000||0,.04);prev=t;if(active){let forward=-my,side=mx;if(keys.w||keys.arrowup)forward++;if(keys.s||keys.arrowdown)forward--;if(keys.a||keys.arrowleft)side--;if(keys.d||keys.arrowright)side++;let len=Math.hypot(forward,side)||1;forward/=len;side/=len;let speed=(sprinting||keys.shift?14:7)*dt;player.x+=Math.cos(yaw)*side*speed+Math.sin(yaw)*forward*speed;player.z+=Math.sin(yaw)*side*speed-Math.cos(yaw)*forward*speed;player.x=Math.max(-35,Math.min(35,player.x));player.z=Math.max(-112,Math.min(10,player.z))}draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 })();
-</script>
-</body></html>
+</script></body></html>
