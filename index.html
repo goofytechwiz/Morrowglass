@@ -441,12 +441,62 @@ function addExteriorMansion(){
  }
 }
 
+
+function addMansionSilhouette(){
+ const pale=mat(0x817c70,.9),deep=mat(0x29292b,.82),edge=mat(0x555047,.9),glass=mat(0x17272b,.22,.2,{emissive:0x263b40,emissiveIntensity:.55});
+ // A much larger three-storey estate mass rises behind the entrance pavilion.
+ for(const side of [-1,1]){
+  const x=side*9.2;
+  box(scene,x,11.1,15.9,13.8,5.1,1.5,pale);
+  box(scene,x,13.75,15.9,14.2,.35,1.8,edge);
+  box(scene,x,8.55,15.0,14.0,.42,1.8,edge);
+  // Third-storey windows and tall pilasters establish the scale of a grand manor.
+  for(const wx of [-5.1,-2.55,0,2.55,5.1]){
+   const px=x+wx;
+   box(scene,px,11.15,15.02,1.22,2.65,.2,glass);
+   for(const dx of [-.7,.7])box(scene,px+dx,11.15,14.82,.13,2.9,.28,gold);
+   box(scene,px,9.78,14.82,1.55,.16,.3,edge);
+   box(scene,px,12.52,14.82,1.55,.16,.3,edge);
+   box(scene,px,11.15,14.8,.1,2.65,.3,gold);
+  }
+  // Tall corner towers with steep roofs make the silhouette unmistakably monumental.
+  for(const tx of [x-side*6.4,x+side*6.4]){
+   box(scene,tx,7.2,15.45,3.6,14.4,3.0,pale);
+   box(scene,tx,14.55,15.45,3.9,.35,3.25,edge);
+   for(const yy of [3.5,7.3,11.1]){
+    box(scene,tx,yy,13.88,1.2,2.45,.18,glass);
+    for(const dx of [-.68,.68])box(scene,tx+dx,yy,13.7,.13,2.7,.25,gold);
+    box(scene,tx,yy+1.28,13.7,1.55,.16,.3,edge);
+   }
+   const cap=new THREE.Mesh(new THREE.ConeGeometry(2.8,4.8,4),deep);
+   cap.position.set(tx,17.95,15.45);cap.rotation.y=Math.PI/4;cap.scale.z=.9;cap.castShadow=true;scene.add(cap);
+   cyl(scene,tx,15.0,15.45,.42,.42,.35,gold,12);
+  }
+ }
+ // Raised central clock tower and lantern cupola above the main pediment.
+ box(scene,0,14.2,16.0,8.8,7.8,2.0,pale);
+ box(scene,0,18.15,16.0,9.15,.35,2.25,edge);
+ for(const x of [-2.65,0,2.65]){
+  box(scene,x,14.3,14.92,1.45,4.1,.18,glass);
+  for(const dx of [-.82,.82])box(scene,x+dx,14.3,14.72,.14,4.35,.28,gold);
+  box(scene,x,12.2,14.72,1.8,.18,.32,edge);
+  box(scene,x,16.4,14.72,1.8,.18,.32,edge);
+ }
+ const crown=new THREE.Mesh(new THREE.ConeGeometry(5.4,4.7,4),deep);
+ crown.position.set(0,21.85,16.0);crown.rotation.y=Math.PI/4;crown.scale.z=.82;crown.castShadow=true;scene.add(crown);
+ // Long lower wings and a continuous balustrade tie the towers into one estate.
+ box(scene,0,2.0,16.2,37,.55,2.4,edge);
+ for(const side of [-1,1]){
+  for(let x=side*3.5;x*side<17;x+=side*1.0)cyl(scene,x,2.7,14.85,.09,.11,1.25,pale,10);
+  box(scene,side*10.3,3.35,14.85,14.0,.22,.28,gold);
+ }
+}
 function setupFlashlight(){const spot=new THREE.SpotLight(0xe8f0e8,190,42,Math.PI/6,.52,1.1);spot.position.set(.12,-.08,-.1);camera.add(spot);const aim=new THREE.Object3D();aim.position.set(0,0,-16);camera.add(aim);spot.target=aim;const glow=new THREE.PointLight(0xe2eddd,2.2,4);glow.position.set(.1,-.05,-.35);camera.add(glow);const beam=new THREE.Mesh(new THREE.ConeGeometry(3.4,13,32,1,true),new THREE.MeshBasicMaterial({color:0xdce8df,transparent:true,opacity:.055,side:THREE.DoubleSide,depthWrite:false}));beam.rotation.x=-Math.PI/2;beam.position.set(.12,-.08,-6.7);camera.add(beam);camera.userData.torch=spot;camera.userData.glow=glow;camera.userData.beam=beam;}
 function build(){
  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,100);camera.position.set(0,1.68,43);scene.add(camera);
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.insertBefore(renderer.domElement,document.body.firstChild);
  scene.add(new THREE.HemisphereLight(0x9da9a5,0x26221e,.68));const moon=new THREE.DirectionalLight(0x8da5a4,.72);moon.position.set(-10,18,8);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.camera.left=-22;moon.shadow.camera.right=22;moon.shadow.camera.top=22;moon.shadow.camera.bottom=-22;scene.add(moon);
- room();addEstateArchitecture();addGrandMansionDetails();addExteriorMansion();setupFlashlight();
+ room();addEstateArchitecture();addGrandMansionDetails();addExteriorMansion();addMansionSilhouette();setupFlashlight();
  // Floating dust motes catch the light without obscuring the room.
  const n=280,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*28;pos[i*3+1]=Math.random()*7;pos[i*3+2]=(Math.random()-.5)*36-4}
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(pos,3));const dust=new THREE.Points(geo,new THREE.PointsMaterial({color:0xd2c5a6,size:.025,transparent:true,opacity:.5,depthWrite:false}));scene.add(dust);
