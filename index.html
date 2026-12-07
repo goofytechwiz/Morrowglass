@@ -1,531 +1,115 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101314"><title>EXCAPE FROM THE NIGHTMARE FORGE</title>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090d12"><title>EXCAPE FROM THE NIGHTMARE FORGE</title>
 <style>
-:root{--gold:#c79a61;--glass:rgba(10,14,15,.88);--pale:#d9ded7}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101314;color:var(--pale);font-family:Arial,Helvetica,sans-serif;touch-action:none}canvas{display:block}
-#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 7px #000}
-#brand{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:15px;font-size:10px;font-weight:900;letter-spacing:.2em}
-#chapter{display:block;color:#c79a61;font-size:8px;margin-top:5px;letter-spacing:.18em}
-#where{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 13px);text-align:right;font-size:8px;letter-spacing:.16em;color:#d0d2c9;background:#0b1010b8;border:1px solid #c7a16a55;padding:8px 10px}
-#objective{position:absolute;left:14px;top:76px;width:min(270px,75vw);background:var(--glass);border-left:2px solid var(--gold);padding:11px 13px}
-#objective small{color:var(--gold);font-size:8px;letter-spacing:.2em}#task{font-size:12px;line-height:1.45;margin-top:5px}
-#cross{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #e7e9dd;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 8px #000}
-#prompt{display:none;position:absolute;left:50%;top:56%;transform:translateX(-50%);background:#090e0fee;border:1px solid #c79a61;padding:9px 12px;font-size:9px;letter-spacing:.1em;white-space:nowrap}
-#toast{display:none;position:absolute;bottom:23%;left:50%;transform:translateX(-50%);max-width:88vw;background:#090e0fee;border:1px solid #b7a17a88;padding:11px 14px;font-size:11px;line-height:1.45;text-align:center}
-#stick{position:absolute;left:18px;bottom:calc(31px + env(safe-area-inset-bottom));width:124px;height:124px;border:1px solid #d9ded777;border-radius:50%;background:#0a10108c;pointer-events:auto;touch-action:none}
-#stick:after{content:"MOVE";position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-size:8px;letter-spacing:.2em;color:#d9ded7}
-#knob{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:linear-gradient(145deg,#d9ded7,#56605c);border:1px solid #f3eee1;pointer-events:none}
-#actions{position:absolute;right:12px;bottom:calc(25px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:7px;pointer-events:auto}
-.action{height:41px;min-width:104px;border:1px solid #c6b18a88;border-radius:3px;background:#0a1112ed;color:#eee9dc;font-weight:800;font-size:9px;letter-spacing:.1em;touch-action:none}
-#interact{background:#c49a63;color:#17130e;border-color:#e3c18e}
-#splash{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:linear-gradient(180deg,#111a1acc,#050809f5),radial-gradient(ellipse at 50% 25%,#665b4a,#141b1b 70%)}
-#card{width:min(520px,100%);padding:clamp(23px,6vw,40px);background:#080d0eee;border:1px solid #c6a16a66;box-shadow:0 25px 90px #000}
-#eyebrow{font-size:8px;letter-spacing:.25em;color:var(--gold)}h1{font-size:clamp(32px,9vw,53px);line-height:.92;letter-spacing:.04em;margin:17px 0 13px}
-#desc{font-size:12px;line-height:1.7;color:#c0c5bc;max-width:420px}
-#meta{display:flex;justify-content:space-between;gap:8px;margin:20px 0 15px;padding:12px 0;border-top:1px solid #c6a16a44;border-bottom:1px solid #c6a16a44;font-size:8px;letter-spacing:.12em;color:#c6bca9}
-#start{width:100%;height:49px;border:0;background:#c49a63;color:#17130e;font-weight:900;letter-spacing:.16em;font-size:10px}#start:disabled{opacity:.5}
-#help{display:block;margin-top:13px;color:#85918a;font-size:8px;line-height:1.7;letter-spacing:.07em}
-#loading{position:fixed;inset:0;z-index:4;display:grid;place-items:center;background:#080c0d;color:#d4c3a4;font-size:10px;letter-spacing:.2em}
-@media(min-width:800px){#stick{left:25px;bottom:25px}#actions{right:25px;bottom:25px;flex-direction:row}#objective{left:20px;top:88px}}
-</style></head><body>
-<div id="loading">PREPARING THE ESTATE</div>
-<div id="hud">
- <div id="brand">EXCAPE FROM THE NIGHTMARE FORGE<span id="chapter">CHAPTER 01 · THE FORGOTTEN ESTATE</span></div>
- <div id="where">ASHCROFT MANOR<br>FRONT FORECOURT · 11:47 PM</div>
- <div id="objective"><small>YOUR INVESTIGATION</small><div id="task">Approach the grand front doors. The manor is waiting.</div></div>
- <div id="cross"></div><div id="prompt"></div><div id="toast"></div>
- <div id="stick"><div id="knob"></div></div>
- <div id="actions"><button class="action" id="light">🔦 LIGHT ON</button><button class="action" id="scan">RIFT SCAN</button><button class="action" id="capture">SOULCASTER</button><button class="action" id="run">SPRINT</button><button class="action" id="interact">INTERACT</button></div>
-</div>
-<div id="splash"><div id="card">
- <div id="eyebrow">A 15-CHAPTER SUPERNATURAL ADVENTURE</div>
- <h1>EXCAPE FROM THE<br>NIGHTMARE FORGE</h1>
- <div style="font-size:9px;letter-spacing:.2em;color:#c79a61;margin-bottom:12px">CHAPTER 01 · THE FORGOTTEN ESTATE</div>
- <div id="desc">Ashcroft Manor rises beyond the iron gates: a sprawling, decaying estate of towers, candlelit windows and locked wings. The grounds are silent. Something inside is waiting for you.</div>
- <div id="meta"><span>15 CHAPTERS</span><span>ASHCROFT MANOR</span><span>FIELD FILE 001</span></div>
- <button id="start" disabled>BUILDING THE ESTATE…</button>
- <span id="help">PHONE: LEFT THUMB MOVE · DRAG RIGHT SIDE TO LOOK · USE ACTION BUTTONS<br>PC: WASD MOVE · MOUSE LOOK · E INTERACT · F FLASHLIGHT · Q RIFT SCAN · SHIFT SPRINT</span>
-</div></div>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b10;color:#eee;font-family:Georgia,serif;touch-action:none}canvas{display:block;position:fixed;inset:0;z-index:0}
+#vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.45) 100%)}
+#title{position:fixed;z-index:4;top:18px;left:0;right:0;text-align:center;pointer-events:none;text-shadow:0 2px 18px #000}
+#title strong{display:block;font-size:clamp(16px,3vw,25px);letter-spacing:.24em;font-weight:normal}
+#title span{display:block;margin-top:7px;font:10px Arial,sans-serif;letter-spacing:.32em;color:#c2a77c}
+#hud{position:fixed;z-index:4;left:18px;top:18px;font:11px Arial,sans-serif;letter-spacing:.13em;color:#e5dfd2;text-shadow:0 2px 8px #000}
+#chapter{font-size:10px;color:#c3a77c;margin-bottom:7px}
+#objective{max-width:230px;line-height:1.5;color:#eee}
+#cross{position:fixed;z-index:3;left:50%;top:50%;width:8px;height:8px;border:1px solid #d8c7a8;border-radius:50%;transform:translate(-50%,-50%);opacity:.65;pointer-events:none}
+#toast{position:fixed;z-index:8;left:50%;bottom:23%;transform:translateX(-50%);padding:10px 16px;background:#090d12dd;border:1px solid #8d795b;color:#e7d7b8;font:11px Arial;letter-spacing:.1em;display:none;text-align:center;max-width:85vw}
+#start{position:fixed;z-index:10;inset:0;display:grid;place-items:center;background:linear-gradient(#05080bcc,#080b10ee);text-align:center;padding:24px}
+#start .panel{max-width:560px}
+#start h1{font-weight:normal;font-size:clamp(26px,6vw,48px);letter-spacing:.14em;margin:0 0 14px}
+#start .tag{font:11px Arial,sans-serif;letter-spacing:.25em;color:#c4a77b;margin-bottom:30px}
+#start p{font:14px/1.7 Arial,sans-serif;color:#c8c5bd;max-width:460px;margin:0 auto 25px}
+button{border:1px solid #a58c65;background:#171a1c;color:#f0e5d0;padding:12px 18px;font:11px Arial,sans-serif;letter-spacing:.16em;touch-action:manipulation}
+button:active{background:#55432e}
+#controls{position:fixed;z-index:5;inset:0;pointer-events:none;display:none}
+#stick{position:absolute;left:22px;bottom:25px;width:116px;height:116px;border:1px solid #c4b18b66;border-radius:50%;background:#0b101566;pointer-events:auto}
+#nub{position:absolute;left:34px;top:34px;width:46px;height:46px;border:1px solid #c4b18b99;border-radius:50%;background:#b9a27b33}
+#actions{position:absolute;right:15px;bottom:20px;display:grid;grid-template-columns:repeat(2,76px);gap:8px;pointer-events:auto}
+#actions button{padding:12px 4px;min-height:43px;font-size:9px;letter-spacing:.08em;background:#090d12bb;border-color:#a58c6577}
+#hint{position:fixed;z-index:4;bottom:18px;left:50%;transform:translateX(-50%);font:9px Arial,sans-serif;letter-spacing:.12em;color:#c9c1b2;text-shadow:0 2px 6px #000;white-space:nowrap;pointer-events:none}
+@media(min-width:800px){#controls{display:none!important}#hint:after{content:"  ·  WASD MOVE  ·  MOUSE LOOK  ·  F FLASHLIGHT  ·  SHIFT SPRINT"}}
+</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="title"><strong>EXCAPE FROM THE NIGHTMARE FORGE</strong><span>RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</span></div>
+<div id="hud"><div id="chapter">CHAPTER 01 · THE ESTATE</div><div id="objective">Reach the gates of the manor.</div></div>
+<div id="cross"></div><div id="vignette"></div><div id="toast"></div>
+<div id="hint">FOLLOW THE LANTERNS</div>
+<div id="controls"><div id="stick"><div id="nub"></div></div><div id="actions"><button id="light">LIGHT · ON</button><button id="sprint">SPRINT</button><button id="interact">INSPECT</button><button id="scan">SENSE</button></div></div>
+<div id="start"><div class="panel"><h1>THE GATES ARE OPEN</h1><div class="tag">CHAPTER ONE · THE FORGOTTEN ESTATE</div><p>A forgotten road leads to a manor that should not exist. The grounds are silent. Every window is watching. Find the entrance — and do not answer if something calls your name.</p><button id="begin">ENTER THE GROUNDS</button></div></div>
 <script type="module">
 import * as THREE from "three";
-(()=>{
-"use strict";
-const $=id=>document.getElementById(id);
-let scene,camera,renderer,started=false,ready=false,yaw=0,pitch=0,moveX=0,moveY=0,sprinting=false,torchOn=true,scanOn=false,ghost=null,ghostLight=null,ghostCaptured=false,breakerOn=false,ledgerFound=false,doorUnlocked=false;
-const player={x:0,y:1.68,z:43},held={w:false,a:false,s:false,d:false},targets=[],solids=[];
-let lookId=null,lastX=0,lastY=0,stickId=null,toastTimer,clock=new THREE.Clock();
-const toast=t=>{$("toast").textContent=t;$("toast").style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",3300)};
-const mat=(color,rough=.8,metal=0,extra={})=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,...extra});
-const wood=mat(0x30251e,.68),darkWood=mat(0x171715,.72),stone=mat(0x484744,.95),trim=mat(0x6d5944,.6),gold=mat(0x947044,.42,.65),glass=mat(0x25383a,.2,.5,{transparent:true,opacity:.32}),cloth=mat(0x292b29,.98),brass=mat(0xb18b50,.34,.72),paper=mat(0xb8a47e,.95);
-function box(parent,x,y,z,w,h,d,m,collide=false){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);if(collide)solids.push({x,z,hx:w/2,hz:d/2});return o}
-function cyl(parent,x,y,z,r1,r2,h,m,segments=18){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-function sphere(parent,x,y,z,r,m){const o=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
-function target(o,label,fn){o.userData.label=label;o.userData.action=fn;targets.push(o);return o}
-function wall(x,y,z,w,h,d,m=stone){return box(scene,x,y,z,w,h,d,m,true)}
-function room(){
- scene.background=new THREE.Color(0x15191a);scene.fog=new THREE.FogExp2(0x15191a,.012);
- // Main foyer: generous walkable footprint with perimeter collision.
- box(scene,0,-.18,-4,30,.35,38,stone,false);
- box(scene,0,8.3,-4,30,.45,38,darkWood);
- wall(-15,4,-4,.6,8.5,38);wall(15,4,-4,.6,8.5,38);wall(0,4,-23,30,8.5,.6);wall(-9.2,4,15,11.6,8.5,.6);wall(9.2,4,15,11.6,8.5,.6);box(scene,0,7.85,15,6.8,.8,.7,trim,true);
- // Tall entrance arch and the two side wings.
- for(const x of [-10,-5,5,10]){box(scene,x,3.8,-5,.38,7.6,.55,trim,true);cyl(scene,x,7.8,-5,.28,.28,.35,gold,16)}
- box(scene,0,7.6,-5,10,.45,.6,trim);
- // Wall panelling and carved vertical trim.
- for(const z of [-18,-13,-8,-3,2,7,12])for(const x of [-14.68,14.68]){box(scene,x,1.35,z,.12,2.5,.12,trim);box(scene,x,3.1,z,.18,.12,2.1,trim)}
- // Foyer balcony rail and upper gallery.
- box(scene,0,4.2,-15,20,.25,.3,wood,true);box(scene,-9,3.8,-15,.25,.8,.25,gold);box(scene,9,3.8,-15,.25,.8,.25,gold);
- // Staircase rises at the rear wall, split flights with landings.
- for(let i=0;i<10;i++){const y=.18+i*.32,z=-13+i*.65;box(scene,-5.2,y,z,3.3,.36,.72,wood,true);box(scene,5.2,y,z,3.3,.36,.72,wood,true);box(scene,-5.2,y+.19,z-.02,2.95,.035,.55,trim);box(scene,5.2,y+.19,z-.02,2.95,.035,.55,trim)}
- box(scene,0,3.55,-6.5,4,.35,3.2,wood,true);
- // Side hall doors, frames and darkened rooms beyond.
- for(const x of [-12,12]){box(scene,x,2.1,-1,1.5,4.2,.24,darkWood,true);box(scene,x,2.1,-1,.12,4.4,.32,gold);box(scene,x,4.35,-1,1.8,.18,.36,trim)}
- // Decorative ceiling ribs.
- for(let z=-20;z<=12;z+=5)box(scene,0,7.95,z,29,.18,.35,trim);
- // Rugs and worn floor runner.
- const rug=mat(0x3b1716,.98);box(scene,0,.025,3,7,.06,13,rug);
- // Entrance doors.
- const door=box(scene,0,3,14.58,5.8,6,.38,wood,false);box(scene,0,3,14.34,5.4,5.6,.06,darkWood);for(const x of [-2.3,2.3])sphere(scene,x,3,14.05,.12,brass);
- target(door,"SEALED FRONT DOORS",()=>toast(doorUnlocked?"The front doors groan open. The road outside is gone.":"The doors are sealed. Find out what happened inside first."));
-  // Exterior arrival court: begin outside, facing the mansion's front doors.
-  const drive=mat(0x292b29,.96),steps=mat(0x55534d,.92);
-  box(scene,0,-.22,21,24,.3,18,drive,false);
-  box(scene,0,-.03,16.8,12,.18,5.2,steps,false);
-  for(let i=0;i<4;i++)box(scene,0,-.12+i*.12,18.8-i*.72,8+i*1.3,.18,.65,steps,false);
-  box(scene,0,7.1,16.5,13,.55,5.8,darkWood);
-  for(const x of [-5.4,5.4]){cyl(scene,x,3.55,17.4,.42,.55,7.1,trim,20);cyl(scene,x,7.15,17.4,.72,.72,.35,gold,20);cyl(scene,x,.12,17.4,.72,.72,.28,trim,20);}
-  for(const x of [-10.5,10.5]){box(scene,x,3.4,15.4,1.1,6.8,.9,stone);box(scene,x,6.95,15.4,1.6,.35,1.2,trim);}
-  for(const x of [-3.2,3.2]){cyl(scene,x,5.8,17.1,.12,.12,.55,brass);sphere(scene,x,6.2,17.1,.2,mat(0xffc98b,.2,0,{emissive:0xffa64d,emissiveIntensity:.8}));}
-  box(scene,0,.02,26,10,.08,8,drive);
-
- // Console table and framed portraits.
- box(scene,-8,.95,7,3.6,.25,1.1,wood);for(const x of [-9.4,-6.6])box(scene,x,.47,7,.18,.9,.18,trim);
- for(const [x,z] of [[-13,-10],[13,-10],[-13,5],[13,5],[-7,-20],[7,-20]]){box(scene,x,4.9,z,.12,2.1,.18,gold);box(scene,x,4.9,z-.12,.08,1.9,.05,darkWood);box(scene,x,5.0,z-.18,.04,1.25,.02,mat(0x343b38,.95))}
- // Chandelier with warm bulbs.
- const chandelier=new THREE.Group();chandelier.position.set(0,6.5,-2);scene.add(chandelier);cyl(chandelier,0,.8,0,.12,.12,1.6,brass);
- for(let i=0;i<6;i++){const a=i*Math.PI/3,x=Math.cos(a)*2,z=Math.sin(a)*2;cyl(chandelier,x,.35,z,.05,.05,1.1,brass);sphere(chandelier,x,-.22,z,.16,mat(0xffd59a,.25,0,{emissive:0xffa84a,emissiveIntensity:.65}));}
- const chLight=new THREE.PointLight(0xffc27a,24,19,2);chLight.position.set(0,5.8,-2);chandelier.add(chLight);
- // Wall sconces provide enough visibility to read the architecture.
- for(const x of [-14.4,14.4])for(const z of [-16,-7,2,10]){const s=new THREE.Group();s.position.set(x,3.3,z);scene.add(s);box(s,0,0,0,.18,.4,.18,brass);sphere(s,0,.38,0,.13,mat(0xffca82,.25,0,{emissive:0xff9d42,emissiveIntensity:.7}));const l=new THREE.PointLight(0xffad61,3.5,8,2);l.position.set(-Math.sign(x)*.5,.4,0);s.add(l)}
- // A small writing desk with a ledger that starts the investigation.
- const desk=new THREE.Group();desk.position.set(-8,0,7);scene.add(desk);
- const ledger=box(desk,.1,1.25,0,.9,.12,.65,paper);box(desk,.1,1.34,0,.92,.035,.67,trim);
- target(ledger,"READ THE ESTATE LEDGER",()=>{if(!ledgerFound){ledgerFound=true;$("task").textContent="Find the electrical breaker in the east wing.";toast("The ledger lists 19 residents. The last page is dated tonight — in handwriting that matches yours.");ledger.material=mat(0x554d3d); }else toast("The final page has your name on it.");});
- // East wing breaker cabinet.
- const cab=new THREE.Group();cab.position.set(12,0,-2);scene.add(cab);
- box(cab,0,2,0,1.5,3.4,.4,darkWood);box(cab,0,2,-.23,1.25,3.1,.08,gold);const panel=box(cab,0,2,-.31,.92,2.3,.06,wood);
- for(let i=0;i<4;i++){box(cab,-.3+i*.2,2.2,-.37,.09,.8,.05,brass);sphere(cab,-.3+i*.2,1.6,-.39,.06,mat(0x8c2e24,.4,0,{emissive:0x6b160c,emissiveIntensity:.4}))}
- target(panel,"RESTORE THE ESTATE POWER",()=>{if(!ledgerFound){toast("You should understand whose house this is before touching the electrics.");return}if(!breakerOn){breakerOn=true;scene.traverse(o=>{if(o.isPointLight&&o.userData.sconce)o.intensity=5});toast("Power restored. Something just moved on the upper landing.");spawnGhost();$("task").textContent="Use the Rift Scan to reveal the presence, then contain it."; }else toast("The estate power is stable. The thing upstairs is still here.");});
- // Loose debris and furniture, placed clear of main walking route.
- for(const [x,z] of [[-11,-5],[11,-13],[-11,11],[9,8]]){box(scene,x,.55,z,1.4,1.1,1.2,wood);box(scene,x,.12,z,.1,.24,1.25,trim)}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x101820);scene.fog=new THREE.FogExp2(0x101820,.009);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,260);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9eafbd,0x24211d,.72));
+const moon=new THREE.DirectionalLight(0xa6b8c9,1.35);moon.position.set(-35,55,20);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.camera.left=-75;moon.shadow.camera.right=75;moon.shadow.camera.top=75;moon.shadow.camera.bottom=-75;scene.add(moon);
+const warm=new THREE.PointLight(0xffb66c,3,38);warm.position.set(0,7,-10);scene.add(warm);
+const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const stone=mat(0x66645e),pale=mat(0x858174),dark=mat(0x25282a),roof=mat(0x292d31),gold=mat(0x9b8058,.48,.55),glass=new THREE.MeshStandardMaterial({color:0x17282e,roughness:.2,metalness:.3,emissive:0x182b31,emissiveIntensity:.55}),ground=mat(0x202923),pathmat=mat(0x5c5a52),iron=mat(0x171c20,.55,.7);
+function box(parent,x,y,z,w,h,d,material,cast=true,receive=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=receive;parent.add(o);return o}
+function cylinder(parent,x,y,z,rt,rb,h,material,n=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function roofCone(parent,x,y,z,r,h,material,n=4){const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,n),material);o.position.set(x,y,z);o.rotation.y=Math.PI/4;o.castShadow=true;parent.add(o);return o}
+function windowBay(parent,x,y,z,w,h){box(parent,x,y,z,w,h,.18,glass);for(const dx of [-w/2-.12,w/2+.12])box(parent,x+dx,y,z-.13,.18,h+.35,.25,pale);box(parent,x,y-h/2,z-.13,w+.38,.2,.3,gold);box(parent,x,y+h/2,z-.13,w+.38,.2,.3,gold);box(parent,x,y,z-.15,.09,h,.28,gold)}
+// Vast uneven grounds, approach road and distant tree line.
+box(scene,0,-.65,-30,180,1.2,190,ground,false);
+for(let i=0;i<17;i++){const z=54-i*5.1;box(scene,0,-.02,z,9.5,.16,4.2,pathmat,false)}
+// Low rolling hills and dark forest silhouettes frame the property.
+for(let side of [-1,1])for(let i=0;i<24;i++){const x=side*(27+(i%4)*7),z=48-i*5.4;const trunk=cylinder(scene,x,2.8,z,.28,.42,5.6,mat(0x282723),7);trunk.rotation.z=side*.12;for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.ConeGeometry(2.8+j*.25,7,7),mat(0x17221f));crown.position.set(x,6.5+j*1.1,z);scene.add(crown)}}
+// The estate: a broad, deep, asymmetrical Gothic chateau with monumental towers.
+const manor=new THREE.Group();scene.add(manor);
+// Long three-storey central block and side ranges.
+box(manor,0,8,-28,34,16,9,pale);box(manor,0,16.1,-28,35,.55,9.5,stone);box(manor,0,.65,-23.35,35,1.3,10,stone);
+for(let side of [-1,1]){const x=side*22;box(manor,x,6.2,-30,14,12.4,12,pale);box(manor,x,12.5,-30,14.5,.5,12.5,stone);box(manor,x,.7,-24,14.3,1.3,12.6,stone);
+ for(let floor=0;floor<3;floor++)for(let k=0;k<3;k++)windowBay(manor,x+(k-1)*4.2,3.1+floor*4.1,-23.82,1.65,2.7);
+ roofCone(manor,x,15.4,-30,8.8,7.5,roof,4);
 }
-
-function makeSurfaceTexture(kind){
- const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");
- if(kind==="marble"){
-  g.fillStyle="#5b5954";g.fillRect(0,0,256,256);
-  for(let y=0;y<256;y+=64)for(let x=0;x<256;x+=64){g.fillStyle=(x/64+y/64)%2?"#66635c":"#77736a";g.fillRect(x+2,y+2,60,60);g.strokeStyle="#aaa18f";g.lineWidth=2;g.strokeRect(x+2,y+2,60,60);g.strokeStyle="#3e403e";g.lineWidth=1;g.beginPath();g.moveTo(x+8,y+48);g.bezierCurveTo(x+24,y+12,x+36,y+58,x+56,y+14);g.stroke()}
- }else if(kind==="wood"){
-  g.fillStyle="#38291f";g.fillRect(0,0,256,256);
-  for(let y=0;y<256;y+=8){g.strokeStyle=y%24?"#4b382a":"#211a15";g.lineWidth=y%24?1:2;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(70,y-4,150,y+5,256,y-2);g.stroke()}
-  for(let i=0;i<35;i++){g.strokeStyle="rgba(12,9,7,.22)";g.beginPath();g.ellipse(Math.random()*256,Math.random()*256,4+Math.random()*17,2+Math.random()*5,0,0,Math.PI*2);g.stroke()}
- }else{
-  g.fillStyle="#77746d";g.fillRect(0,0,256,256);
-  for(let i=0;i<18000;i++){const v=Math.floor(80+Math.random()*90);g.fillStyle="rgba("+v+","+v+","+(v-4)+",.18)";g.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}
- }
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;
- t.repeat.set(kind==="marble"?7:3,kind==="marble"?10:3);return t;
-}
-function joinBar(parent,a,b,r,material){
- const d=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),10),material);
- o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());o.castShadow=true;parent.add(o);return o;
-}
-function addEstateArchitecture(){
- stone.map=makeSurfaceTexture("marble");stone.needsUpdate=true;
- wood.map=makeSurfaceTexture("wood");wood.needsUpdate=true;
- trim.map=makeSurfaceTexture("wood");trim.needsUpdate=true;
- for(const side of [-1,1]){
-  for(let z=-19;z<=11;z+=5){
-   const x=side*14.48;
-   box(scene,x,1.45,z,.16,2.75,3.65,wood);
-   box(scene,x-side*.1,1.45,z,.07,2.48,3.35,trim);
-   box(scene,x-side*.15,.16,z,.18,.24,3.9,gold);
-   box(scene,x-side*.15,2.82,z,.18,.22,3.9,gold);
-   for(const dz of [-1.65,1.65])box(scene,x-side*.17,1.45,z+dz,.16,2.7,.13,gold);
-  }
-  for(const z of [-17,-8,1,10]){
-   const x=side*10.25;
-   cyl(scene,x,3.85,z,.54,.66,7.7,trim,24);
-   cyl(scene,x,.35,z,.88,.88,.38,wood,24);cyl(scene,x,.62,z,.72,.72,.18,gold,24);
-   cyl(scene,x,7.55,z,.82,.82,.32,wood,24);cyl(scene,x,7.78,z,.96,.96,.16,gold,24);
-   for(let k=0;k<8;k++){const a=k*Math.PI/4;cyl(scene,x+Math.cos(a)*.51,3.9,z+Math.sin(a)*.51,.035,.035,6.55,gold,8)}
-  }
- }
- for(const side of [-1,1]){
-  const x0=side*9.1,x1=side*.8,z=-15;
-  joinBar(scene,new THREE.Vector3(x0,4.8,z),new THREE.Vector3(x1,4.8,z),.095,wood);
-  for(let i=0;i<22;i++){const x=x0+(x1-x0)*i/21;cyl(scene,x,4.48,z,.065,.085,.62,trim,10);cyl(scene,x,4.48,z,.095,.095,.09,gold,10)}
-  box(scene,(x0+x1)/2,4.12,z,.2,.18,.5,gold);
- }
- for(const side of [-1,1]){
-  for(const lane of [-1,1]){
-   const x=side*5.2+lane*1.45;
-   const a=new THREE.Vector3(x,.7,-13.25),b=new THREE.Vector3(x,3.65,-6.8);
-   joinBar(scene,a,b,.105,wood);joinBar(scene,a.clone().add(new THREE.Vector3(0,.12,0)),b.clone().add(new THREE.Vector3(0,.12,0)),.035,gold);
-   for(let i=0;i<10;i++){const z=-12.9+i*.64,y=.52+i*.32;cyl(scene,x,y+.2,z,.045,.055,.42,trim,10);cyl(scene,x,y+.42,z,.075,.075,.08,gold,10)}
-  }
-  box(scene,side*5.2,.385,-10,1.5,.035,5.7,mat(0x4a2523,.98));
- }
- for(let z=-20;z<=10;z+=5){
-  for(let x=-12;x<=12;x+=6){
-   box(scene,x,7.92,z,5.6,.13,.13,trim);box(scene,x,7.92,z,.13,.13,4.6,trim);
-   box(scene,x,7.84,z,5.25,.07,4.25,darkWood);
-  }
- }
- for(const side of [-1,1]){
-  for(const z of [-12,-3,6]){
-   const x=side*14.35;
-   box(scene,x,4.8,z,.18,2.7,2.0,gold);box(scene,x-side*.1,4.8,z,.08,2.45,1.76,darkWood);
-   box(scene,x-side*.16,4.8,z,.045,2.22,1.55,mat(0x3d403b,.95));
-   for(const dz of [-.92,.92])sphere(scene,x-side*.2,4.8,z+dz,.09,gold);
-  }
- }
- const leather=mat(0x30221d,.82),agedBrass=mat(0x9b7948,.42,.65);
- function settee(x,z,rot=0){
-  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
-  box(g,0,.62,0,2.5,.48,.88,leather);box(g,0,1.05,-.32,2.5,.95,.22,leather);
-  for(const sx of [-1,1]){box(g,sx*1.18,.78,0,.2,.7,.9,wood);box(g,sx*1.18,.98,0,.25,.18,.95,leather);cyl(g,sx*1.05,.18,.28,.07,.07,.35,agedBrass,8)}
-  for(const sx of [-.72,.72])box(g,sx,.9,.02,.62,.18,.62,mat(0x49312a,.9));
- }
- settee(-11,3,Math.PI/2);settee(11,-7,-Math.PI/2);
- for(const [x,z] of [[-12,6],[12,-10]]){
-  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
-  cyl(g,0,.65,0,.58,.68,.18,wood,20);cyl(g,0,.55,0,.12,.12,.2,gold,12);
-  for(const a of [0,2.1,4.2]){const leg=cyl(g,Math.cos(a)*.4,.27,Math.sin(a)*.4,.055,.08,.55,trim,8);leg.rotation.z=.12}
-  cyl(g,0,1.35,0,.06,.06,1.25,agedBrass,10);
-  const shade=new THREE.Mesh(new THREE.CylinderGeometry(.24,.42,.35,16,1,true),mat(0x9a7950,.8,0,{transparent:true,opacity:.85}));shade.position.y=2.05;g.add(shade);
-  sphere(g,0,1.85,0,.1,mat(0xffd39a,.2,0,{emissive:0xffa54a,emissiveIntensity:.8}));
-  const l=new THREE.PointLight(0xffb86b,2.1,6,2);l.position.y=1.9;g.add(l);
- }
- for(const side of [-1,1]){
-  box(scene,side*14.5,.28,-4,.18,.28,37,gold);box(scene,side*14.5,2.35,-4,.18,.12,37,trim);
-  box(scene,side*14.5,3.02,-4,.18,.1,37,gold);
- }
- const c=new THREE.Group();c.position.set(0,6.6,-15);scene.add(c);cyl(c,0,.65,0,.1,.1,1.3,agedBrass);
- for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*1.5,z=Math.sin(a)*1.5;joinBar(c,new THREE.Vector3(0,.3,0),new THREE.Vector3(x,-.25,z),.035,agedBrass);sphere(c,x,-.34,z,.13,mat(0xffd29a,.2,0,{emissive:0xffa94f,emissiveIntensity:.7}))}
- const light=new THREE.PointLight(0xffb96e,16,16,2);light.position.y=.1;c.add(light);
-}
-
-
-function addGrandMansionDetails(){
- const stoneDark=mat(0x34332f,.9), plaster=mat(0x777064,.94), velvet=mat(0x351b1c,.96), glassLit=mat(0x53605c,.28,.35,{emissive:0x172421,emissiveIntensity:.5}), iron=mat(0x211f1c,.48,.72);
- // Deep architectural wall bays, framed in classical moulding.
- for(const side of [-1,1]){
-  for(const z of [-18,-9,0,9]){
-   const x=side*14.58;
-   box(scene,x-side*.08,4.1,z,.16,5.1,3.8,plaster);
-   box(scene,x-side*.18,4.15,z,.09,4.6,3.35,trim);
-   box(scene,x-side*.24,4.15,z,.06,4.25,3.05,wood);
-   // Tall arched-looking window assemblies with mullions and heavy curtains.
-   box(scene,x-side*.29,4.15,z,.045,3.75,2.4,glassLit);
-   for(const dz of [-1.22,0,1.22])box(scene,x-side*.34,4.15,z+dz,.09,3.9,.12,gold);
-   box(scene,x-side*.34,4.15,z,.09,.12,2.5,gold);
-   box(scene,x-side*.34,4.15,z,.09,3.9,.1,gold);
-   for(const dz of [-1.48,1.48]){
-    const curtain=box(scene,x-side*.42,4.2,z+dz,.22,4.2,.46,velvet);
-    curtain.rotation.z=dz>0?-.04:.04;
-    box(scene,x-side*.43,6.34,z+dz,.27,.18,.55,gold);
-   }
-   box(scene,x-side*.4,1.65,z, .3,.22,3.65,wood);
-   box(scene,x-side*.4,6.7,z,.3,.2,3.75,wood);
-  }
- }
- // A monumental fireplace anchors the far wall.
- const fire=new THREE.Group();fire.position.set(0,0,-22.25);scene.add(fire);
- box(fire,0,2.05,0,7.2,4.1,.8,stoneDark);
- box(fire,0,1.55,.44,3.4,2.6,.12,iron);
- box(fire,0,1.52,.53,2.9,2.25,.08,mat(0x080b0a,.98));
- box(fire,0,4.25,.12,8,.35,1.15,trim);
- box(fire,0,4.52,.1,7.3,.16,1.0,gold);
- for(const x of [-3.15,3.15]){box(fire,x,2.1,.43,.45,3.8,.55,trim);box(fire,x,2.1,.74,.12,3.4,.08,gold)}
- for(const x of [-1.0,0,1.0]){const log=cyl(fire,x,.28,.7,.12,.12,1.7,wood,10);log.rotation.z=Math.PI/2}
- const ember=new THREE.PointLight(0xff6b2c,0,8,2);ember.position.set(0,1.2,1.3);fire.add(ember);fire.userData.ember=ember;
- // Proper panelled double doors with brass hardware and carved surrounds.
- for(const side of [-1,1]){
-  const x=side*12;
-  box(scene,x,2.15,-1,.25,4.3,2.35,darkWood);
-  box(scene,x-side*.16,2.15,-1,.08,3.95,2.02,trim);
-  for(const dz of [-.58,.58])for(const y of [1.25,2.95]){
-   box(scene,x-side*.23,y,-1,.07,1.35,.78,wood);
-   box(scene,x-side*.28,y,-1,.035,1.16,.58,gold);
-  }
-  sphere(scene,x-side*.34,2.1,-.55,.09,brass);
- }
- // Carved newel posts, finials and rail caps make the staircase read as joinery.
- for(const side of [-1,1]){
-  for(const z of [-13,-10,-7]){
-   const x=side*7.0;
-   cyl(scene,x,.72,z,.22,.3,1.25,wood,16);
-   cyl(scene,x,1.38,z,.28,.28,.16,gold,16);
-   sphere(scene,x,1.62,z,.2,brass);
-  }
- }
- // Layered ceiling cornice and coffered panels.
- for(const y of [7.45,7.62,7.78]){
-  box(scene,0,y,-4,29,.09,.22,y===7.62?gold:trim);
-  box(scene,-14.4,y,-4,.22,.09,37,trim);box(scene,14.4,y,-4,.22,.09,37,trim);
- }
- // Ornate framed oil paintings with raised frames and picture lights.
- for(const side of [-1,1]){
-  for(const z of [-14,-4,6]){
-   const x=side*14.18;
-   box(scene,x,4.45,z,.12,2.35,1.65,wood);
-   box(scene,x-side*.08,4.45,z,.06,2.15,1.45,gold);
-   box(scene,x-side*.12,4.45,z,.035,1.92,1.22,mat(0x303a38,.92));
-   for(const dz of [-.78,.78])sphere(scene,x-side*.17,4.45,z+dz,.07,brass);
-   const lamp=box(scene,x-side*.3,5.75,z,.12,.12,.72,brass);
-  }
- }
- // Grand central carpet runner with decorative end borders.
- const runner=mat(0x4a2020,.98);
- box(scene,0,.035,-5,3.7,.045,25,runner);
- for(const x of [-1.82,1.82])box(scene,x,.065,-5,.08,.035,25,gold);
- for(const z of [-17,7])box(scene,0,.065,z,3.7,.035,.1,gold);
- // Period furniture: wingback chairs, side tables and a writing cabinet.
- function chair(x,z,rot){
-  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
-  box(g,0,.65,0,1.1,.35,.95,velvet);box(g,0,1.45,-.38,1.12,1.55,.22,velvet);
-  for(const sx of [-.58,.58]){box(g,sx,1.03,0,.18,.85,.95,wood);box(g,sx,.2,.32,.12,.4,.12,trim)}
-  box(g,0,1.0,.04,.88,.16,.72,mat(0x442527,.98));
- }
- chair(-11,-2,.2);chair(11,4,Math.PI-.2);
- // Decorative ceiling medallion and second chandelier, lower level.
- const med=new THREE.Group();med.position.set(0,7.55,-2);scene.add(med);
- for(const r of [1.1,1.35,1.6]){const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.035,8,64),gold);ring.rotation.x=Math.PI/2;med.add(ring)}
- sphere(med,0,0,0,.18,brass);
-}
-
-function spawnGhost(){
- if(ghost)return;
- ghost=new THREE.Group();ghost.position.set(0,0,-10);scene.add(ghost);
- const veil=new THREE.MeshStandardMaterial({color:0x9fb9b4,roughness:.35,transparent:true,opacity:.24,emissive:0x284b49,emissiveIntensity:.7,side:THREE.DoubleSide,depthWrite:false});
- const core=new THREE.MeshStandardMaterial({color:0xdce7dd,roughness:.25,transparent:true,opacity:.6,emissive:0x9bc7bb,emissiveIntensity:1.4});
- const body=new THREE.Mesh(new THREE.ConeGeometry(.8,2.7,9,3,true),veil);body.position.y=1.55;body.rotation.y=.2;ghost.add(body);
- sphere(ghost,0,2.9,0,.47,core);
- for(const x of [-.17,.17]){const eye=sphere(ghost,x,2.98,-.405,.065,mat(0x07100f,.2,0,{emissive:0x8ef6d8,emissiveIntensity:2}));}
- for(const x of [-.85,.85]){const arm=cyl(ghost,x*.55,1.65,0,.12,.07,1.35,veil);arm.rotation.z=x*.6;}
- ghostLight=new THREE.PointLight(0x75c7b5,0,10,2);ghostLight.position.set(0,2.2,0);ghost.add(ghostLight);
- ghost.userData.baseX=0;ghost.userData.baseZ=-10;ghost.userData.phase=0;
-}
-function scan(){scanOn=!scanOn;$("scan").textContent=scanOn?"SCAN ACTIVE":"RIFT SCAN";if(scanOn){if(ghost&&!ghostCaptured){ghostLight.intensity=5;ghost.traverse(o=>{if(o.material&&o.material.emissive)o.material.emissiveIntensity=2.2});toast("RIFT SIGNATURE FOUND. The entity is exposed — get closer.");}else toast("The scanner sweeps the room. No active rift detected.");}else{if(ghostLight)ghostLight.intensity=0;toast("Rift scanner offline.");}}
-function capture(){if(!started)return;if(!ghost||ghostCaptured){toast("No entity is within containment range.");return}const dist=Math.hypot(player.x-ghost.position.x,player.z-ghost.position.z);if(!scanOn){toast("The entity is invisible to the Soulcaster. Activate Rift Scan first.");return}if(dist>7){toast("Too far away. Close the distance carefully.");return}ghostCaptured=true;ghost.visible=false;ghostLight.intensity=0;doorUnlocked=true;$("task").textContent="The front doors are unlocked. Reach the entrance and leave the estate.";toast("ENTITY CONTAINED. FIELD FILE 001 UPDATED. Something deeper in the house has noticed you.");}
-function rayTarget(){const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2(0,0),camera);const hits=r.intersectObjects(targets,false);return hits.length&&hits[0].distance<3.5?hits[0].object:null}
-function interact(){if(!started)return;const t=rayTarget();if(t){t.userData.action();return}if(doorUnlocked&&player.z>11){finishChapter();return}toast("Look directly at an object and move closer.");}
-function finishChapter(){started=false;$("eyebrow").textContent="CHAPTER 01 COMPLETE · FIELD FILE 001";$("desc").textContent="The first entity is contained, but the ledger has revealed something impossible: your name appears in the estate records from twenty-seven years ago. The investigation has only just begun."; $("start").textContent="REPLAY CHAPTER 01";$("splash").style.display="grid";$("meta").innerHTML="<span>01 / 15 COMPLETE</span><span>ASHCROFT MANOR</span><span>THE SIGNAL CONTINUES</span>";}
-
-function addExteriorMansion(){
- const limestone=mat(0x77746b,.92),roof=mat(0x292a2b,.78),shadowStone=mat(0x45433e,.92),windowGlass=mat(0x1d3035,.25,.25,{emissive:0x182a30,emissiveIntensity:.65}),ivy=mat(0x202b24,.98),pathStone=mat(0x625e55,.95);
- // Broad two-storey wings give the estate a recognisable, imposing silhouette.
- for(const side of [-1,1]){
-  const x=side*9.15;
-  box(scene,x,4.35,15.85,11.2,8.7,1.15,limestone);
-  box(scene,x,8.75,15.85,11.55,.32,1.5,shadowStone);
-  box(scene,x,4.0,15.15,11.45,.35,1.5,trim);
-  // Tall sash windows, stone surrounds, sills and warm glints.
-  for(const wx of [-3.7,-.1,3.5]){
-   const px=x+wx;
-   box(scene,px,4.65,15.18,1.72,3.65,.22,windowGlass);
-   for(const dx of [-.94,.94])box(scene,px+dx,4.65,15.02,.18,4.05,.35,trim);
-   for(const yy of [2.62,4.65,6.68])box(scene,px,yy,15.02,2.08,.18,.36,gold);
-   box(scene,px,4.65,15.0,.11,3.7,.38,gold);
-   box(scene,px,4.65,14.98,1.65,.1,.4,gold);
-   box(scene,px,6.8,15.05,2.15,.28,.55,shadowStone);
-  }
-  // Mansard roof and dormers.
-  const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(8.3,3.4,4),roof);
-  roofMesh.rotation.y=Math.PI/4;roofMesh.scale.set(1.0,.62,.78);roofMesh.position.set(x,10.35,15.9);roofMesh.castShadow=true;scene.add(roofMesh);
-  for(const wx of [-2.8,2.8]){
-   box(scene,x+wx,8.0,15.05,1.25,1.75,.7,shadowStone);
-   box(scene,x+wx,8.05,14.66,.85,1.2,.08,windowGlass);
-   const cap=new THREE.Mesh(new THREE.ConeGeometry(.9,.75,4),roof);cap.position.set(x+wx,9.25,15.05);cap.rotation.y=Math.PI/4;scene.add(cap);
-  }
-  // Corner quoins and heavy base course.
-  for(const edge of [-5.35,5.35])for(let y=1;y<8;y+=1.35)box(scene,x+edge,y,15.08,.34,1.12,.3,shadowStone);
-  box(scene,x,.55,15.05,11.5,.8,1.55,shadowStone);
- }
- // Grand central entrance pavilion, deliberately taller than the wings.
- // Keep the central entrance portal open so the front doors remain visible and reachable.
- for(const side of [-1,1])box(scene,side*3.38,5.15,16.25,.95,10.3,1.35,limestone);
- box(scene,0,9.85,16.25,7.7,1.0,1.35,limestone);
- box(scene,0,10.5,16.25,8.2,.22,1.55,shadowStone);
- box(scene,0,10.25,16.2,9.2,.48,1.8,shadowStone);
- for(const x of [-4.25,4.25]){
-  cyl(scene,x,4.25,14.45,.5,.66,8.5,limestone,28);
-  cyl(scene,x,8.55,14.45,.76,.76,.38,trim,24);
-  cyl(scene,x,.12,14.45,.82,.82,.32,shadowStone,24);
-  cyl(scene,x,8.0,14.45,.72,.72,.35,gold,24);
- }
- // Pediment: triangular classical crown over the entrance.
- const shape=new THREE.Shape();shape.moveTo(-5.2,0);shape.lineTo(5.2,0);shape.lineTo(0,3.25);shape.closePath();
- const pediment=new THREE.Mesh(new THREE.ShapeGeometry(shape),limestone);pediment.position.set(0,10.45,14.9);pediment.castShadow=true;scene.add(pediment);
- const outline=new THREE.Group();outline.position.set(0,10.45,14.82);scene.add(outline);
- joinBar(outline,new THREE.Vector3(-5.35,0,0),new THREE.Vector3(0,3.35,0),.16,gold);
- joinBar(outline,new THREE.Vector3(0,3.35,0),new THREE.Vector3(5.35,0,0),.16,gold);
- box(scene,0,10.45,14.65,10.8,.28,.55,trim);
- // Carved crest and the estate name over the doors.
- const crest=new THREE.Group();crest.position.set(0,11.35,14.35);scene.add(crest);
- const crestRing=new THREE.Mesh(new THREE.TorusGeometry(.72,.075,10,32),gold);crest.add(crestRing);
- const crestCore=new THREE.Mesh(new THREE.OctahedronGeometry(.43,0),brass);crest.add(crestCore);
- for(const x of [-1.4,1.4]){sphere(scene,x,9.6,14.2,.17,mat(0xffd18c,.22,0,{emissive:0xffa84b,emissiveIntensity:1}));const l=new THREE.PointLight(0xffb65e,4,8);l.position.set(x,9.4,13.8);scene.add(l)}
- // Tall entrance windows glow faintly behind the portico.
- for(const x of [-2.45,2.45]){
-  box(scene,x,5.2,15.38,1.05,5.4,.12,windowGlass);
-  box(scene,x,5.2,15.24,.1,5.55,.22,gold);
-  box(scene,x,5.2,15.2,1.1,.1,.24,gold);
- }
-
- // Upper entrance balcony with stone balustrade and a deep shadowed loggia.
- box(scene,0,8.05,14.0,7.9,.32,2.1,shadowStone);
- box(scene,0,8.24,13.08,7.9,.18,.18,trim);
- for(let i=0;i<=18;i++){
-  const x=-3.75+i*.416;
-  cyl(scene,x,8.58,13.12,.065,.08,.62,limestone,10);
- }
- box(scene,0,8.92,13.12,8.0,.22,.25,trim);
- // Tall arched-looking entrance glazing above the doors.
- box(scene,0,7.0,15.28,3.5,2.2,.14,windowGlass);
- for(const x of [-1.8,0,1.8])box(scene,x,7.0,15.16,.1,2.2,.24,gold);
- box(scene,0,8.1,15.16,3.65,.12,.25,gold);
- // Stone steps flare outward at the foot of the portico.
- for(let i=0;i<5;i++){
-  const width=7.2+i*1.25;
-  box(scene,0,-.05+i*.13,17.0+i*.68,width,.22,.72,pathStone);
- }
- // Carved stone urns mark the base of the stairs.
- for(const x of [-6.3,6.3]){
-  box(scene,x,.38,19.0,.95,.5,.95,shadowStone);
-  cyl(scene,x,1.0,19.0,.5,.36,.75,limestone,18);
-  cyl(scene,x,1.43,19.0,.62,.62,.16,trim,18);
-  sphere(scene,x,1.75,19.0,.28,ivy);
- }
-
- // Forecourt: broad stone path, cracked slabs, hedges, iron fencing and lanterns.
- for(let i=0;i<7;i++)box(scene,0,-.025,22.5+i*2.2,8.5,.08,1.75,pathStone);
- for(const side of [-1,1]){
-  for(let i=0;i<8;i++){
-   const z=12+i*2.9;
-   box(scene,side*12.7,.65,z,3.5,1.25,1.25,ivy);
-   for(let j=0;j<5;j++)cyl(scene,side*(11.4+j*.65),1.0,z,.055,.055,2.0,roof,8);
-  }
-  for(let z=12;z<32;z+=2.4){
-   cyl(scene,side*15.1,1.0,z,.09,.09,2.0,roof,8);
-   sphere(scene,side*15.1,2.08,z,.12,gold);
-  }
-  box(scene,side*15.1,.55,22,.18,.22,24,shadowStone);
-  // Old estate lanterns.
-  const lamp=new THREE.Group();lamp.position.set(side*8.2,0,21);scene.add(lamp);
-  cyl(lamp,0,1.4,0,.12,.18,2.8,roof,12);box(lamp,0,2.95,0,.65,.75,.65,glass);
-  const flame=new THREE.PointLight(0xffb86b,3.4,10,2);flame.position.y=2.9;lamp.add(flame);
- }
- // Bare old trees frame the facade without hiding it.
- for(const side of [-1,1]){
-  const x=side*19,z=17;
-  cyl(scene,x,3.0,z,.42,.62,6.0,mat(0x29231e,.98),10);
-  for(let k=0;k<5;k++){
-   const b=cyl(scene,x+side*(k-2)*.55,5.5+(k%2)*.5,z,.12,.22,2.8,mat(0x29231e,.98),8);
-   b.rotation.z=side*(k-2)*.22;
-  }
- }
-}
-
-
-function addMansionSilhouette(){
- const pale=mat(0x817c70,.9),deep=mat(0x29292b,.82),edge=mat(0x555047,.9),glass=mat(0x17272b,.22,.2,{emissive:0x263b40,emissiveIntensity:.55});
- // A much larger three-storey estate mass rises behind the entrance pavilion.
- for(const side of [-1,1]){
-  const x=side*9.2;
-  box(scene,x,11.1,15.9,13.8,5.1,1.5,pale);
-  box(scene,x,13.75,15.9,14.2,.35,1.8,edge);
-  box(scene,x,8.55,15.0,14.0,.42,1.8,edge);
-  // Third-storey windows and tall pilasters establish the scale of a grand manor.
-  for(const wx of [-5.1,-2.55,0,2.55,5.1]){
-   const px=x+wx;
-   box(scene,px,11.15,15.02,1.22,2.65,.2,glass);
-   for(const dx of [-.7,.7])box(scene,px+dx,11.15,14.82,.13,2.9,.28,gold);
-   box(scene,px,9.78,14.82,1.55,.16,.3,edge);
-   box(scene,px,12.52,14.82,1.55,.16,.3,edge);
-   box(scene,px,11.15,14.8,.1,2.65,.3,gold);
-  }
-  // Tall corner towers with steep roofs make the silhouette unmistakably monumental.
-  for(const tx of [x-side*6.4,x+side*6.4]){
-   box(scene,tx,7.2,15.45,3.6,14.4,3.0,pale);
-   box(scene,tx,14.55,15.45,3.9,.35,3.25,edge);
-   for(const yy of [3.5,7.3,11.1]){
-    box(scene,tx,yy,13.88,1.2,2.45,.18,glass);
-    for(const dx of [-.68,.68])box(scene,tx+dx,yy,13.7,.13,2.7,.25,gold);
-    box(scene,tx,yy+1.28,13.7,1.55,.16,.3,edge);
-   }
-   const cap=new THREE.Mesh(new THREE.ConeGeometry(2.8,4.8,4),deep);
-   cap.position.set(tx,17.95,15.45);cap.rotation.y=Math.PI/4;cap.scale.z=.9;cap.castShadow=true;scene.add(cap);
-   cyl(scene,tx,15.0,15.45,.42,.42,.35,gold,12);
-  }
- }
- // Raised central clock tower and lantern cupola above the main pediment.
- box(scene,0,14.2,16.0,8.8,7.8,2.0,pale);
- box(scene,0,18.15,16.0,9.15,.35,2.25,edge);
- for(const x of [-2.65,0,2.65]){
-  box(scene,x,14.3,14.92,1.45,4.1,.18,glass);
-  for(const dx of [-.82,.82])box(scene,x+dx,14.3,14.72,.14,4.35,.28,gold);
-  box(scene,x,12.2,14.72,1.8,.18,.32,edge);
-  box(scene,x,16.4,14.72,1.8,.18,.32,edge);
- }
- const crown=new THREE.Mesh(new THREE.ConeGeometry(5.4,4.7,4),deep);
- crown.position.set(0,21.85,16.0);crown.rotation.y=Math.PI/4;crown.scale.z=.82;crown.castShadow=true;scene.add(crown);
- // Long lower wings and a continuous balustrade tie the towers into one estate.
- box(scene,0,2.0,16.2,37,.55,2.4,edge);
- for(const side of [-1,1]){
-  for(let x=side*3.5;x*side<17;x+=side*1.0)cyl(scene,x,2.7,14.85,.09,.11,1.25,pale,10);
-  box(scene,side*10.3,3.35,14.85,14.0,.22,.28,gold);
- }
-}
-function setupFlashlight(){const spot=new THREE.SpotLight(0xe8f0e8,190,42,Math.PI/6,.52,1.1);spot.position.set(.12,-.08,-.1);camera.add(spot);const aim=new THREE.Object3D();aim.position.set(0,0,-16);camera.add(aim);spot.target=aim;const glow=new THREE.PointLight(0xe2eddd,2.2,4);glow.position.set(.1,-.05,-.35);camera.add(glow);const beam=new THREE.Mesh(new THREE.ConeGeometry(3.4,13,32,1,true),new THREE.MeshBasicMaterial({color:0xdce8df,transparent:true,opacity:.055,side:THREE.DoubleSide,depthWrite:false}));beam.rotation.x=-Math.PI/2;beam.position.set(.12,-.08,-6.7);camera.add(beam);camera.userData.torch=spot;camera.userData.glow=glow;camera.userData.beam=beam;}
-function build(){
- scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,100);camera.position.set(0,1.68,43);scene.add(camera);
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.insertBefore(renderer.domElement,document.body.firstChild);
- scene.add(new THREE.HemisphereLight(0x9da9a5,0x26221e,.68));const moon=new THREE.DirectionalLight(0x8da5a4,.72);moon.position.set(-10,18,8);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.camera.left=-22;moon.shadow.camera.right=22;moon.shadow.camera.top=22;moon.shadow.camera.bottom=-22;scene.add(moon);
- room();addEstateArchitecture();addGrandMansionDetails();addExteriorMansion();addMansionSilhouette();setupFlashlight();
- // Floating dust motes catch the light without obscuring the room.
- const n=280,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*28;pos[i*3+1]=Math.random()*7;pos[i*3+2]=(Math.random()-.5)*36-4}
- const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(pos,3));const dust=new THREE.Points(geo,new THREE.PointsMaterial({color:0xd2c5a6,size:.025,transparent:true,opacity:.5,depthWrite:false}));scene.add(dust);
- $("loading").style.display="none";$("start").disabled=false;$("start").textContent="APPROACH ASHCROFT ESTATE";ready=true;
-}
-function toggleLight(){torchOn=!torchOn;camera.userData.torch.visible=torchOn;camera.userData.glow.visible=torchOn;camera.userData.beam.visible=torchOn;$("light").textContent=torchOn?"🔦 LIGHT ON":"🔦 LIGHT OFF";toast(torchOn?"The flashlight beam cuts through the dust.":"You are left with the estate's weak wall lights.");}
-$("light").addEventListener("click",toggleLight);$("scan").addEventListener("click",scan);$("capture").addEventListener("click",capture);$("interact").addEventListener("click",interact);$("run").addEventListener("pointerdown",e=>{e.preventDefault();sprinting=true});["pointerup","pointercancel","pointerleave"].forEach(ev=>$("run").addEventListener(ev,()=>sprinting=false));
-$("stick").addEventListener("pointerdown",e=>{e.preventDefault();stickId=e.pointerId;$("stick").setPointerCapture(e.pointerId);steer(e)});$("stick").addEventListener("pointermove",e=>{if(e.pointerId===stickId)steer(e)});$("stick").addEventListener("pointerup",()=>resetStick());$("stick").addEventListener("pointercancel",()=>resetStick());
-function steer(e){const r=$("stick").getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy),m=40;if(l>m){dx=dx/l*m;dy=dy/l*m}moveX=dx/m;moveY=dy/m;$("knob").style.transform="translate("+dx+"px,"+dy+"px)"}
-function resetStick(){moveX=moveY=0;$("knob").style.transform="translate(0,0)";stickId=null}
-document.addEventListener("pointerdown",e=>{if(!started||e.pointerType==="mouse"||e.clientX<innerWidth*.42||e.target.closest("#stick,#actions,button"))return;lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY});
-document.addEventListener("pointermove",e=>{if(e.pointerId!==lookId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.0042;pitch=Math.max(-1.05,Math.min(1.05,pitch-dy*.0035))});document.addEventListener("pointerup",e=>{if(e.pointerId===lookId)lookId=null});document.addEventListener("pointercancel",()=>lookId=null);
-addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(k in held)held[k]=true;if(k==="shift")sprinting=true;if(k==="e")interact();if(k==="f")toggleLight();if(k==="q")scan()});addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k in held)held[k]=false;if(k==="shift")sprinting=false});
-let mouse=false,mx=0,my=0;document.addEventListener("mousedown",e=>{if(started&&e.button===0&&innerWidth>700){mouse=true;mx=e.clientX;my=e.clientY}});document.addEventListener("mousemove",e=>{if(!mouse)return;yaw-=(e.clientX-mx)*.0035;pitch=Math.max(-1.05,Math.min(1.05,pitch-(e.clientY-my)*.003));mx=e.clientX;my=e.clientY});document.addEventListener("mouseup",()=>mouse=false);
-function update(dt,t){
- const f=Math.max(-1,Math.min(1,-moveY+(held.w?1:0)-(held.s?1:0))),s=Math.max(-1,Math.min(1,moveX+(held.d?1:0)-(held.a?1:0)));
- if(f||s){const n=Math.hypot(f,s)||1,step=(sprinting?4.2:2.35)*dt,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);let nx=player.x+((fx*f+rx*s)/n)*step,nz=player.z+((fz*f+rz*s)/n)*step;
- // Basic wall and furniture collision, with a small player radius.
- const blocked=(x,z)=>solids.some(c=>Math.abs(x-c.x)<c.hx+.34&&Math.abs(z-c.z)<c.hz+.34);
- if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;player.x=THREE.MathUtils.clamp(player.x,-14,14);player.z=THREE.MathUtils.clamp(player.z,-21,52);}
- camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;
- const hit=rayTarget();$("prompt").style.display=hit?"block":"none";if(hit)$("prompt").textContent="INTERACT · "+hit.userData.label;
- if(ghost&&!ghostCaptured){ghost.position.x=Math.sin(t*.0008)*.5;ghost.position.y=.12+Math.sin(t*.0016)*.12;ghost.rotation.y=Math.sin(t*.0006)*.18;if(scanOn){ghostLight.intensity=5+Math.sin(t*.006)*1.2;}}
- if(doorUnlocked&&player.z>11.3&&Math.abs(player.x)<3){$("where").innerHTML="ASHCROFT ESTATE<br>EXIT ACCESSIBLE";$("task").textContent="Reach the front doors and interact to leave."; }
- if(doorUnlocked&&player.z>13.3&&Math.abs(player.x)<3)finishChapter();
-}
-let previous=performance.now();function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-previous)/1000,.04);previous=now;if(started)update(dt,now);renderer.render(scene,camera)}
-$("start").addEventListener("click",()=>{if(!ready)return;if(doorUnlocked){location.reload();return}started=true;$("splash").style.display="none";toast("You stand at the gates of Ashcroft Manor. Cross the forecourt, climb the entrance steps and enter the manor.");});
-addEventListener("resize",()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-try{build();requestAnimationFrame(loop)}catch(e){console.error(e);$("loading").textContent="THE ESTATE COULD NOT INITIALIZE ON THIS DEVICE";}
-})();
+// Central entrance pavilion projects toward the courtyard.
+box(manor,0,8,-20,13,16,8,pale);box(manor,0,16.1,-20,14,.6,8.8,stone);
+for(let x of [-5.5,-2.8,2.8,5.5]){cylinder(manor,x,7.1,-15.55,.42,.62,14,pale,20);cylinder(manor,x,.35,-15.55,.8,.8,.65,stone,20);cylinder(manor,x,14.3,-15.55,.7,.7,.45,gold,20)}
+// Deep recessed entrance, huge doors and arched upper glazing.
+box(manor,0,4.7,-15.82,5.4,9.4,.4,dark);box(manor,-1.25,4.3,-15.56,2.35,8.1,.25,mat(0x241c17));box(manor,1.25,4.3,-15.56,2.35,8.1,.25,mat(0x241c17));
+for(let x of [-1.25,1.25]){box(manor,x,4.3,-15.36,.12,8,.1,gold);for(let y of [1.2,3.2,5.3,7.3])cylinder(manor,x,y,-15.3,.09,.09,.1,gold,10)}
+box(manor,0,10.3,-15.7,5.3,2.5,.2,glass);box(manor,0,9.05,-15.48,5.7,.22,.3,gold);
+for(let x of [-2.55,0,2.55])box(manor,x,10.3,-15.45,.12,2.5,.25,gold);
+// Grand pediment and central clock tower.
+const ped=new THREE.Mesh(new THREE.ConeGeometry(8.6,5.4,3),pale);ped.rotation.z=Math.PI;ped.rotation.y=Math.PI/2;ped.position.set(0,19.1,-20);ped.scale.set(1,1,1.15);manor.add(ped);
+box(manor,0,23,-29,10,7,8,pale);for(let x of [-3,0,3])windowBay(manor,x,23,-24.82,1.5,3.7);box(manor,0,26.6,-29,10.5,.45,8.5,stone);roofCone(manor,0,30.5,-29,7.2,8,roof,4);
+for(let side of [-1,1])for(let x of [side*13,side*29]){box(manor,x,10,-29,7,20,8,pale);box(manor,x,20.2,-29,7.5,.5,8.5,stone);for(let y of [4,9,14])windowBay(manor,x,y,-24.82,1.7,3.2);roofCone(manor,x,23.2,-29,6.2,9,roof,4);cylinder(manor,x,27.8,-29,.35,.35,1.2,gold,12)}
+// Buttresses, pilasters and cornices add depth and scale.
+for(let side of [-1,1])for(let x=side*7;x*side<34;x+=7){box(manor,x,8,-23.2,.7,16.5,.8,stone);box(manor,x,16.3,-23.2,1.1,.35,1.1,gold)}
+// Entrance stair and terrace.
+for(let i=0;i<9;i++){const z=-13+i*.85;box(scene,0,.08+i*.13,z,14+i*.65,.28,.95,pathmat)}
+box(scene,0,1.3,-6,23,.45,4,stone);
+for(let side of [-1,1]){for(let i=0;i<12;i++){const x=side*(5.8+i*.85);cylinder(scene,x,1.95,-7.4,.14,.18,1.3,pale,10)}box(scene,side*10.5,2.65,-7.4,12,.25,.35,gold)}
+// Massive wrought-iron gates and stone gatehouses far ahead of player.
+for(let side of [-1,1]){const x=side*15;box(scene,x,4,-2,5,8,5,pale);roofCone(scene,x,9,-2,4.1,4.5,roof,4);box(scene,x,1.0,-2.1,5.4,.5,5.4,stone);for(let k=0;k<6;k++){cylinder(scene,x+side*(k-2.5)*.66,3,-4,.065,.065,4.4,iron,8)}box(scene,x,5.3,-4,5,.25,.3,gold)}
+box(scene,0,2,-4,25,.3,.35,iron);for(let x=-12;x<=12;x+=.8){cylinder(scene,x,2.3,-4,.045,.045,4.4,iron,8);roofCone(scene,x,4.6,-4,.13,.35,gold,4)}
+// Gate pillars, lanterns and long gravel drive.
+for(let side of [-1,1]){const lamp=cylinder(scene,side*7,2.3,14,.16,.22,4.6,iron,12);box(scene,side*7,4.9,14,.85,1,.85,gold);const glow=new THREE.PointLight(0xffbd79,2.5,13);glow.position.set(side*7,5,14);scene.add(glow)}
+// A distant moon and drifting ground mist.
+const moonDisc=new THREE.Mesh(new THREE.SphereGeometry(5,24,24),new THREE.MeshBasicMaterial({color:0xc9d2d4}));moonDisc.position.set(-42,48,-85);scene.add(moonDisc);
+for(let i=0;i<18;i++){const mist=new THREE.Mesh(new THREE.PlaneGeometry(12,3),new THREE.MeshBasicMaterial({color:0x9ca7a4,transparent:true,opacity:.045,depthWrite:false,side:THREE.DoubleSide}));mist.position.set((i%6-3)*9,.2+(i%3)*.15,25-Math.floor(i/6)*18);mist.rotation.x=-Math.PI/2;scene.add(mist)}
+// First-person player begins far down the estate drive, facing the full facade.
+const player={x:0,y:1.72,z:51};let yaw=0,pitch=-.025,moveX=0,moveY=0,sprint=false,torchOn=true,started=false,lookPointer=null,lastX=0,lastY=0;const keys={};
+camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";
+const spot=new THREE.SpotLight(0xffe5bd,95,38,Math.PI/8,.45,1.4);spot.position.set(0,0,0);spot.target.position.set(0,0,-1);camera.add(spot);camera.add(spot.target);const glow=new THREE.PointLight(0xffd8a0,1.2,5);glow.position.set(0,0,0);camera.add(glow);
+function notify(t){const el=document.getElementById("toast");el.textContent=t;el.style.display="block";clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.style.display="none",2800)}
+function toggleLight(){torchOn=!torchOn;spot.visible=torchOn;glow.visible=torchOn;document.getElementById("light").textContent="LIGHT · "+(torchOn?"ON":"OFF");notify(torchOn?"Flashlight on. The beam cuts through the fog.":"Flashlight off.");}
+document.getElementById("light").addEventListener("click",toggleLight);
+document.getElementById("sprint").addEventListener("pointerdown",()=>sprint=true);["pointerup","pointercancel","pointerleave"].forEach(e=>document.getElementById("sprint").addEventListener(e,()=>sprint=false));
+document.getElementById("scan").addEventListener("click",()=>notify("Your sensor detects a signal somewhere beyond the entrance."));
+document.getElementById("interact").addEventListener("click",()=>{if(Math.abs(player.z+15)<7)notify("The manor doors are sealed. Find another way inside.");else notify("The estate gates stand ahead. Keep moving toward the manor.");});
+const stick=document.getElementById("stick"),nub=document.getElementById("nub");let stickId=null;
+stick.addEventListener("pointerdown",e=>{stickId=e.pointerId;stick.setPointerCapture(stickId);setStick(e)});stick.addEventListener("pointermove",e=>{if(e.pointerId===stickId)setStick(e)});function setStick(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.min(34,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);nub.style.transform="translate("+(Math.cos(a)*d)+"px,"+(Math.sin(a)*d)+"px)";moveX=Math.cos(a)*d/34;moveY=Math.sin(a)*d/34}function resetStick(){stickId=null;moveX=moveY=0;nub.style.transform="translate(0,0)"}stick.addEventListener("pointerup",resetStick);stick.addEventListener("pointercancel",resetStick);
+renderer.domElement.addEventListener("pointerdown",e=>{if(!started||innerWidth<800)return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener("pointermove",e=>{if(e.pointerId!==lookPointer)return;yaw-=(e.clientX-lastX)*.0035;pitch=Math.max(-.65,Math.min(.55,pitch-(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});renderer.domElement.addEventListener("pointerup",()=>lookPointer=null);
+document.addEventListener("pointerdown",e=>{if(!started||innerWidth>=800||e.target.closest("#controls"))return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY});document.addEventListener("pointermove",e=>{if(e.pointerId!==lookPointer)return;yaw-=(e.clientX-lastX)*.004;pitch=Math.max(-.65,Math.min(.55,pitch-(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});document.addEventListener("pointerup",()=>lookPointer=null);
+addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key==="Shift")sprint=true;if(e.key.toLowerCase()==="f")toggleLight();if(e.key.toLowerCase()==="e")document.getElementById("interact").click()});addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;if(e.key==="Shift")sprint=false});
+document.getElementById("begin").addEventListener("click",()=>{started=true;document.getElementById("start").style.display="none";document.getElementById("controls").style.display="block";notify("ASHCROFT ESTATE · Follow the lantern-lit drive.");});
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(started){let f=moveY,s=moveX;if(keys.w||keys.arrowup)f-=1;if(keys.s||keys.arrowdown)f+=1;if(keys.a||keys.arrowleft)s-=1;if(keys.d||keys.arrowright)s+=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=sprint||keys.shift?10:5.4;const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);player.x+=((fx*f+rx*s)*speed*dt);player.z+=((fz*f+rz*s)*speed*dt);player.x=THREE.MathUtils.clamp(player.x,-42,42);player.z=THREE.MathUtils.clamp(player.z,-18,58);camera.position.set(player.x,player.y,player.z);camera.rotation.y=yaw;camera.rotation.x=pitch;}const t=performance.now()*.001;warm.intensity=2.6+Math.sin(t*1.7)*.25;renderer.render(scene,camera)}
+addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+animate();
 </script></body></html>
