@@ -45,7 +45,7 @@ function cyl(x,y,z,rt,rb,h,m,n=12){return mesh(new THREE.CylinderGeometry(rt,rb,
 function light(x,y,z,color,intensity,dist){const l=new THREE.PointLight(color,intensity,dist);l.position.set(x,y,z);scene.add(l);return l}
 scene.add(new THREE.HemisphereLight(0xa9bac0,0x282019,1.25));
 const moon=new THREE.DirectionalLight(0xb2c8d0,2.2);moon.position.set(-30,55,35);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
-const ambientWarm=light(0xffb36d,8,35,0xffa65c,1.2,36);
+const ambientWarm=light(0,5,0,0xffa65c,1.2,36);
 const flashlight=new THREE.SpotLight(0xe8f4ff,0,46,Math.PI/7,.7,1);const target=new THREE.Object3D();target.position.set(0,0,-1);camera.add(flashlight,target);flashlight.target=target;scene.add(camera);
 const beam=new THREE.Mesh(new THREE.ConeGeometry(2.2,25,22,1,true),new THREE.MeshBasicMaterial({color:0xdcefff,transparent:true,opacity:.1,depthWrite:false,side:THREE.DoubleSide}));beam.rotation.x=-Math.PI/2;beam.position.set(0,-.04,-12.6);beam.visible=false;camera.add(beam);
 let lightOn=false;function toggleLight(){lightOn=!lightOn;flashlight.intensity=lightOn?190:0;beam.visible=lightOn;document.getElementById('light').classList.toggle('active',lightOn);document.getElementById('light').textContent=lightOn?'LIGHT ON':'LIGHT'}
@@ -70,8 +70,12 @@ for(const s of [-1,1]){for(let z=-14;z<=8;z+=5){box(s*13,5.5,z,.9,11,1.1,paleSto
 const frontPorch=box(0,4.4,14,11,.6,4,paleStone);for(const x of [-4.5,4.5]){cyl(x,2.2,13.2,.38,.48,4.4,paleStone);cyl(x,4.45,13.2,.65,.65,.3,gold)}
 // Real walkable shell and two complete levels, with rooms opening from a central hall.
 box(0,.08,-3,23.2,.32,29.2,floorMat);
-box(0,7.15,-3,23.2,.36,29.2,floorAlt);
-for(const y of [7,14]){box(-11.8,y/2-0.0,-3,.48,y,30,darkStone);box(11.8,y/2,-3,.48,y,30,darkStone);box(0,y/2,-18,24,y, .5,darkStone)}
+for(const side of [-1,1])box(side*18,.08,-3,11.5,.32,29.2,floorMat);
+// The upper gallery is split around the open stairwell so the stair flights reach it.
+box(-8.7,7.15,-3,5.8,.36,29.2,floorAlt);box(8.7,7.15,-3,5.8,.36,29.2,floorAlt);
+box(0,7.15,-12,11.6,.36,12,floorAlt);
+for(const side of [-1,1])box(side*18,7.15,-3,11.5,.36,29.2,floorAlt);
+for(const y of [3.5,10.5]){for(const side of [-1,1]){for(const [z,len] of [[-15,6],[-8,4],[0,4],[8,6]])box(side*11.8,y,z,.48,7,len,darkStone);box(side*24,y,-3,.48,7,30,darkStone)}box(0,y,-18,24,7,.5,darkStone)}
 // Front wall segments leave a broad entrance; rear wall includes a central doorway.
 for(const s of [-1,1])box(s*8,5.9,11.9,7.5,11.8,.55,stone);
 box(0,11,11.9,8.6,2,.55,stone);
