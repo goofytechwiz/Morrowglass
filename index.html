@@ -35,7 +35,7 @@ const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,320);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.insertBefore(renderer.domElement,document.body.firstChild);
 const mat=(c,r=.86,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const stone=mat(0x55564f),paleStone=mat(0x777365),darkStone=mat(0x292d2c),roof=mat(0x202d31),wood=mat(0x39251b),darkWood=mat(0x211713),gold=mat(0x9b8054,.5,.65),floorMat=mat(0x393733,.8),floorAlt=mat(0x292b2b,.78),carpet=mat(0x4b2024),grass=mat(0x263426);
+const stone=mat(0x55564f),paleStone=mat(0x777365),darkStone=mat(0x292d2c),shadowStone=mat(0x343735,.94),roof=mat(0x202d31),wood=mat(0x39251b),darkWood=mat(0x211713),gold=mat(0x9b8054,.5,.65),floorMat=mat(0x393733,.8),floorAlt=mat(0x292b2b,.78),carpet=mat(0x4b2024),grass=mat(0x263426);
 const litGlass=new THREE.MeshStandardMaterial({color:0x9b6536,emissive:0xff8735,emissiveIntensity:1.1,roughness:.25});
 const coldGlass=new THREE.MeshStandardMaterial({color:0x243b45,emissive:0x31586b,emissiveIntensity:.35,roughness:.25});
 const flameMat=new THREE.MeshBasicMaterial({color:0xffc06a});
