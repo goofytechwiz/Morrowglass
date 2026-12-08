@@ -32,9 +32,9 @@ function build(){
  verts=[];
  floor(0,-27,36,150);floor(-40,-18,44,108);floor(40,-18,44,108);floor(-68,-15,16,76);floor(68,-15,16,76);floor(0,43,52,34);floor(0,-105,52,34);
  wall(-76,-16,1,82,19);wall(76,-16,1,82,19);wall(-68,-57,16,1,18);wall(68,-57,16,1,18);wall(-68,25,16,1,18);wall(68,25,16,1,18);wall(-26,58,1,28,18);wall(26,58,1,28,18);wall(0,72,52,1,18);wall(-26,-121,1,28,20);wall(26,-121,1,28,20);wall(0,-135,52,1,20);
- wall(-26,43,1,28,18);wall(26,43,1,28,18);wall(-18,-20,1,118,18);wall(18,-20,1,118,18);
- wall(-54,-16,1,82,16);wall(-40,-57,28,1,16);wall(-54,25,1,28,16);wall(-40,39,28,1,16);wall(-40,-4,28,1,13);wall(-40,-29,28,1,13);wall(-40,-47,28,1,13);wall(-68,-4,1,24,13);
- wall(54,-16,1,82,17);wall(40,-57,28,1,17);wall(54,25,1,28,17);wall(40,39,28,1,17);wall(40,-4,28,1,13);wall(40,-29,28,1,13);wall(40,-47,28,1,13);wall(68,-4,1,24,13);
+ wall(-26,43,1,28,18);wall(26,43,1,28,18);for(let z of [29,4,-22,-48,-75]){wall(-18,z,1,15,18);wall(18,z,1,15,18)}
+ for(let z of [36,10,-16,-42])wall(-54,z,1,14,16);wall(-40,-57,28,1,16);wall(-54,25,1,28,16);wall(-40,39,28,1,16);wall(-40,-4,28,1,13);wall(-40,-29,28,1,13);wall(-40,-47,28,1,13);wall(-68,-4,1,24,13);
+ for(let z of [36,10,-16,-42])wall(54,z,1,14,17);wall(40,-57,28,1,17);wall(54,25,1,28,17);wall(40,39,28,1,17);wall(40,-4,28,1,13);wall(40,-29,28,1,13);wall(40,-47,28,1,13);wall(68,-4,1,24,13);
  wall(-26,-91,1,56,18);wall(26,-91,1,56,18);wall(-13,-107,1,28,15);wall(13,-107,1,28,15);wall(-13,-121,26,1,15);
  wall(-40,58,28,1,14);wall(40,58,28,1,14);wall(-54,44,1,26,13);wall(54,44,1,26,13);
  for(let z of [48,30,10,-10,-31,-52,-74,-96,-116])for(let x of [-15,15])column(x,z,16);
@@ -87,7 +87,7 @@ function persp(f,a,n,far){let q=1/Math.tan(f/2),nf=1/(n-far);return[q/a,0,0,0,0,
 function mul(a,b){let o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
 let W=innerWidth,H=innerHeight,player={x:0,y:2.15,z:48,yaw:0,pitch:.02},joy={x:0,y:0},keys={},running=false,started=false,magic=false,drag=false,last={x:0,y:0},lastTime=0;
 function resize(){W=innerWidth;H=innerHeight;let d=Math.min(devicePixelRatio||1,1.5);canvas.width=fxc.width=Math.floor(W*d);canvas.height=fxc.height=Math.floor(H*d);canvas.style.width=fxc.style.width=W+'px';canvas.style.height=fxc.style.height=H+'px';gl.viewport(0,0,canvas.width,canvas.height);fx.setTransform(d,0,0,d,0,0)}addEventListener('resize',resize);resize();
-const walls=[[-76,-16,1,82],[76,-16,1,82],[-68,-57,16,1],[68,-57,16,1],[-68,25,16,1],[68,25,16,1],[-26,58,1,28],[26,58,1,28],[0,72,52,1],[-26,-121,1,28],[26,-121,1,28],[0,-135,52,1],[-54,-16,1,82],[54,-16,1,82],[-40,-57,28,1],[40,-57,28,1],[-40,39,28,1],[40,39,28,1]];
+const walls=[[-76,-16,1,82],[76,-16,1,82],[-68,-57,16,1],[68,-57,16,1],[-68,25,16,1],[68,25,16,1],[-26,58,1,28],[26,58,1,28],[0,72,52,1],[-26,-121,1,28],[26,-121,1,28],[0,-135,52,1],[-40,-57,28,1],[40,-57,28,1],[-40,39,28,1],[40,39,28,1]];
 function blocked(x,z){if(x < -75 || x > 75 || z < -134 || z > 71)return true;for(const [wx,wz,ww,wd] of walls){if(Math.abs(x-wx)<ww/2+.65&&Math.abs(z-wz)<wd/2+.65)return true}return false}
 function move(dx,dz){let nx=player.x+dx,nz=player.z+dz;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;player.x=Math.max(-46,Math.min(46,player.x));player.z=Math.max(-96,Math.min(38,player.z))}
 function labelRoom(){let s='THE GRAND FOYER';if(player.x< -25)s=player.z>20?'THE PORTRAIT GALLERY':'THE GRAND LIBRARY';else if(player.x>25)s=player.z>0?'THE HAUNTED BALLROOM':player.z< -30?'THE CURIOSITY ROOM':'THE BANQUET HALL';else if(player.z< -100)s='THE VEILED CHAPEL & CRYPT';else if(player.z< -55)s='THE CLOCKWORK CORRIDOR';else if(player.z>35)s='THE ENTRANCE HALL';else s='THE GRAND STAIR HALL';$('room').innerHTML=s+'<br>THE NIGHTMARE MANSION';}
