@@ -77,131 +77,115 @@ buildTerrain();cube(0,-.02,48,18,.18,120,'path');cube(0,.02,-22,20,.12,22,'path'
 // distant ridge and moon
 for(let i=0;i<13;i++){let x=-150+i*25,h=18+(i%4)*7;cone(x,-1,-160,28,h,'dark',5)}
 sphere(82,67,-145,13,'moon');
-// COMPLETE MANSION REBUILD — a new asymmetrical Gothic nightmare estate.
- // Broad central great hall, connected side wings, rear gallery and a monumental entrance.
- cube(0,-.42,-50,46,.8,84,'stone');cube(-45,-.42,-52,44,.8,52,'stone');cube(45,-.42,-52,44,.8,52,'stone');cube(0,-.42,-88,134,.8,8,'stone');
- // Exterior shell with a wide entrance opening.
- cube(-67,0,-50,2.2,30,84,'stone');cube(67,0,-50,2.2,30,84,'stone');cube(-36.5,0,-91,63,30,2.4,'stone');cube(36.5,0,-91,63,30,2.4,'stone');
- cube(-37,0,-8.5,60,30,2.2,'stone');cube(37,0,-8.5,60,30,2.2,'stone');
- // Connected wings and interior passages.
+// COMPLETE REBUILD — THE BLACKTHORN MANOR: a new, asymmetrical cruciform estate.
+ // A deep central hall, offset west library, eastern refectory wing and a rear chapel.
+ cube(0,-.42,-40,56,.8,66,'stone');
+ cube(-45,-.42,-54,36,.8,58,'stone');
+ cube(45,-.42,-65,36,.8,52,'stone');
+ cube(0,-.42,-82,56,.8,22,'stone');
+ // Main hall outer walls; the front opening aligns with the existing animated doors.
+ cube(-28,0,-41,2.4,29,64,'stone');cube(28,0,-41,2.4,64,29,'stone');
+ cube(-17,0,-10,22,29,2.4,'stone');cube(17,0,-10,22,29,2.4,'stone');
+ // West library wing is deliberately longer and set farther forward.
+ cube(-63,0,-55,2.4,27,58,'pale');
+ cube(-45,0,-27,36,25,2.4,'pale');cube(-45,0,-84,36,25,2.4,'pale');
+ // East refectory wing is shorter, shifted toward the rear, with a tall end gable.
+ cube(63,0,-65,2.4,25,50,'stone');
+ cube(45,0,-40,36,25,2.4,'stone');cube(45,0,-90,36,25,2.4,'stone');
+ // Rear chapel closes the plan and joins both wings through broad passages.
+ cube(-17,0,-93,22,27,2.4,'pale');cube(17,0,-93,22,27,2.4,'pale');
+ // Carved passage piers frame the open connections between the hall and each wing.
  for(const side of [-1,1]){
-  // Short wall piers leave three broad, real doorways into each wing.
-  for(const part of [[-76.5,3],[-62,14],[-41,12],[-25.5,3]])cube(side*45,0,part[0],2,24,part[1],'pale');
-  cube(side*45,0,-79,44,24,2,'pale');cube(side*45,0,-25,44,24,2,'pale');
-  cube(side*45,0,-39,2,13,1.4,'stone');cube(side*45,0,-63,2,13,1.4,'stone');
-  for(const z of [-31,-51,-73]){cube(side*23.2,0,z,1.2,12,5.2,'trim');cube(side*23.2,11.8,z,2.2,1,6.4,'pale')}
+  const zList=side<0?[-43,-57]:[-55,-69];
+  for(const z of zList){cube(side*28,0,z,2.5,19,2.2,'trim');cube(side*28,18.7,z,5,1.2,3.4,'pale')}
  }
- cube(-45,0,-51,1.1,13,1.2,'stone');cube(45,0,-51,1.1,13,1.2,'stone');
- cube(-45,0,-72,1.1,13,1.2,'stone');cube(45,0,-72,1.1,13,1.2,'stone');
- cube(-18,0,-78,1.1,12,15,'stone');cube(18,0,-78,1.1,12,15,'stone');
- // Grand hall piers, upper gallery and a visible split staircase.
- for(const x of [-17,17])for(const z of [-24,-43,-62,-81]){cube(x,0,z,2.2,18,2.2,'pale');cube(x,17.5,z,3.5,1.1,3.5,'trim')}
- for(let i=0;i<12;i++){cube(-5.8,1+i*.72,-19-i*.95,7,.7,2.1,'pale');cube(5.8,1+i*.72,-19-i*.95,7,.7,2.1,'pale')}
- cube(0,10,-31,20,.8,5,'trim');cube(-18,14,-49,15,.7,33,'stone');cube(18,14,-49,15,.7,33,'stone');
- for(const side of [-1,1])for(let z=-63;z<=-36;z+=3)cube(side*25.2,13.8,z,.22,2.4,.22,'trim');
- // Steep roof masses form a jagged, irregular skyline.
- gableRoof(0,-49,58,91,30,67,'roof2');gableRoof(-45,-52,49,61,24,54,'roof');gableRoof(45,-52,49,61,24,54,'roof');
- gableRoof(0,-82,76,27,29,53,'roof');gableRoof(-24,-17,33,24,27,55,'roof');gableRoof(24,-17,33,24,27,55,'roof2');
- // Entrance gable and stone portal preserve the animated double doors.
- cube(-6.5,0,-8.4,1.8,22,2,'trim');cube(6.5,0,-8.4,1.8,22,2,'trim');cube(0,20,-8.4,15,2,2.2,'pale');
- tri([-8,21,-8.2],[8,21,-8.2],[0,36,-8.2],'roof',1);cube(0,35,-8.1,2,1.4,2,'trim');
- // Six unequal corner towers with steep conical caps and stone crowns.
- for(const p of [[-60,-17,42],[60,-17,48],[-60,-83,36],[60,-83,40],[-27,-88,52],[28,-88,46]]){
-  const [x,z,h]=p;cylinder(x,0,z,5.2,h,'pale',18);cylinder(x,h,z,6.1,1.3,'trim',18);cone(x,h+1,z,7.2,h*.48,'roof',18);
-  for(let k=0;k<5;k++){let a=k*Math.PI*2/5;cube(x+Math.cos(a)*4.5,h*.48,z+Math.sin(a)*4.5,.8,h*.48,.8,'stone')}
+ // Rear chapel threshold leaves a central walk-through opening.
+ cube(-18,0,-82,2.2,18,7,'stone');cube(18,0,-82,2.2,18,7,'stone');
+ // A high vaulted central hall, with deep ribs and a broken central runner.
+ gableRoof(0,-42,60,70,29,62,'roof2');
+ gableRoof(-45,-55,40,62,24,47,'roof');
+ gableRoof(45,-65,40,54,23,44,'roof2');
+ gableRoof(0,-83,58,24,25,47,'roof');
+ // Tall front-facing entrance gable, deliberately narrower than the old facade.
+ cube(-7,0,-10,2,24,2.4,'trim');cube(7,0,-10,2,24,2.4,'trim');
+ cube(0,23,-10,17,2,2.6,'pale');
+ tri([-9,24,-9.9],[9,24,-9.9],[0,42,-9.9],'roof',1);
+ cube(0,40,-9.8,2,1.5,1.6,'trim');
+ // One dominant central bell tower replaces the old paired giant cylindrical keeps.
+ cylinder(0,39,-40,10.5,19,'pale',20);
+ cylinder(0,57.5,-40,12,.9,'trim',20);
+ cone(0,58.4,-40,13.5,29,'roof',20);
+ cylinder(0,87.4,-40,1.8,4,'trim',12);
+ cone(0,91.4,-40,2.4,7,'trim',12);
+ // Four unequal corner turrets make the roofline irregular, not mirror-symmetrical.
+ for(const p of [[-59,-29,34],[-59,-82,27],[59,-43,29],[59,-87,38]]){
+  const [x,z,h]=p;cylinder(x,0,z,4.3,h,'pale',16);cylinder(x,h,z,5.1,1,'trim',16);
+  cone(x,h+1,z,6.2,h*.43,'roof',16);
  }
- // Tall lancet windows with recessed dark frames and cold glass.
- for(const side of [-1,1])for(const row of [7,19])for(let z=-82;z<=-18;z+=10){
-  cube(side*65.7,row,z,.22,7,4.6,'dark');cube(side*65.5,row,z,.18,5.5,3.1,'glass');
-  cube(side*65.2,row,z-2.5,.8,8,.55,'pale');cube(side*65.2,row,z+2.5,.8,8,.55,'pale');
-  cube(side*65.1,row-3.8,z,1.2,.7,5.5,'trim');cube(side*65.1,row+3.8,z,1.2,.7,5.5,'trim');
-  cube(side*65,row,z,.2,5.7,.16,'trim');cube(side*65,row,z,.2,.16,3.2,'trim');
- }
- // Front facade: heavy buttresses, pointed windows and layered stone courses.
- for(const side of [-1,1])for(const x of [side*17,side*31,side*48,side*61]){
-  cube(x,0,-9.2,2.8,29,2.6,'stone');cube(x,28.5,-9.2,4.4,1.5,3.2,'trim');cube(x,2,-9.2,4.2,1.5,3.2,'pale');
- }
- for(const x of [-54,-42,-30,-18,18,30,42,54]){
-  cube(x,14,-9.55,4.5,10,.28,'dark');cube(x,14,-9.35,3.1,8.4,.18,'glass');
-  tri([x-2.25,18,-9.3],[x+2.25,18,-9.3],[x,22,-9.3],'trim',.95);
-  cube(x,14,-9.1,.18,8.5,.18,'trim');cube(x,14,-9.1,3.2,.18,.18,'trim');
- }
- for(const y of [10,21,30])cube(0,y,-9.35,134,.42,.8,'trim');
- // Weathered masonry accents and interior candlelight.
- for(const side of [-1,1])for(let z=-86;z<-12;z+=8){cube(side*66.3,3+(z%3+3),z,1.1,2.8,1.2,'brick');cube(side*66.2,23,z,1.2,1.4,1.4,'stone')}
- cube(-5.9,6,-4.2,1.2,14,1.8,'trim');cube(5.9,6,-4.2,1.2,14,1.8,'trim');cube(0,13,-4.2,13,1.4,2,'pale');
- tri([-6.8,13.7,-4.15],[6.8,13.7,-4.15],[0,23,-4.15],'trim',1);
- cube(0,0,1,18,.8,7,'stone');for(let i=0;i<5;i++)cube(0,-.12+i*.32,4+i*1.05,20-i*2.1,.5,4.8,'pale');
- for(const z of [-25,-47,-69]){
-  cylinder(0,16,z,2.6,.35,'trim',12);cylinder(0,14.7,z,1.5,2.2,'dark',10);
-  for(let k=0;k<8;k++){let a=k*Math.PI/4,x=Math.cos(a)*3.4,zz=z+Math.sin(a)*3.4;cube(x,14.5,zz,.22,2.1,.22,'trim');sphere(x,15.7,zz,.35,'glow')}
- }
- for(const side of [-1,1])for(const z of [-34,-57,-80]){cube(side*57,0,z,5,7,1.4,'stone');cube(side*57,1.5,z+1,2.8,4,1.1,'dark');cube(side*57,0,z+1.2,3.2,.7,1.5,'trim')}
- for(const side of [-1,1])for(const z of [-89,-11]){cube(side*66,30,z,5,1.5,5,'trim');cone(side*66,31,z,2.5,5,'roof2',10)}
- // NEW INTERIOR SET PIECES — every wing opens back into the central circulation hall.
- // West wing: abandoned library with towering shelves, reading tables and cold candlelight.
+ // Deep-set lancet windows, stone reveals and iron mullions.
  for(const side of [-1,1]){
-  for(const z of [-35,-59,-82]){
-   // paired wall piers and carved lintels define connected room thresholds
-   cube(side*45,0,z,2.1,14,1.5,'stone');
-   cube(side*45,13.8,z,5,1.1,2.4,'trim');
-  }
-  // Tall bookcases set against the outer wing walls, leaving the walking lane clear.
-  for(const z of [-34,-43,-54,-65,-76]){
-   cube(side*61,0,z,1.2,9,6.2,'wood');
-   for(let y=1.5;y<9;y+=2.1)cube(side*60.25,y,z,1.1,.22,5.8,'trim');
-   for(let j=0;j<4;j++)cube(side*60.15,1.1+j*2.1,z-2.1+j%2*1.2,.32,1.1,.7,'brick');
-  }
-  // Long refectory tables and benches in the forward rooms.
-  for(const z of [-31,-56]){
-   cube(side*43,0,z,13,.7,3.4,'wood');
-   for(const x of [side*38,side*48])cube(x,-.05,z,1,2.4,1,'wood');
-   for(const x of [side*39,side*47])cube(x,0,z+3.2,2,.9,1,'trim');
-  }
-  // Wall sconces with warm, restrained pools of light.
-  for(const z of [-29,-46,-68,-84]){
-   cube(side*64,6,z,.35,1.8,.35,'trim');sphere(side*63.7,7.2,z,.55,'glow');
+  const x=side<0?-61:61;
+  for(let z=(side<0?-36:-49);z>=(side<0?-78:-83);z-=11){
+   cube(x,12,z,.25,10,4.8,'dark');cube(x+side*.18,12,z,.2,8,3.2,'glass');
+   cube(x+side*.35,12,z-2.5,.8,11,.55,'pale');cube(x+side*.35,12,z+2.5,.8,11,.55,'pale');
+   cube(x+side*.4,12,z,.2,8,.16,'trim');cube(x+side*.4,12,z,.2,.16,3.2,'trim');
+   tri([x+side*.42,16,z-1.6],[x+side*.42,16,z+1.6],[x+side*.42,20,z],'trim',.9);
   }
  }
- // Central hall: patterned stone runner, broken tile insets and repeating pointed arches.
- for(let z=-18;z>=-88;z-=7){
-  cube(0,.015,z,12,.08,3.2,'trim');
-  cube(0,.07,z,9,.08,2.2,'path');
+ // Front facade: one broad portal, two offset wings and a fractured stone cornice.
+ for(const x of [-24,-17,17,24]){cube(x,0,-11.2,2.4,27,2.8,'stone');cube(x,26.5,-11.2,3.8,1.4,3.4,'trim')}
+ for(const x of [-51,-39,39,51]){
+  cube(x,10,-28.3,4.2,9,.25,'dark');cube(x,10,-28.05,3,7.2,.18,'glass');
+  cube(x,10,-27.8,.18,8,.18,'trim');
+ }
+ for(const y of [9,20,29])cube(0,y,-11.4,56,.38,.65,'trim');
+ // West wing: tall library shelves, reading tables and fallen book piles.
+ for(let z=-36;z>=-77;z-=9){
+  cube(-59,0,z,1.1,10,6.5,'wood');
+  for(let y=1.5;y<10;y+=2.1)cube(-58.3,y,z,1,.22,6.1,'trim');
+  for(let j=0;j<4;j++)cube(-58.1,1+j*2.1,z-2+j%2*1.2,.3,1,.7,'brick');
+ }
+ for(const z of [-43,-67]){
+  cube(-43,0,z,13,.7,3.5,'wood');cube(-48,0,z,1,2.4,1,'wood');cube(-38,0,z,1,2.4,1,'wood');
+  for(let j=0;j<5;j++)cube(-42+j*.7,.5,z+2,.45,.5,.45,'pale');
+ }
+ // East wing: refectory benches, a serving hearth and wall sconces.
+ cube(53,0,-62,1.4,7,11,'stone');cube(52.2,2,-62,.4,4,7,'dark');
+ cube(51.9,1,-62,.25,1.2,3.8,'glow');
+ for(const z of [-53,-70,-82]){
+  cube(42,0,z,14,.7,3.4,'wood');
+  for(const x of [37,47])cube(x,0,z+2.7,2,.8,1,'trim');
+ }
+ // Chapel: raised altar, ribbed apse and broken stained glass.
+ cube(0,0,-85,15,.8,7,'trim');cube(0,.8,-89,10,2,1,'wood');
+ cube(0,2.8,-89,7,4,.5,'dark');tri([-3.5,4.8,-88.7],[3.5,4.8,-88.7],[0,10,-88.7],'trim');
+ for(const x of [-12,-7,7,12]){cube(x,0,-85,1.1,15,1.1,'pale');cube(x,14.8,-85,2.6,.8,2.6,'trim')}
+ for(const x of [-9,9]){cube(x,11,-91,.2,9,3,'glass');cube(x,11,-90.7,.3,9,.18,'trim')}
+ // Hall floor: irregular inlaid slabs and a long, worn runner.
+ for(let z=-17;z>=-77;z-=6){
+  cube(0,.02,z,13,.09,3,'trim');cube(0,.08,z,10,.08,2.2,'path');
+  for(const side of [-1,1])cube(side*8,.02,z,1.4,.1,2.7,'pale');
+ }
+ // Exposed ribs and iron chandeliers emphasize the hall's great height.
+ for(const z of [-25,-43,-61]){
   for(const side of [-1,1]){
-   cube(side*7,.02,z,1.3,.09,2.8,'stone');
-   cube(side*10,.02,z,1.2,.09,2.8,'pale');
+   cube(side*20,10,z,1.4,19,1.4,'trim');
+   tri([side*20-5,19,z],[side*20+5,19,z],[side*20,29,z],'pale',.9);
   }
+  cube(0,29,z,42,.8,1.2,'trim');
+  for(let y=20;y<28;y+=1.4)cube(0,y,z,.12,1.5,.12,'dark');
+  cylinder(0,19.5,z,3.6,.35,'trim',16);
+  for(let k=0;k<8;k++){let a=k*Math.PI/4,x=Math.cos(a)*3.1,zz=z+Math.sin(a)*3.1;cube(x,18.5,zz,.2,1.4,.2,'trim');sphere(x,19.5,zz,.3,'glow')}
  }
- for(const z of [-33,-52,-71]){
-  for(const side of [-1,1]){
-   cube(side*13,10,z,1.2,15,1.2,'trim');
-   tri([side*13-4,17,z],[side*13+4,17,z],[side*13,25,z],'stone',.9);
-  }
-  cube(0,24,z,26,1,1.2,'trim');
+ // Exterior buttresses, carved lintels and scattered candlelight.
+ for(const side of [-1,1])for(let z=-20;z>=-88;z-=12){
+  let x=side*(z>-35?27:side<0?62:62);
+  cube(x,0,z,2.8,20,3,'stone');cube(x,19.5,z,4.4,1.3,3.8,'trim');
  }
- // Rear gallery: a sealed-looking chapel alcove with a clear central approach.
- cube(0,0,-84,18,.35,10,'stone');
- cube(0,1,-88,12,2,1,'trim');cube(0,3,-88,8,3,.6,'dark');
- tri([-4,4,-87.6],[4,4,-87.6],[0,9,-87.6],'trim',1);
- for(const x of [-8,8]){
-  cube(x,0,-84,1.3,12,1.3,'stone');cube(x,11.8,-84,3,1,3,'trim');
-  sphere(x,7,-82.8,.7,'glow');
+ for(const x of [-27,27])for(const z of [-32,-55,-78]){
+  cube(x,5,z,1,2,.8,'trim');sphere(x,6.4,z,.5,'glow');
  }
- // Interior windows receive leaded mullions, deep stone reveals and cracked stained-glass color.
- for(const side of [-1,1])for(const z of [-31,-49,-69,-85]){
-  cube(side*66.05,15,z,1.1,10,5.4,'trim');
-  cube(side*65.8,15,z, .2,8,3.8,'glass');
-  cube(side*65.55,15,z, .2,8,.18,'trim');
-  cube(side*65.55,15,z, .2,.18,3.8,'trim');
-  tri([side*65.5,19,z-1.9],[side*65.5,19,z+1.9],[side*65.5,23,z],'glow',.65);
- }
- // Iron chandelier chains and suspended rings add scale to the vaulted great hall.
- for(const z of [-37,-59,-81]){
-  for(let y=17;y<24;y+=1.4)cube(0,y,z,.12,1.5,.12,'dark');
-  cylinder(0,15.8,z,3.8,.35,'trim',16);
-  for(let k=0;k<10;k++){let a=k*Math.PI*2/10,x=Math.cos(a)*3.3,zz=z+Math.sin(a)*3.3;cube(x,14.7,zz,.2,1.4,.2,'trim');sphere(x,15.7,zz,.28,'glow')}
- }
- // grand forecourt lamp posts
+// grand forecourt lamp posts
 for(const x of [-15,15]){cube(x,0,22,1.2,8,1.2,'dark');sphere(x,9,22,1.5,'glow')}
 // expanded exterior landscaping: circular fountain, garden beds, clipped hedges and lamps
 cylinder(0,0,43,7,.8,'trim',24);cylinder(0,.8,43,5,.35,'stone',24);cylinder(0,1.15,43,2.3,1.1,'pale',18);cone(0,2.3,43,1.3,2.2,'trim',16);sphere(0,4.7,43,.65,'glow');
@@ -329,56 +313,11 @@ for(const side of [-1,1])for(let i=0;i<7;i++){
  sphere(x+1,.2,z+.5,.8,'stone');
 }
 
-// ASHCROFT'S NEW OUTER KEEP — stronger silhouette, real vertical scale and layered Gothic massing.
-for(const side of [-1,1]){
- const tx=side*69,tz=-40;
- // Tall octagonal side towers rise above the roofline and anchor both ends of the manor.
- cylinder(tx,0,tz,8.2,49,'stone',20);
- cylinder(tx,4,tz,8.45,1.1,'trim',20);
- cylinder(tx,25,tz,8.5,.9,'pale',20);
- cylinder(tx,46,tz,9.1,1.5,'trim',20);
- cone(tx,47.5,tz,10.4,31,'roof',20);
- // Narrow recessed lancets and projecting stone ribs break up the cylindrical walls.
- for(let k=0;k<8;k++){
-  const a=k*Math.PI/4,px=tx+Math.cos(a)*8.15,pz=tz+Math.sin(a)*8.15;
-  cylinder(px,3,pz,.34,43,'pale',7);
-  if(k%2===0){
-   const wx=tx+Math.cos(a)*8.3,wz=tz+Math.sin(a)*8.3;
-   cube(wx,15,wz,1.1,10,.65,'trim');
-   cube(wx,15.2,wz+Math.sign(Math.sin(a))*.38,.62,8.4,.16,'glass');
-   cube(wx,15.2,wz+Math.sign(Math.sin(a))*.52,.12,8.2,.12,'glow');
-  }
- }
- // Four smaller corner turrets, each with a steep roof and a stone collar.
- for(let k=0;k<4;k++){
-  const a=Math.PI/4+k*Math.PI/2,ux=tx+Math.cos(a)*7.3,uz=tz+Math.sin(a)*7.3;
-  cylinder(ux,39,uz,2.5,9,'pale',12);
-  cylinder(ux,48,uz,3.1,.8,'trim',12);
-  cone(ux,48.8,uz,3.4,12,'roof2',12);
- }
- // Heavy projecting buttresses visibly brace the tower bases.
- for(let k=0;k<8;k++){
-  const a=k*Math.PI/4,ux=tx+Math.cos(a)*7.2,uz=tz+Math.sin(a)*7.2;
-  cube(ux,0,uz,2.4,19,2.4,'pale');
-  cube(ux,18,uz,3.5,1.4,3.5,'trim');
-  cone(ux,19.4,uz,2.5,4.5,'stone',8);
- }
-}
-// A second, taller central crown makes the manor read as a vast estate from the approach.
-cylinder(0,57,-23,8.8,15,'pale',20);
-cylinder(0,71,-23,10.4,1.5,'trim',20);
-cone(0,72.5,-23,12.2,24,'roof',20);
-cylinder(0,96,-23,2.4,5,'trim',12);
-cone(0,101,-23,2.8,8,'trim',12);
-// Additional broken roof ridges and tall chimneys create a layered, irregular skyline.
-for(const side of [-1,1]){
- for(let i=0;i<3;i++){
-  const x=side*(27+i*16),z=-51-(i%2)*8,h=42+(i%3)*5;
-  cube(x,h-3,z,4.6,10,5.2,'stone');
-  cube(x,h+2,z,5.5,1.1,6,'trim');
-  for(let j=-1;j<=1;j++)cube(x+j*1.45,h+4,z, .35,3.2,.45,'pale');
-  cone(x,h+5.8,z,3.3,5.5,'roof2',10);
- }
+// BLACKTHORN MANOR'S NEW ROOF SILHOUETTE — offset chimneys and broken slate ridges.
+for(const p of [[-43,-33,39],[43,-54,36],[-54,-70,31],[54,-79,33]]){
+ const [x,z,h]=p;cube(x,h-3,z,4.2,8,4.8,'stone');cube(x,h+1,z,5.2,1,5.6,'trim');
+ for(let j=-1;j<=1;j++)cube(x+j*1.25,h+3,z,.3,2.8,.4,'pale');
+ cone(x,h+4.5,z,3,5,'roof2',10);
 }
 // THE ESTATE GROUNDS — service buildings, conservatory, water garden and approach
 // A separate glass conservatory on the eastern lawn
@@ -505,19 +444,22 @@ let player={x:0,y:terrainHeight(0,145)+2.2,z:145,yaw:0,pitch:.105},joy={x:0,y:0}
 let doorOpen=false,doorAngle=0;
 const useButton=$('use');
 const solidBoxes=[
- // Outer stone shell
- {x0:-68,x1:-66,z0:-93,z1:-7},{x0:66,x1:68,z0:-93,z1:-7},
- {x0:-68,x1:-6.6,z0:-9.7,z1:-7.4},{x0:6.6,x1:68,z0:-9.7,z1:-7.4},
- {x0:-68,x1:-6.5,z0:-93,z1:-90},{x0:6.5,x1:68,z0:-93,z1:-90},
- // Wing wall piers: openings are deliberately left at three connecting passages
- {x0:-46,x1:-44,z0:-78,z1:-75},{x0:-46,x1:-44,z0:-69,z1:-55},{x0:-46,x1:-44,z0:-47,z1:-35},{x0:-46,x1:-44,z0:-27,z1:-24},
- {x0:44,x1:46,z0:-78,z1:-75},{x0:44,x1:46,z0:-69,z1:-55},{x0:44,x1:46,z0:-47,z1:-35},{x0:44,x1:46,z0:-27,z1:-24},
- // Rear gallery partitions and chapel piers
- {x0:-19,x1:-17,z0:-86,z1:-70},{x0:17,x1:19,z0:-86,z1:-70},
- {x0:-9,x1:-7,z0:-85,z1:-83},{x0:7,x1:9,z0:-85,z1:-83},
- // Distant side structures
+ // Blackthorn Manor's new stepped cruciform perimeter.
+ {x0:-64,x1:-61,z0:-84,z1:-27},
+ {x0:-64,x1:-27,z0:-29,z1:-26},
+ {x0:-64,x1:-27,z0:-86,z1:-83},
+ {x0:61,x1:64,z0:-90,z1:-40},
+ {x0:27,x1:64,z0:-42,z1:-39},
+ {x0:27,x1:64,z0:-92,z1:-89},
+ {x0:-29,x1:-27,z0:-73,z1:-10},
+ {x0:27,x1:29,z0:-73,z1:-10},
+ {x0:-29,x1:-7,z0:-11.8,z1:-9.3},
+ {x0:7,x1:29,z0:-11.8,z1:-9.3},
+ {x0:-29,x1:-9,z0:-94.5,z1:-92},
+ {x0:9,x1:29,z0:-94.5,z1:-92},
+ // Distant side structures.
  {x0:70,x1:94,z0:-31,z1:-5},{x0:-95,x1:-70,z0:-31,z1:-5}
-];
+;
 function blocked(x,z){
  const r=.78;
  for(const b of solidBoxes)if(x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r)return true;
