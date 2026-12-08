@@ -54,30 +54,51 @@ let seed=4817;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294
 const bladeGeo=new THREE.ConeGeometry(.07,.68,4);bladeGeo.translate(0,.34,0);
 const grass=new THREE.InstancedMesh(bladeGeo,mat(0x46523a),3700);const dummy=new THREE.Object3D();let gi=0;
 for(let i=0;i<3700;i++){const x=(rnd()-.5)*110,z=rnd()*105-15;if(Math.abs(x)<6&&z>8&&z<61)continue;if(Math.abs(x)<28&&z<4&&z>-28)continue;dummy.position.set(x,-.12,z);dummy.rotation.set((rnd()-.5)*.16,rnd()*6.28,(rnd()-.5)*.2);dummy.scale.set(.7+rnd()*.7,.5+rnd()*.9,.7+rnd()*.7);dummy.updateMatrix();grass.setMatrixAt(gi++,dummy.matrix)}grass.count=gi;grass.instanceMatrix.needsUpdate=true;scene.add(grass);
-// Mansion silhouette: crooked keep, chapel, glasshouse and three mismatched towers.
-function tower(x,z,r,h,material=stone){cyl(x,h/2,z,r,r*1.06,h,material,12);cyl(x,h+.12,z,r*1.13,r*1.13,.28,oldStone,12);const cap=mesh(new THREE.ConeGeometry(r*1.55,h*.48,8),roof,x,h+h*.24,z);cap.rotation.y=.22;for(let k=0;k<4;k++){const a=k*Math.PI/2;box(x+Math.cos(a)*r*.86,h*.62,z+Math.sin(a)*r*.86,.13,1.5,.13,windowWarm)}}
-function roofCap(x,y,z,w,h,d){const o=mesh(new THREE.ConeGeometry(w*.72,h,4),roof,x,y,z);o.rotation.y=Math.PI/4;o.scale.z=d/w;return o}
-function archWindow(x,y,z,w,h,lit=false){box(x,y,z,w+.38,h+.42,.28,blackStone);box(x,y,z-.18,w,h,.1,lit?windowWarm:windowCold);box(x-w*.5,y,z-.25,.1,h+.08,.12,gold);box(x+w*.5,y,z-.25,.1,h+.08,.12,gold);box(x,y-h*.5,z-.25,w+.12,.1,.12,gold);const a=mesh(new THREE.TorusGeometry(w*.5,.085,7,18,Math.PI),gold,x,y+h*.48,z-.23);a.rotation.z=Math.PI}
-box(0,7,-9,26,14,25,stone);box(0,14.12,-9,27,.45,26,oldStone);
-box(-19,5.5,-10,13,11,24,stone);box(-19,11.1,-10,13.5,.4,25,oldStone);
-box(19,5.2,-9,13,10.4,22,stone);box(19,10.5,-9,13.5,.4,23,oldStone);
-box(-19,7,-22,13,14,9,stone);roofCap(-19,17,-22,11,8,10);
-box(19,6,-19,13,12,8,stone);roofCap(19,15,-19,11,7,9);
-tower(-12,-20,3.3,22);tower(13,-21,2.8,29);tower(-25,-10,2.5,18);tower(24,-8,2.5,17);
-roofCap(0,19,-9,18,9,24);roofCap(-19,15,-10,10,8,22);roofCap(19,14,-9,10,7,19);
-// A tall crooked clock face on the eastern tower.
-const clockFace=mesh(new THREE.CircleGeometry(1.45,32),mat(0xc9b995,.55),13,22,-22,false);clockFace.rotation.x=0;clockFace.position.z=-24.85;
-const clockRing=mesh(new THREE.TorusGeometry(1.58,.13,8,32),gold,13,22,-24.78,false);
-box(13,22,-24.68,.12,1.05,.06,blackStone);box(13.45,22.15,-24.65,.92,.12,.06,blackStone);
-for(const x of [-9,-4.5,0,4.5,9]){archWindow(x,10.4,3.62,1.55,2.8,x===0);archWindow(x,4,3.62,1.7,2.45,x===0)}
-for(const side of [-1,1]){for(const z of [-17,-10,-3])archWindow(side*25.58,6,z,1.5,2.5,z===-10);for(const z of [-17,-8,0])archWindow(side*12.55,8,z,1.35,2.3,z===-8)}
-// A chapel-like west wing with a rose window; a glass conservatory to the east.
-const rose=mesh(new THREE.TorusGeometry(1.5,.16,9,32),gold,-19,8.5,2.45);rose.rotation.y=Math.PI/2;
-const roseGlass=mesh(new THREE.CircleGeometry(1.27,12),windowCold,-19,8.5,2.5,false);roseGlass.rotation.y=Math.PI/2;
-for(let i=0;i<5;i++){const x=14+i*2.1;box(x,4.8,2,1.8,9,.16,iron);box(x,4.8,-12,1.8,9,.16,iron)}
-for(let y=1;y<=8;y+=2){box(18,y,2,10,.12,.15,iron);box(18,y,-12,10,.12,.15,iron)}
-for(const x of [13,23])for(const z of [-12,2])box(x,4.8,z,.18,9,.18,iron);
-// Pointed entry portal, deep porch and open double doors.
+// WRAITHWOOD: a sprawling, asymmetrical Gothic estate, not a hotel-shaped house.
+function roofPlane(x,y,z,w,d,angle,material=roof){const o=box(x,y,z,w,.72,d,material);o.rotation.z=angle;return o}
+function spire(x,z,r,h){cyl(x,h*.34,z,r,r*.78,h*.68,blackStone,9);cyl(x,h*.68,z,r*1.22,r*1.22,.35,oldStone,9);const p=mesh(new THREE.ConeGeometry(r*1.7,h*.68,7),roof,x,h*.68+h*.34,z);p.rotation.y=.22;const fin=mesh(new THREE.ConeGeometry(.12,h*.22,5),gold,x,h*1.36,z);return p}
+function buttress(x,z,side=1,height=12){const foot=box(x+side*1.25,height*.25,z,.95,height*.5,1.5,oldStone);foot.rotation.z=-side*.16;const cap=box(x+side*1.45,height*.53,z,.65,.55,1.8,blackStone);cap.rotation.z=-side*.16;return foot}
+function frontGable(width,baseY,peakY,z){const sh=new THREE.Shape();sh.moveTo(-width/2,0);sh.lineTo(width/2,0);sh.lineTo(0,peakY-baseY);sh.closePath();const geo=new THREE.ExtrudeGeometry(sh,{depth:.8,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.18,bevelThickness:.15});return mesh(geo,blackStone,0,baseY,z)}
+// Central keep: taller nave, deep transept, and a sharply pitched roof.
+box(0,8,-10,23,16,29,stone);box(0,16.15,-10,24,.5,30,oldStone);
+box(0,9,-25,31,18,13,blackStone);box(0,18.2,-25,32,.55,14,oldStone);
+roofPlane(-6.1,22.2,-10,14.5,31,-.83);roofPlane(6.1,22.2,-10,14.5,31,.83);
+roofPlane(-8.1,24.2,-25,18,15,-.91);roofPlane(8.1,24.2,-25,18,15,.91);
+frontGable(25,15.9,29,4.05);
+// Side wings are lower, broken into several connected masses with their own roof ridges.
+for(const side of [-1,1]){
+ box(side*19,6.5,-10,13,13,27,side<0?stone:blackStone);
+ box(side*19,13.1,-10,13.6,.45,28,oldStone);
+ roofPlane(side*15.8,17.1,-10,8.7,29,-side*.78);
+ roofPlane(side*22.2,17.1,-10,8.7,29,side*.78);
+ // projecting transept shoulder and a high pointed gable
+ box(side*18,9,-23,17,18,14,stone);
+ roofPlane(side*13.7,20,-23,9.5,16,-side*.82);
+ roofPlane(side*22.3,20,-23,9.5,16,side*.82);
+ frontGable(15,12,23,side*0+(-16.1));
+}
+// Tower cluster: uneven heights, narrow shafts and needle-like crowns.
+tower(-12,-20,3.4,24);tower(13,-22,3.1,31);tower(-26,-10,2.8,20);tower(25,-7,2.7,18);
+tower(-7,-34,2.25,17);tower(8,-34,2.1,19);
+spire(-12,-20,1.25,13);spire(13,-22,1.05,17);spire(-26,-10,.9,11);spire(25,-7,.9,10);
+spire(-7,-34,.8,9);spire(8,-34,.8,10);
+// Deep Gothic buttresses climb the nave and the two side chapels.
+for(const x of [-10.7,-7.2,7.2,10.7]){buttress(x,3.7,x<0?-1:1,17);buttress(x,-24,x<0?-1:1,17)}
+for(const side of [-1,1])for(const z of [-20,-12,-3,5])buttress(side*25.3,z,side,12);
+// Narrow pointed windows, rose glass and carved vertical divisions.
+for(const x of [-9,-4.5,0,4.5,9]){archWindow(x,11,4.42,1.55,3.2,x===0);archWindow(x,5,4.42,1.7,2.7,x===0)}
+for(const side of [-1,1]){for(const z of [-18,-10,-2,5])archWindow(side*25.62,7,z,1.35,3,z===-10);for(const z of [-18,-8,1])archWindow(side*12.56,9,z,1.2,3,z===-8)}
+const rose=mesh(new THREE.TorusGeometry(2.15,.2,10,36),gold,-19,9,3.25);rose.rotation.y=Math.PI/2;
+const roseGlass=mesh(new THREE.CircleGeometry(1.88,12),windowCold,-19,9,3.3,false);roseGlass.rotation.y=Math.PI/2;
+for(let i=0;i<8;i++){const a=i*Math.PI/4;const rib=box(-19+Math.cos(a)*1.1,9+Math.sin(a)*1.1,3.15,.12,2.9,.1,gold);rib.rotation.z=a}
+// A crooked glass conservatory clings to the eastern chapel wing.
+for(let i=0;i<6;i++){const x=16+i*1.65;box(x,4.8,4,1.45,9,.14,iron);box(x,4.8,-13,1.45,9,.14,iron)}
+for(let y=1;y<=8;y+=1.5){box(20,y,4,10,.12,.15,iron);box(20,y,-13,10,.12,.15,iron)}
+for(const x of [15,25])for(const z of [-13,4])box(x,4.8,z,.18,9,.18,iron);
+// Broken flying buttress arches and small roof dormers break the skyline.
+for(const side of [-1,1])for(let i=0;i<3;i++){const z=-19+i*9;branch(side*11,13,z,side*15,19,z,.38);branch(side*15,19,z,side*19,13,z,.32)}
+for(const x of [-8,-3,3,8]){const d=mesh(new THREE.ConeGeometry(2.2,4.5,4),blackStone,x,25,-2);d.rotation.y=Math.PI/4;box(x,22.8,-2,2.6,.5,2.8,oldStone)}
+// Deep pointed entry portal, recessed porch and open double doors.
 box(-8.6,6,3.55,8.8,12,.55,stone);box(8.6,6,3.55,8.8,12,.55,stone);box(0,12,3.55,8,2,.55,stone);
 for(const x of [-5.2,5.2]){cyl(x,3.3,5.3,.48,.58,6.6,oldStone);cyl(x,6.7,5.3,.7,.7,.3,gold)}
 const archTop=mesh(new THREE.ConeGeometry(4.2,5.3,3),oldStone,0,10.1,3.3);archTop.rotation.y=Math.PI;
