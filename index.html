@@ -100,42 +100,72 @@ const path=box(0,.015,17,8,.06,42,mat(0x39372f));path.receiveShadow=true;
 
 for(let i=0;i<13;i++){const x=(i%2?1:-1)*(7.5+(i%3)*2.4),z=26-Math.floor(i/2)*5.5;const trunk=addMesh(new THREE.CylinderGeometry(.16,.38,5.4,7),mat(0x201d18),x,2.7,z);for(let b=0;b<4;b++){const limb=addMesh(new THREE.CylinderGeometry(.045,.12,2.7,5),mat(0x201d18),x+(Math.sin(i+b)*.8),4.5+b*.12,z+Math.cos(i+b)*.7);limb.rotation.z=(b-1.5)*.36-.25;}}
 for(let s of [-1,1]){for(let i=0;i<7;i++){const x=s*(7.2+i*.25),z=24-i*5.5;const post=box(x,.65,z,.35,1.3,.35,iron);const flame=addMesh(new THREE.SphereGeometry(.12,8,8),glass,x,1.45,z);const l=new THREE.PointLight(0xff8d39,2,7);l.position.set(x,1.7,z);scene.add(l);}}
-// Grand central block and connected wings, all solid 3D meshes
-// Main body
-box(0,5.2,-8,18,10.4,10,stone);box(0,10.45,-8,19,.45,10.8,trim);box(0,1.2,-2.86,19,2.4,.35,darkStone);
-// Central entrance projection and portico
-box(0,5.1,-1.7,7.2,10.2,3.4,darkStone);box(0,10.3,-1.7,8,.45,3.8,trim);box(0,7.2,.12,3.4,6.2,.3,wood);box(0,4.05,.3,2.7,.22,.12,trim);
-for(let x of [-2.6,2.6]){const c=addMesh(new THREE.CylinderGeometry(.28,.34,7.2,12),trim,x,3.6,-.05);box(x,7.25,-.05,.8,.35,.8,trim);box(x,.25,-.05,.85,.5,.85,trim)}
-// Wings and cross-gables
-for(let s of [-1,1]){box(s*12.1,4.3,-8,7,8.6,9,stone);box(s*12.1,8.65,-8,7.35,.4,9.35,trim);box(s*12.1,1.1,-3.35,7.5,2.2,.35,darkStone);const g=addMesh(new THREE.ConeGeometry(5.4,5.8,4),roof,s*12.1,11.4,-8);g.rotation.y=Math.PI/4;g.scale.z=.88;
- // wing windows
- for(let z of [-11.2,-5.1])for(let y of [3.1,6.1]){box(s*12.1,y,z,1.25,2.05,.16,darkStone);box(s*12.1,y,z+.11,.86,1.55,.08,glass);box(s*12.1,y,z+.18,.08,1.75,.08,trim);box(s*12.1,y,z+.18,1, .08,.08,trim);}
+// ASHCROFT ESTATE — complete architectural rebuild: a vast, connected Gothic manor.
+const mansionStone=mat(0x55534d),shadowStone=mat(0x252a29),roofSlate=mat(0x1b282b),agedTrim=mat(0x96866c),agedWood=mat(0x241915);
+const warmGlass=new THREE.MeshStandardMaterial({color:0x6c4b2e,emissive:0xff7b28,emissiveIntensity:.72,roughness:.24});
+const coldGlass=new THREE.MeshStandardMaterial({color:0x263b42,emissive:0x31586b,emissiveIntensity:.22,roughness:.3});
+function gable(x,z,w,h,depth,material=roofSlate){const g=addMesh(new THREE.ConeGeometry(w*.72,h,4),material,x,0,z);g.rotation.y=Math.PI/4;g.scale.z=depth/w;g.position.y=0;return g}
+function facadeWindow(x,y,z,face='front',w=1.35,h=2.35,lit=false){
+ const frame=face==='front'?box(x,y,z,w+.42,h+.42,.34,shadowStone):box(x,y,z,.34,h+.42,w+.42,shadowStone);
+ const pane=face==='front'?box(x,y,z-.19,w,h,.12,lit?warmGlass:coldGlass):box(x-.19,y,z,.12,h,w,lit?warmGlass:coldGlass);
+ if(face==='front'){box(x-w*.52,y,z-.27,.13,h+.18,.16,agedTrim);box(x+w*.52,y,z-.27,.13,h+.18,.16,agedTrim);box(x,y-h*.52,z-.27,w+.18,.13,.16,agedTrim);box(x,y+h*.52,z-.27,w+.18,.13,.16,agedTrim);box(x,y,z-.28,.09,h,.12,agedTrim);box(x,y,z-.28,w,.09,.12,agedTrim)}
+ else{box(x-.27,y,z-w*.52,.16,h+.18,.13,agedTrim);box(x-.27,y,z+w*.52,.16,h+.18,.13,agedTrim);box(x-.27,y-h*.52,z,.16,.13,w+.18,agedTrim);box(x-.27,y+h*.52,z,.16,.13,w+.18,agedTrim);box(x-.28,y,z,.12,h,.09,agedTrim);box(x-.28,y,z,.12,.09,w,agedTrim)}
+ const arch=addMesh(new THREE.TorusGeometry(w*.51,.11,7,20,Math.PI),agedTrim,x,y+h*.49,z-.24);if(face==='front')arch.rotation.z=Math.PI;
+ return pane;
 }
-// Central roof, tall attic gable and roof ridges
-const mainRoof=addMesh(new THREE.ConeGeometry(10.5,7.2,4),roof,0,14.1,-8);mainRoof.rotation.y=Math.PI/4;mainRoof.scale.z=.62;
-box(0,10.9,-8,8,.45,10,trim);
-const gable=addMesh(new THREE.ConeGeometry(5.4,5.6,4),darkStone,0,13.1,-2.2);gable.rotation.y=Math.PI/4;gable.scale.z=.52;
-box(0,11.2,-2.15,4.2,2.2,.35,stone);box(0,11.2,-1.94,1.5,1.4,.16,glass);
-// Four massive corner towers and two smaller turrets
-tower(-7.8,-12.3,2.05,13);tower(7.8,-12.3,2.05,13);tower(-15.1,-11.7,1.65,10.5);tower(15.1,-11.7,1.65,10.5);
-for(let s of [-1,1]){tower(s*4.2,-2.5,1.05,8.2);const sp=addMesh(new THREE.ConeGeometry(.9,5.8,8),roof,s*4.2,15.2,-2.5);}
-// Tall central spire and chimneys
-const spire=addMesh(new THREE.ConeGeometry(.9,10,8),roof,0,21.2,-8);const fin=addMesh(new THREE.SphereGeometry(.22,8,8),trim,0,26.3,-8);
-for(let s of [-1,1]){box(s*5.8,14.3,-10.2,1.2,4,1.2,darkStone);box(s*5.8,16.35,-10.2,1.5,.3,1.5,trim)}
-// Deep-set facade windows with stone surrounds, repeated across floors
-for(let s of [-1,1])for(let x of [2.8,5.2,10.3,13.8])for(let y of [3.3,6.5]){const xx=s*x;box(xx,y,-2.82,1.35,2.1,.24,darkStone);box(xx,y,-2.65,.92,1.62,.12,glass);box(xx,y,-2.55,.1,1.9,.12,trim);box(xx,y,-2.55,1.1,.1,.12,trim);box(xx,y,-2.55,.1,.1,.12,trim);}
-// Central upper windows and clock
-for(let x of [-2.3,2.3]){box(x,8.7,-.15,1.2,2.1,.2,darkStone);box(x,8.7,-.01,.78,1.6,.1,glass)}
-const clock=addMesh(new THREE.CylinderGeometry(.72,.72,.18,32),trim,0,12.8,-1.98);clock.rotation.x=Math.PI/2;const clockFace=addMesh(new THREE.CircleGeometry(.58,32),mat(0x171b1b),0,12.8,-1.86);clockFace.rotation.x=0;
-for(let i=0;i<12;i++){const a=i*Math.PI/6;box(Math.sin(a)*.44,12.8+Math.cos(a)*.44,-1.78,.045,.045,.035,trim)}
-// Broad approach steps, terrace, balustrades
-for(let i=0;i<6;i++){const z=1.1+i*.62;box(0,.18+i*.25,z,7.8-i*.15,.36,1.15,trim)}
-box(0,1.65,3.35,10,.3,2.2,stone);
-for(let s of [-1,1]){for(let i=0;i<8;i++){const z=2.5+i*1.15;box(s*5.3,1.2,z,.35,1.25,.35,trim)}box(s*5.3,1.85,6.2,.45,.22,9.2,trim)}
-// Iron gate and fence at the far end of the approach
-for(let s of [-1,1]){box(s*4.8,1.35,29,.35,2.7,.35,iron);const tip=addMesh(new THREE.ConeGeometry(.23,.7,4),iron,s*4.8,3,29);tip.rotation.y=Math.PI/4}
-for(let x=-4.4;x<=4.4;x+=.65){box(x,1.25,29,.07,2.4,.07,iron);const p=addMesh(new THREE.ConeGeometry(.09,.28,4),iron,x,2.58,29);p.rotation.y=Math.PI/4}
-box(0,.12,29,10,.24,.35,iron);
+function buttress(x,z,h=9,side=1){const b=addMesh(new THREE.BoxGeometry(.75,h,.9),shadowStone,x, h/2,z);b.rotation.z=side*.045;box(x,h*.78,z,.98,.32,1.12,agedTrim)}
+// Deep central keep and two long wings create a broad, unmistakably large estate.
+box(0,7,-25,20,14,39,mansionStone);box(0,14.1,-25,21,.55,40,agedTrim);
+box(-16,5.8,-20,13,11.6,31,mansionStone);box(16,5.8,-20,13,11.6,31,mansionStone);
+box(-16,11.7,-20,13.7,.48,31.7,agedTrim);box(16,11.7,-20,13.7,.48,31.7,agedTrim);
+// Rear ballroom and connecting cross-gallery extend the mansion deep into the grounds.
+box(0,7,-46,37,14,10,mansionStone);box(0,14.1,-46,38,.55,10.8,agedTrim);
+box(0,4.9,-52,25,9.8,5,mansionStone);box(0,9.9,-52,26,.4,5.5,agedTrim);
+// Layered slate roofs, long ridges, gables and dormers.
+box(0,17.15,-25,22,1.1,40,roofSlate);box(-16,14.35,-20,14,1,32,roofSlate);box(16,14.35,-20,14,1,32,roofSlate);
+const centralRidge=addMesh(new THREE.ConeGeometry(13,8.5,4),roofSlate,0,20.4,-25);centralRidge.rotation.y=Math.PI/4;centralRidge.scale.z=.58;
+for(const side of [-1,1]){
+ const wingRoof=addMesh(new THREE.ConeGeometry(9.3,7.2,4),roofSlate,side*16,17.4,-20);wingRoof.rotation.y=Math.PI/4;wingRoof.scale.z=.68;
+ const rearRoof=addMesh(new THREE.ConeGeometry(13,6.4,4),roofSlate,side*8,17.3,-46);rearRoof.rotation.y=Math.PI/4;rearRoof.scale.z=.58;
+}
+// Monumental entrance: recessed oak doors, stone arch, columns, balconies and broad stairs.
+box(0,5.4,-5.05,8.2,10.8,1.3,shadowStone);box(0,4.1,-4.28,3.6,7.9,.3,agedWood);
+box(-1.86,4.1,-4.05,.12,8,.18,agedTrim);box(1.86,4.1,-4.05,.12,8,.18,agedTrim);
+for(const x of [-3.3,3.3]){const col=addMesh(new THREE.CylinderGeometry(.42,.58,9.2,14),agedTrim,x,4.6,-3.65);box(x,9.25,-3.65,1.25,.5,1.25,agedTrim);box(x,.25,-3.65,1.4,.5,1.4,agedTrim)}
+const pediment=addMesh(new THREE.ConeGeometry(5.1,3.6,4),agedTrim,0,11.4,-4.1);pediment.rotation.y=Math.PI/4;pediment.scale.z=.38;
+box(0,10.1,-3.8,8.8,.5,1.4,agedTrim);
+for(let i=0;i<10;i++){const z=-.1+i*.82;box(0,.2+i*.2,z,10.5-i*.28,.4,1.35,agedTrim)}
+for(const side of [-1,1]){box(side*6,2.2,2.7,.5,2.4,11,shadowStone);for(let i=0;i<8;i++){const z=-1+i*1.3;box(side*6,1.6,z,.38,1.6,.38,agedTrim)}}
+// Three storeys of deep-set windows across the front elevation.
+for(const x of [-20,-16,-12,-8,-4,4,8,12,16,20])for(const y of [3.2,7.1,11.1])facadeWindow(x,y,-5.78,'front',x%8===0?1.55:1.25,2.3,(Math.abs(x)===4&&y===7.1));
+for(const side of [-1,1]){
+ for(const z of [-7,-12,-17,-22,-27,-32,-37])for(const y of [3.1,7,10.5])facadeWindow(side*22.62,y,z,'side',1.3,2.15,(z===-22&&y===7));
+ for(const z of [-10,-18,-27,-36]){buttress(side*22.1,z,11,side);box(side*22.35,11.4,z,1.05,.35,1.2,agedTrim)}
+}
+// Rear gallery windows and a huge central rose window.
+for(const x of [-15,-10,-5,5,10,15])for(const y of [3.3,7.3,11.1])facadeWindow(x,y,-51.12,'front',1.4,2.2,false);
+const rose=addMesh(new THREE.TorusGeometry(2.05,.22,10,40),agedTrim,0,10.7,-5.9);rose.rotation.y=0;
+const roseGlass=addMesh(new THREE.CircleGeometry(1.82,12),coldGlass,0,10.7,-5.82);roseGlass.rotation.y=0;
+// Tall corner towers with multiple stone courses, slit windows, battlements and needle roofs.
+function grandTower(x,z,r,h){
+ const shaft=addMesh(new THREE.CylinderGeometry(r*.98,r*1.13,h,12),mansionStone,x,h/2,z);
+ for(let y=3;y<h-1;y+=3.5){const band=addMesh(new THREE.CylinderGeometry(r*1.16,r*1.16,.28,12),agedTrim,x,y,z)}
+ const crown=addMesh(new THREE.CylinderGeometry(r*1.28,r*1.12,.8,12),shadowStone,x,h+.35,z);
+ for(let a=0;a<8;a++){const an=a*Math.PI/4,mer=box(x+Math.cos(an)*r*1.2,h+.95,z+Math.sin(an)*r*1.2,.48,1.2,.48,agedTrim);mer.rotation.y=-an}
+ const cap=addMesh(new THREE.ConeGeometry(r*1.3,h*.52,10),roofSlate,x,h+h*.77,z);
+ for(let y=3;y<h-1;y+=4){const w=box(x,y,z-r*.99,.65,1.8,.15,warmGlass);box(x,y,z-r*1.08,.95,2.1,.16,agedTrim)}
+ return shaft;
+}
+grandTower(-22,-7,3.05,17);grandTower(22,-7,3.05,17);grandTower(-22,-38,2.65,15);grandTower(22,-38,2.65,15);
+grandTower(-8,-48,2.15,13);grandTower(8,-48,2.15,13);
+// Smaller turrets, roof spires, chimneys and iron finials break up the roofline.
+for(const x of [-15,-7.5,7.5,15]){const t=addMesh(new THREE.CylinderGeometry(1.25,1.45,6,10),mansionStone,x,17,-17);const c=addMesh(new THREE.ConeGeometry(1.65,5.8,9),roofSlate,x,22.8,-17);const fin=addMesh(new THREE.ConeGeometry(.16,2.2,6),agedTrim,x,26.8,-17)}
+for(const x of [-11,-4,4,11]){box(x,20,-31,1.5,5,1.5,shadowStone);box(x,22.7,-31,1.8,.35,1.8,agedTrim)}
+// Long upper galleries, stone balconies and repeated carved pilasters.
+for(const side of [-1,1]){box(side*16,8.8,-4.2,11,.32,1.2,agedTrim);for(let i=0;i<9;i++){const x=side*(11+i*1.25);box(x,8.25,-4.25,.12,1.1,.12,agedTrim)}}
+for(let x=-20;x<=20;x+=4){box(x,1.05,-5.7,.42,2.1,.5,shadowStone);box(x,2.15,-5.7,.68,.25,.72,agedTrim)}
+// Exterior lanterns are set into the mansion's stonework.
+for(const side of [-1,1])for(const z of [-7,-18,-30,-42]){const lamp=addMesh(new THREE.BoxGeometry(.5,.75,.42),warmGlass,side*23.2,2.8,z);const glow=new THREE.PointLight(0xff9b50,2.3,10);glow.position.set(side*23.2,3,z);scene.add(glow)}
 // Haunted details: gravestones, bare trees, drifting spirits
 for(let i=0;i<15;i++){const x=(Math.random()-.5)*48,z=-28-Math.random()*30;const stoneHead=addMesh(new THREE.BoxGeometry(.85,1.15,.28),mat(0x3c403b),x,.58,z);stoneHead.rotation.z=(Math.random()-.5)*.12;box(x,.12,z,.95,.22,.4,darkStone)}
 const spirits=[];for(let i=0;i<5;i++){const ghost=new THREE.Group();const body=addMesh(new THREE.SphereGeometry(.48,16,12),new THREE.MeshStandardMaterial({color:0xa9c5bd,emissive:0x436d67,emissiveIntensity:1.1,transparent:true,opacity:.42}),0,0,0);body.scale.set(.7,1.25,.55);ghost.add(body);const glow=new THREE.PointLight(0x80c8b6,1.4,7);ghost.add(glow);ghost.position.set((Math.random()-.5)*28,2+Math.random()*3,-5-Math.random()*24);scene.add(ghost);spirits.push(ghost)}
