@@ -132,6 +132,45 @@ for(const side of [-1,1]){
 box(0,.02,-46,36,.35,10,hallFloor);box(-18.1,7,-46,.7,14,10,mansionStone);box(18.1,7,-46,.7,14,10,mansionStone);
 box(0,7,-51,36,14,.8,mansionStone);box(0,14.1,-46,37,.55,11,agedTrim);
 box(0,.02,-54,25,.35,5,hallFloor);box(0,5,-56.2,25,10,.7,mansionStone);
+// GRAND ENTRANCE HALL — detailed stone floor, twin staircases, galleries and chandeliers.
+const marbleA=mat(0x494640,.34),marbleB=mat(0x292b2a,.42),carpet=mat(0x481e20),goldMetal=mat(0x9b8055,.55,.72);
+for(let x=-8;x<=8;x+=2)for(let z=-42;z<=-8;z+=2){box(x,.205,z,1.92,.035,1.92,((Math.round(x/2)+Math.round(z/2))%2===0)?marbleA:marbleB)}
+box(0,.24,-25,4.4,.08,35,carpet);
+for(const side of [-1,1]){
+ // Tall fluted columns and carved capitals establish the scale of the entrance hall.
+ for(const z of [-10,-19,-28,-37]){const col=addMesh(new THREE.CylinderGeometry(.48,.62,11.5,12),agedTrim,side*8.35,5.95,z);for(let y of [1,10.8])addMesh(new THREE.CylinderGeometry(.78,.78,.42,12),goldMetal,side*8.35,y,z)}
+ // Upper gallery balustrade, with stone newels and repeated iron balusters.
+ box(side*7.1,5.35,-25,4.5,.35,31,shadowStone);
+ box(side*7.1,6.15,-25,4.5,.22,31,agedTrim);
+ for(let z=-39;z<=-10;z+=1.35){box(side*7.1,5.78,z,.12,.78,.12,goldMetal)}
+ for(const z of [-12,-23,-34]){box(side*5.15,3.5,z,.2,4,.2,agedTrim);box(side*5.15,5.55,z,.65,.3,.65,goldMetal)}
+ // Side room portals and heavy carved oak door panels.
+ for(const z of [-14,-26,-38]){box(side*9.18,2.6,z, .18,5.2,2.65,shadowStone);box(side*9.05,2.55,z, .18,4.6,1.95,agedWood);box(side*8.92,2.55,z,.08,4.8,.12,goldMetal);box(side*9.0,2.55,z,.1,.12,2.1,goldMetal);const knob=addMesh(new THREE.SphereGeometry(.11,8,8),goldMetal,side*8.82,2.5,z)}
+ // Wall sconces with warm flame-like glass and a point light.
+ for(const z of [-16,-31]){const arm=box(side*9.05,7,z,.55,.14,.16,goldMetal);arm.rotation.z=side*.2;const flame=addMesh(new THREE.SphereGeometry(.18,10,8),warmGlass,side*8.78,7.35,z);flame.scale.y=1.6;const glow=new THREE.PointLight(0xffa45e,2.2,8);glow.position.set(side*8.6,7.4,z);scene.add(glow)}
+}
+// Twin sweeping stair flights rising to the gallery landings.
+for(const side of [-1,1]){
+ for(let i=0;i<13;i++){const z=-39+i*.72,y=.32+i*.34;box(side*(4.4+i*.12),y,z,3.3,.34,.78,agedTrim);box(side*(4.4+i*.12),y+.2,z,3.34,.08,.8,marbleA)}
+ const rail=box(side*5.95,2.55,-34.5,.18,4.6,10.5,agedTrim);rail.rotation.x=-.28;rail.rotation.z=side*.02;
+ for(let i=0;i<11;i++){const z=-39+i*.86,y=.9+i*.34;box(side*5.95,y,z,.12,.95,.12,goldMetal)}
+}
+// Ornate ceiling ribs and three enormous suspended chandeliers.
+for(const z of [-12,-24,-36]){box(0,13.45,z,18.8,.28,.42,agedTrim);for(const x of [-8.8,8.8])box(x,12.95,z,.35,1,.35,shadowStone)}
+const chandeliers=[];
+for(const z of [-14,-27,-40]){
+ const c=new THREE.Group();c.position.set(0,11.7,z);scene.add(c);
+ const chain=addMesh(new THREE.CylinderGeometry(.045,.045,2.1,6),goldMetal,0,1.05,0);c.add(chain);
+ const hub=addMesh(new THREE.SphereGeometry(.48,10,8),goldMetal,0,0,0);c.add(hub);
+ for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*1.55,zz=Math.sin(a)*1.55;const arm=addMesh(new THREE.CylinderGeometry(.055,.08,1.65,6),goldMetal,x,-.12,zz);arm.rotation.z=Math.cos(a)*.8;arm.rotation.x=-Math.sin(a)*.8;c.add(arm);const candle=addMesh(new THREE.CylinderGeometry(.09,.12,.55,7),agedTrim,x,-.72,zz);c.add(candle);const flame=addMesh(new THREE.SphereGeometry(.12,8,8),warmGlass,x,-.38,zz);flame.scale.y=1.7;c.add(flame)}
+ const light=new THREE.PointLight(0xffb46b,3.8,19);light.position.set(0,-.3,0);c.add(light);chandeliers.push({group:c,light});
+}
+// Grand ballroom feature: raised dais, fireplace surround and portrait-like framed panels.
+box(0,.42,-48,11,.42,3.2,agedTrim);box(0,.68,-48,9.8,.12,2.4,carpet);
+box(0,4.1,-50.45,6.5,7.8,.55,shadowStone);box(0,4.2,-50.78,4.4,5.2,.16,agedWood);
+box(0,1.45,-50.92,2.9,2.2,.18,insideDark);
+for(const side of [-1,1]){box(side*3.15,4.1,-50.85,.35,7.4,.55,agedTrim);box(side*3.15,7.9,-50.85,6.7,.38,.65,agedTrim)}
+
 // Layered slate roofs, long ridges, gables and dormers.
 box(0,17.15,-25,22,1.1,40,roofSlate);box(-16,14.35,-20,14,1,32,roofSlate);box(16,14.35,-20,14,1,32,roofSlate);
 const centralRidge=addMesh(new THREE.ConeGeometry(13,8.5,4),roofSlate,0,20.4,-25);centralRidge.rotation.y=Math.PI/4;centralRidge.scale.z=.58;
@@ -329,7 +368,7 @@ const clockTime=new THREE.Clock();let lightningTimer=5,flashLeft=0,shake=0,scare
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clockTime.getDelta(),.04),t=clockTime.elapsedTime;
 if(started){let f=joyY+(keys.w?1:0)-(keys.s?1:0),s=joyX+(keys.d?1:0)-(keys.a?1:0),len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=(running?7:3.7)*dt;move((-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed,(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed)}
 camera.position.set(px,1.72,pz);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
-lanterns.forEach((l,i)=>{l.light.intensity=2.8+Math.max(0,Math.sin(t*7+l.phase))*3.8;l.mesh.material.emissiveIntensity=.7+Math.max(0,Math.sin(t*7+l.phase))*.8});ravens.forEach((r,i)=>{r.bird.position.y=r.baseY+Math.sin(t*1.4+r.phase)*.22;r.bird.position.x+=Math.sin(t*.5+r.phase)*.002;if(i%3===0)r.bird.rotation.y=Math.sin(t*.25+r.phase)*.4});const mp=motes.geometry.attributes.position;for(let i=0;i<moteCount;i++){mp.array[i*3+1]+=.002*Math.sin(t+i);if(mp.array[i*3+1]>3.4)mp.array[i*3+1]=.2}mp.needsUpdate=true;spirits.forEach((g,i)=>{g.position.y=2.4+Math.sin(t*1.2+i)*.7;g.position.x+=Math.sin(t*.35+i)*.0018;g.rotation.y=Math.sin(t+i)*.25});
+chandeliers.forEach((c,i)=>{c.light.intensity=3.2+Math.sin(t*1.7+i)*.55;c.group.rotation.y=Math.sin(t*.35+i)*.025});lanterns.forEach((l,i)=>{l.light.intensity=2.8+Math.max(0,Math.sin(t*7+l.phase))*3.8;l.mesh.material.emissiveIntensity=.7+Math.max(0,Math.sin(t*7+l.phase))*.8});ravens.forEach((r,i)=>{r.bird.position.y=r.baseY+Math.sin(t*1.4+r.phase)*.22;r.bird.position.x+=Math.sin(t*.5+r.phase)*.002;if(i%3===0)r.bird.rotation.y=Math.sin(t*.25+r.phase)*.4});const mp=motes.geometry.attributes.position;for(let i=0;i<moteCount;i++){mp.array[i*3+1]+=.002*Math.sin(t+i);if(mp.array[i*3+1]>3.4)mp.array[i*3+1]=.2}mp.needsUpdate=true;spirits.forEach((g,i)=>{g.position.y=2.4+Math.sin(t*1.2+i)*.7;g.position.x+=Math.sin(t*.35+i)*.0018;g.rotation.y=Math.sin(t+i)*.25});
 mists.forEach((m,i)=>{m.position.x+=Math.sin(t*.2+i)*.002;m.position.z+=.006;if(m.position.z>40)m.position.z=-35});
 warm.intensity=26+Math.sin(t*2)*4;
 const rp=rain.geometry.attributes.position;for(let i=0;i<rainCount;i++){const k=i*6;rp.array[k]-=.055;rp.array[k+1]-=.9;rp.array[k+2]+=.018;rp.array[k+3]-=.055;rp.array[k+4]-=.9;rp.array[k+5]+=.018;if(rp.array[k+1]<-1){const x=px+(Math.random()-.5)*150,y=35+Math.random()*18,z=pz-65+Math.random()*125;rp.array[k]=x;rp.array[k+3]=x-.12;rp.array[k+1]=y;rp.array[k+4]=y-.85;rp.array[k+2]=z;rp.array[k+5]=z+.08;}}rp.needsUpdate=true;
