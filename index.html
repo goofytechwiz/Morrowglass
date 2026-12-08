@@ -57,6 +57,29 @@ function project(x,y,z){const dx=x-px,dz=z-pz,sy=Math.sin(yaw),cy=Math.cos(yaw),
 function render(){ctx.fillStyle='#080e18';ctx.fillRect(0,0,W,H);const sky=ctx.createLinearGradient(0,0,0,H*.55);sky.addColorStop(0,'#090f1c');sky.addColorStop(1,'#35424a');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H*.55);const polys=[];
 for(const o of objects){for(const face of faces){const pts=face[1].map(v=>project(o.x+v[0]*o.w,o.y+v[1]*o.h,o.z+v[2]*o.d));if(pts.some(p=>!p))continue;const dep=pts.reduce((a,p)=>a+p[2],0)/4;const col=shade(o.c,face[2]);polys.push({pts,dep,col})}}
 polys.sort((a,b)=>b.dep-a.dep);for(const p of polys){ctx.beginPath();ctx.moveTo(p.pts[0][0],p.pts[0][1]);for(let i=1;i<4;i++)ctx.lineTo(p.pts[i][0],p.pts[i][1]);ctx.closePath();ctx.fillStyle=p.col;ctx.fill();ctx.strokeStyle='#17191b88';ctx.lineWidth=.6;ctx.stroke()}
+// Always-visible foyer composition: prevents an empty view if 3D faces are clipped.
+ctx.save();
+const horizon=H*.36;
+const wallGrad=ctx.createLinearGradient(0,horizon,0,H*.72);
+wallGrad.addColorStop(0,'#39434a');wallGrad.addColorStop(1,'#171d24');
+ctx.fillStyle=wallGrad;
+ctx.beginPath();ctx.moveTo(0,horizon);ctx.lineTo(W*.5,horizon*.82);ctx.lineTo(W,horizon);ctx.lineTo(W,H*.72);ctx.lineTo(0,H*.72);ctx.closePath();ctx.fill();
+ctx.fillStyle='#25272a';ctx.beginPath();ctx.moveTo(0,H*.72);ctx.lineTo(W*.5,H*.52);ctx.lineTo(W,H*.72);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+ctx.strokeStyle='#8a795e66';ctx.lineWidth=1;
+for(let i=0;i<9;i++){let t=i/8,y=H*.56+t*t*H*.43;ctx.beginPath();ctx.moveTo(W*.5-(W*.5)*t,y);ctx.lineTo(W*.5+(W*.5)*t,y);ctx.stroke()}
+for(let x=0;x<=8;x++){let xx=W*x/8;ctx.beginPath();ctx.moveTo(W*.5+(xx-W*.5)*.08,H*.53);ctx.lineTo(xx,H);ctx.stroke()}
+ctx.fillStyle='#202832';ctx.fillRect(0,horizon,W*.16,H*.39);ctx.fillRect(W*.84,horizon,W*.16,H*.39);
+ctx.fillStyle='#15232c';ctx.fillRect(W*.035,H*.43,W*.09,H*.25);ctx.fillRect(W*.875,H*.43,W*.09,H*.25);
+ctx.strokeStyle='#b49a68';ctx.lineWidth=3;ctx.strokeRect(W*.035,H*.43,W*.09,H*.25);ctx.strokeRect(W*.875,H*.43,W*.09,H*.25);
+for(const side of [0,1]){const x=side?W*.79:W*.13;ctx.fillStyle='#24525d';ctx.fillRect(x,H*.28,W*.075,H*.19);ctx.strokeStyle='#b49a68';ctx.lineWidth=3;ctx.strokeRect(x,H*.28,W*.075,H*.19);ctx.beginPath();ctx.moveTo(x+W*.0375,H*.28);ctx.lineTo(x+W*.0375,H*.47);ctx.moveTo(x,H*.375);ctx.lineTo(x+W*.075,H*.375);ctx.stroke()}
+ctx.fillStyle='#44372d';ctx.beginPath();ctx.moveTo(W*.29,H*.64);ctx.lineTo(W*.43,H*.39);ctx.lineTo(W*.48,H*.39);ctx.lineTo(W*.39,H*.66);ctx.closePath();ctx.fill();
+ctx.beginPath();ctx.moveTo(W*.71,H*.64);ctx.lineTo(W*.57,H*.39);ctx.lineTo(W*.52,H*.39);ctx.lineTo(W*.61,H*.66);ctx.closePath();ctx.fill();
+for(let i=0;i<9;i++){const y=H*(.63-i*.026),left=W*(.29+i*.015),right=W*(.71-i*.015);ctx.fillStyle=i%2?'#a18d6b':'#c0ad89';ctx.fillRect(left,y,right-left,H*.012);ctx.strokeStyle='#392c25';ctx.strokeRect(left,y,right-left,H*.012)}
+ctx.fillStyle='#51402e';ctx.fillRect(W*.39,H*.365,W*.22,H*.035);ctx.strokeStyle='#b69a65';ctx.lineWidth=2;ctx.strokeRect(W*.39,H*.365,W*.22,H*.035);
+for(const x of [W*.21,W*.73]){ctx.fillStyle='#9c7949';ctx.fillRect(x,H*.39,W*.055,H*.095);ctx.fillStyle='#26202a';ctx.fillRect(x+4,H*.39+4,W*.055-8,H*.095-8);ctx.fillStyle='#75604a';ctx.beginPath();ctx.arc(x+W*.0275,H*.43,W*.012,0,Math.PI*2);ctx.fill()}
+ctx.strokeStyle='#c6a66c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W*.5,H*.04);ctx.lineTo(W*.5,H*.16);ctx.stroke();ctx.beginPath();ctx.ellipse(W*.5,H*.18,W*.11,H*.025,0,0,Math.PI*2);ctx.stroke();
+for(let i=0;i<7;i++){const a=i*Math.PI*2/7,x=W*.5+Math.cos(a)*W*.09,y=H*.18+Math.sin(a)*H*.02;ctx.fillStyle='#f4b45e';ctx.beginPath();ctx.arc(x,y,Math.max(2,W*.004),0,Math.PI*2);ctx.fill()}
+ctx.restore();
 const vign=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.2,W/2,H/2,Math.max(W,H)*.72);vign.addColorStop(0,'#0000');vign.addColorStop(1,'#02040bcc');ctx.fillStyle=vign;ctx.fillRect(0,0,W,H);
 }
 function shade(c,k){let n=parseInt(c.slice(1),16),r=Math.min(255,((n>>16)&255)*k),g=Math.min(255,((n>>8)&255)*k),b=Math.min(255,(n&255)*k);return 'rgb('+r+','+g+','+b+')'}
