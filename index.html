@@ -459,7 +459,7 @@ const solidBoxes=[
  {x0:9,x1:29,z0:-94.5,z1:-92},
  // Distant side structures.
  {x0:70,x1:94,z0:-31,z1:-5},{x0:-95,x1:-70,z0:-31,z1:-5}
-;
+];
 function blocked(x,z){
  const r=.78;
  for(const b of solidBoxes)if(x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r)return true;
