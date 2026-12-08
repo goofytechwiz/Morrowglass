@@ -33,16 +33,16 @@ const path=box(0,-.05,30,13,.22,85,pathMat);
 let seed=881;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 const grassGeo=new THREE.ConeGeometry(.07,.58,4);grassGeo.translate(0,.29,0);const grass=new THREE.InstancedMesh(grassGeo,mat(0x4a553c),2600);const dummy=new THREE.Object3D();for(let i=0;i<2600;i++){const x=(rnd()-.5)*125,z=(rnd()-.5)*130;if(Math.abs(x)<8&&z> -25&&z<72)continue;dummy.position.set(x,-.12,z);dummy.rotation.set(0,rnd()*6.28,0);dummy.scale.set(.8+rnd(),.4+rnd(),.8+rnd());dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix)}scene.add(grass);
 // NEW LAYOUT: a huge central manor, one diagonal ruined wing, one round chapel, and a tall clock tower.
-function roof(x,y,z,w,d,ang){const o=box(x,y,z,w,.8,d,roof);o.rotation.z=ang;return o}
+function roofPanel(x,y,z,w,d,ang){const o=box(x,y,z,w,.8,d,roof);o.rotation.z=ang;return o}
 function spire(x,z,r,h){cyl(x,h*.35,z,r,r*.8,h*.7,dark,10);cyl(x,h*.7,z,r*1.25,r*1.25,.3,pale,10);const p=add(new THREE.ConeGeometry(r*1.7,h*.75,8),roof,x,h*1.35,z);p.rotation.y=.2}
 function windowFront(x,y,z,w=1.5,h=3,lit=false){box(x,y,z,w+.3,h+.35,.3,dark);box(x,y,z-.2,w,h,.1,lit?glow:cold);box(x-w/2,y,z-.3,.1,h+.1,.12,brass);box(x+w/2,y,z-.3,.1,h+.1,.12,brass);const cap=add(new THREE.TorusGeometry(w/2,.09,7,20,Math.PI),brass,x,y+h/2,z-.3);cap.rotation.z=Math.PI}
 function wallWindowSide(x,y,z,lit=false){box(x,y,z, .28,3.4,1.5,dark);box(x+(x<0?.18:-.18),y,z,.1,3,cold);box(x+(x<0?.25:-.25),y,z,.12,3.2,.1,brass)}
 // Main manor is a broad, three-storey irregular mass with a steep mansard roof.
 box(0,10,-18,31,20,26,stone);box(0,20.2,-18,32,.5,27,pale);
-roof(-8,26,-18,17,29,-.72);roof(8,26,-18,17,29,.72);
-box(0,16,-31,24,12,12,dark);roof(-6,24,-31,13,14,-.8);roof(6,24,-31,13,14,.8);
+roofPanel(-8,26,-18,17,29,-.72);roofPanel(8,26,-18,17,29,.72);
+box(0,16,-31,24,12,12,dark);roofPanel(-6,24,-31,13,14,-.8);roofPanel(6,24,-31,13,14,.8);
 // Tall, offset clock tower rises from the back corner.
-box(-10,25,-33,9,30,9,stone);roof(-10,42,-33,11,11,-.78);roof(-10,42,-33,11,11,.78);
+box(-10,25,-33,9,30,9,stone);roofPanel(-10,42,-33,11,11,-.78);roofPanel(-10,42,-33,11,11,.78);
 cyl(-10,31,-28.25,2.7,2.7,.25,brass,16);const clockFace=add(new THREE.CircleGeometry(2.35,32),cold,-10,31,-28.1,false);clockFace.rotation.y=Math.PI;
 for(let i=0;i<12;i++){const a=i*Math.PI/6;box(-10+Math.sin(a)*1.9,31+Math.cos(a)*1.9,-28.0,.09,.34,.08,brass)}
 box(-10,31,-27.9,.12,1.7,.08,brass);box(-9.45,31.4,-27.9,1.1,.12,.08,brass);
@@ -50,14 +50,14 @@ spire(-10,-33,2.7,14);
 // Left wing turns away at an angle, with an exposed broken end tower.
 const left=box(-25,7,-5,19,14,32,dark);left.rotation.y=-.32;const leftRoof=box(-25,15,-5,21,.65,34,pale);leftRoof.rotation.y=-.32;
 const lr1=box(-31,21,-5,11,.8,35,roof);lr1.rotation.set(0,-.32,-.8);const lr2=box(-19,21,-5,11,.8,35,roof);lr2.rotation.set(0,-.32,.8);
-box(-34,10,3,11,20,14,stone);roof(-37,23,3,7,16,-.82);roof(-31,23,3,7,16,.82);spire(-34,3,2.8,18);
+box(-34,10,3,11,20,14,stone);roofPanel(-37,23,3,7,16,-.82);roofPanel(-31,23,3,7,16,.82);spire(-34,3,2.8,18);
 // Right wing is a circular chapel/rotunda with a domed roof, not a matching rectangle.
 cyl(23,7,-21,9.5,9.5,14,stone,16);cyl(23,14.2,-21,10,10,.5,pale,16);
 const dome=add(new THREE.SphereGeometry(9.7,18,10,0,Math.PI*2,0,Math.PI/2),roof,23,14.3,-21);dome.scale.y=.9;
 cyl(23,24,-21,1.6,1.6,4,brass,12);spire(23,-21,1.5,11);
 for(let i=0;i<8;i++){const a=i*Math.PI/4,x=23+Math.cos(a)*9.4,z=-21+Math.sin(a)*9.4;windowFront(x,8,z,1.2,3,i%3===0)}
 // Narrow connecting gallery bridges the different buildings.
-box(10,5,-18,11,10,6,stone);roof(10,11,-18,12,7,-.6);roof(10,11,-18,12,7,.6);
+box(10,5,-18,11,10,6,stone);roofPanel(10,11,-18,12,7,-.6);roofPanel(10,11,-18,12,7,.6);
 // Deep projecting entrance porch with a giant pointed arch and a broad split stair.
 box(-7,7,-4,8,14,.8,pale);box(7,7,-4,8,14,.8,pale);box(0,14,-4,8,2,.8,pale);
 const arch=add(new THREE.ConeGeometry(4.3,5.5,3),pale,0,12,-4.4);arch.rotation.y=Math.PI;
