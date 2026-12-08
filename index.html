@@ -61,7 +61,7 @@ function archWindow(x,y,z,w,h,lit=false){box(x,y,z,w+.38,h+.42,.28,blackStone);b
 function roofPlane(x,y,z,w,d,angle,material=roof){const o=box(x,y,z,w,.72,d,material);o.rotation.z=angle;return o}
 function spire(x,z,r,h){cyl(x,h*.34,z,r,r*.78,h*.68,blackStone,9);cyl(x,h*.68,z,r*1.22,r*1.22,.35,oldStone,9);const p=mesh(new THREE.ConeGeometry(r*1.7,h*.68,7),roof,x,h*.68+h*.34,z);p.rotation.y=.22;const fin=mesh(new THREE.ConeGeometry(.12,h*.22,5),gold,x,h*1.36,z);return p}
 function buttress(x,z,side=1,height=12){const foot=box(x+side*1.25,height*.25,z,.95,height*.5,1.5,oldStone);foot.rotation.z=-side*.16;const cap=box(x+side*1.45,height*.53,z,.65,.55,1.8,blackStone);cap.rotation.z=-side*.16;return foot}
-function frontGable(width,baseY,peakY,z){const sh=new THREE.Shape();sh.moveTo(-width/2,0);sh.lineTo(width/2,0);sh.lineTo(0,peakY-baseY);sh.closePath();const geo=new THREE.ExtrudeGeometry(sh,{depth:.8,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.18,bevelThickness:.15});return mesh(geo,blackStone,0,baseY,z)}
+function frontGable(width,baseY,peakY,z,x=0){const sh=new THREE.Shape();sh.moveTo(-width/2,0);sh.lineTo(width/2,0);sh.lineTo(0,peakY-baseY);sh.closePath();const geo=new THREE.ExtrudeGeometry(sh,{depth:.8,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.18,bevelThickness:.15});return mesh(geo,blackStone,x,baseY,z)}
 // Central keep: taller nave, deep transept, and a sharply pitched roof.
 box(0,8,-10,23,16,29,stone);box(0,16.15,-10,24,.5,30,oldStone);
 box(0,9,-25,31,18,13,blackStone);box(0,18.2,-25,32,.55,14,oldStone);
@@ -78,13 +78,33 @@ for(const side of [-1,1]){
  box(side*18,9,-23,17,18,14,stone);
  roofPlane(side*13.7,20,-23,9.5,16,-side*.82);
  roofPlane(side*22.3,20,-23,9.5,16,side*.82);
- frontGable(15,12,23,side*0+(-16.1));
+ frontGable(15,12,23,-16.1,side*19);
 }
 // Tower cluster: uneven heights, narrow shafts and needle-like crowns.
 tower(-12,-20,3.4,24);tower(13,-22,3.1,31);tower(-26,-10,2.8,20);tower(25,-7,2.7,18);
 tower(-7,-34,2.25,17);tower(8,-34,2.1,19);
 spire(-12,-20,1.25,13);spire(13,-22,1.05,17);spire(-26,-10,.9,11);spire(25,-7,.9,10);
 spire(-7,-34,.8,9);spire(8,-34,.8,10);
+// NEW OUTER WINGS: two very different connected structures break the old hotel-like symmetry.
+ // West: a towering ruined abbey wing with its own steep roof and tall keep.
+ box(-35,11,-13,19,22,29,blackStone);box(-35,22.2,-13,20,.55,30,oldStone);
+ roofPlane(-40,28,-13,12,31,-.86);roofPlane(-30,28,-13,12,31,.86);
+ frontGable(19,22,37,1.65,-35);
+ tower(-42,-22,3.25,31);tower(-30,-27,2.35,23);
+ spire(-42,-22,1.15,17);spire(-30,-27,.85,13);
+ for(const z of [-22,-13,-4])archWindow(-25.42,11,z,1.45,4,z===-13);
+ archWindow(-35,12,1.2,2.2,5,true);archWindow(-35,5,1.2,2.2,3,false);
+ // East: a lower, fractured conservatory/chapel wing with a crooked roofline.
+ box(35,7,-13,16,14,27,stone);box(35,14.2,-13,17,.5,28,oldStone);
+ roofPlane(31,19,-13,9,29,-.78);roofPlane(39,18,-13,8,29,.78);
+ frontGable(16,14,25,1.1,35);
+ tower(39,-25,2.65,24);spire(39,-25,.95,14);
+ for(const z of [-22,-13,-4])archWindow(26.92,7,z,1.25,3,z===-13);
+ archWindow(35,8,1.2,1.8,4,false);
+ // A broad, elevated entrance canopy and cracked stone forecourt.
+ box(0,10.8,6.1,13,.65,5.2,blackStone);
+ for(const x of [-5.8,5.8]){cyl(x,5.2,7.5,.38,.52,10.4,oldStone,12);cyl(x,10.55,7.5,.62,.62,.25,gold,12)}
+ for(let i=0;i<7;i++){const z=10+i*1.7;box(0,-.02,z,11,.16,1.25,i%2?oldStone:floorMat)}
 // Deep Gothic buttresses climb the nave and the two side chapels.
 for(const x of [-10.7,-7.2,7.2,10.7]){buttress(x,3.7,x<0?-1:1,17);buttress(x,-24,x<0?-1:1,17)}
 for(const side of [-1,1])for(const z of [-20,-12,-3,5])buttress(side*25.3,z,side,12);
