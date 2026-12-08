@@ -31,7 +31,7 @@ flashlight.position.set(0,0,0);
 const flashlightTarget=new THREE.Object3D();flashlightTarget.position.set(0,0,-1);
 camera.add(flashlight,flashlightTarget);flashlight.target=flashlightTarget;
 const beam=new THREE.Mesh(new THREE.ConeGeometry(3.15,23,24,1,true),new THREE.MeshBasicMaterial({color:0xc9e2ff,transparent:true,opacity:.045,depthWrite:false,side:THREE.DoubleSide}));
-beam.rotation.x=-Math.PI/2;beam.position.set(0,-.05,-11.6);beam.visible=false;camera.add(beam);
+beam.rotation.x=Math.PI/2;beam.position.set(0,-.05,-11.6);beam.visible=false;camera.add(beam);
 let flashlightOn=false;
 function setFlashlight(on){flashlightOn=on;flashlight.visible=on;beam.visible=on;const b=document.getElementById('light');b.classList.toggle('active',on);b.textContent=on?'LIGHT ON':'LIGHT';}
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.insertBefore(renderer.domElement,document.body.firstChild);
