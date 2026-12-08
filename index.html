@@ -54,6 +54,9 @@ let seed=4817;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294
 const bladeGeo=new THREE.ConeGeometry(.07,.68,4);bladeGeo.translate(0,.34,0);
 const grass=new THREE.InstancedMesh(bladeGeo,mat(0x46523a),3700);const dummy=new THREE.Object3D();let gi=0;
 for(let i=0;i<3700;i++){const x=(rnd()-.5)*110,z=rnd()*105-15;if(Math.abs(x)<6&&z>8&&z<61)continue;if(Math.abs(x)<28&&z<4&&z>-28)continue;dummy.position.set(x,-.12,z);dummy.rotation.set((rnd()-.5)*.16,rnd()*6.28,(rnd()-.5)*.2);dummy.scale.set(.7+rnd()*.7,.5+rnd()*.9,.7+rnd()*.7);dummy.updateMatrix();grass.setMatrixAt(gi++,dummy.matrix)}grass.count=gi;grass.instanceMatrix.needsUpdate=true;scene.add(grass);
+// Geometry helpers required by the estate build.
+function tower(x,z,r,h,material=stone){cyl(x,h/2,z,r,r*1.06,h,material,12);cyl(x,h+.12,z,r*1.13,r*1.13,.28,oldStone,12);const cap=mesh(new THREE.ConeGeometry(r*1.55,h*.48,8),roof,x,h+h*.24,z);cap.rotation.y=.22;for(let k=0;k<4;k++){const a=k*Math.PI/2;box(x+Math.cos(a)*r*.86,h*.62,z+Math.sin(a)*r*.86,.13,1.5,.13,windowWarm)}}
+function archWindow(x,y,z,w,h,lit=false){box(x,y,z,w+.38,h+.42,.28,blackStone);box(x,y,z-.18,w,h,.1,lit?windowWarm:windowCold);box(x-w*.5,y,z-.25,.1,h+.08,.12,gold);box(x+w*.5,y,z-.25,.1,h+.08,.12,gold);box(x,y-h*.5,z-.25,w+.12,.1,.12,gold);const a=mesh(new THREE.TorusGeometry(w*.5,.085,7,18,Math.PI),gold,x,y+h*.48,z-.23);a.rotation.z=Math.PI}
 // WRAITHWOOD: a sprawling, asymmetrical Gothic estate, not a hotel-shaped house.
 function roofPlane(x,y,z,w,d,angle,material=roof){const o=box(x,y,z,w,.72,d,material);o.rotation.z=angle;return o}
 function spire(x,z,r,h){cyl(x,h*.34,z,r,r*.78,h*.68,blackStone,9);cyl(x,h*.68,z,r*1.22,r*1.22,.35,oldStone,9);const p=mesh(new THREE.ConeGeometry(r*1.7,h*.68,7),roof,x,h*.68+h*.34,z);p.rotation.y=.22;const fin=mesh(new THREE.ConeGeometry(.12,h*.22,5),gold,x,h*1.36,z);return p}
