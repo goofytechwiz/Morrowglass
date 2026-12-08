@@ -78,11 +78,30 @@ buildTerrain();cube(0,-.02,48,18,.18,120,'path');cube(0,.02,-22,20,.12,22,'path'
 for(let i=0;i<13;i++){let x=-150+i*25,h=18+(i%4)*7;cone(x,-1,-160,28,h,'dark',5)}
 sphere(82,67,-145,13,'moon');
 // huge gothic manor, layered wings and central keep
-cube(0,0,-42,90,29,30,'stone');
-cube(-51,0,-39,24,22,38,'pale');cube(51,0,-39,24,22,38,'pale');
-cube(-25,0,-24,28,20,25,'stone');cube(25,0,-24,28,20,25,'stone');
-cube(0,29,-42,44,14,29,'pale');
-cube(0,0,-23,26,54,25,'stone');cube(0,54,-23,30,3,29,'trim');
+// CONNECTED MANSION SHELL: hollow structural wings and a traversable grand hall.
+cube(0,-.35,-42,88,.7,29,'stone'); // central ground-floor foundation
+// Main block perimeter walls; openings at the front and into both wings.
+cube(-44,0,-42,1.8,23,30,'stone');cube(44,0,-42,1.8,23,30,'stone');
+cube(0,0,-57,88,23,1.8,'stone');
+cube(-25,0,-27,38,23,1.8,'stone');cube(25,0,-27,38,23,1.8,'stone');
+// Left and right wings: floors, outer walls, rear walls, and open connections to hall.
+for(const side of [-1,1]){
+ cube(side*51,-.35,-39,23,.7,37,'pale');
+ cube(side*62,0,-39,1.8,23,37,'pale');
+ cube(side*51,0,-58,23,23,1.8,'pale');
+ cube(side*51,0,-20,23,23,1.8,'pale');
+ // room partitions leave 3.4-unit doorways between each chamber
+ cube(side*51,0,-46,1.1,12,11,'stone');
+ cube(side*51,0,-31,1.1,12,10,'stone');
+}
+// Tower vestibule shell, open toward the grand hall and the monumental front doors.
+cube(0,-.25,-23,25,.5,25,'trim');
+cube(-12.2,0,-23,1.5,25,25,'stone');cube(12.2,0,-23,1.5,25,25,'stone');
+cube(0,0,-35,25,25,1.5,'stone');
+cube(-9,0,-10.8,7,25,1.2,'stone');cube(9,0,-10.8,7,25,1.2,'stone');
+// Side galleries and room dividers create a connected floor plan, not solid blocks.
+cube(-25,0,-20,1.2,12,13,'stone');cube(25,0,-20,1.2,12,13,'stone');
+cube(0,23,-42,44,1.2,29,'pale');
 gableRoof(0,-23,36,35,57,82,'roof');
 // roof masses
 gableRoof(0,-42,100,40,29,51,'roof2');gableRoof(-51,-39,34,45,22,43,'roof');gableRoof(51,-39,34,45,22,43,'roof');
@@ -495,10 +514,16 @@ let player={x:0,y:terrainHeight(0,145)+2.2,z:145,yaw:0,pitch:.105},joy={x:0,y:0}
 let doorOpen=false,doorAngle=0;
 const useButton=$('use');
 const solidBoxes=[
- {x0:-45,x1:45,z0:-57,z1:-27},
- {x0:-63,x1:-39,z0:-58,z1:-20},{x0:39,x1:63,z0:-58,z1:-20},
- {x0:-13,x1:13,z0:-35.5,z1:-10.5},
- {x0:-77,x1:-61,z0:-49,z1:-31},{x0:61,x1:77,z0:-49,z1:-31},
+ // Main hall perimeter and rear wall
+ {x0:-45,x1:-43,z0:-57,z1:-27},{x0:43,x1:45,z0:-57,z1:-27},{x0:-45,x1:45,z0:-59,z1:-55},
+ {x0:-45,x1:-6.5,z0:-28,z1:-26},{x0:6.5,x1:45,z0:-28,z1:-26},
+ // Tower vestibule side and rear walls; central passage remains open
+ {x0:-13,x1:-11.3,z0:-35.5,z1:-10.5},{x0:11.3,x1:13,z0:-35.5,z1:-10.5},{x0:-13,x1:13,z0:-36.5,z1:-34.8},
+ // Wing outer walls and rear/front edges, with interior door openings
+ {x0:-64,x1:-62,z0:-58,z1:-20},{x0:62,x1:64,z0:-58,z1:-20},
+ {x0:-63,x1:-39,z0:-59,z1:-57},{x0:39,x1:63,z0:-59,z1:-57},
+ {x0:-63,x1:-39,z0:-21,z1:-19},{x0:39,x1:63,z0:-21,z1:-19},
+ // Existing front façade piers and outer side masses
  {x0:-48,x1:-30,z0:-21,z1:-4.8},{x0:30,x1:48,z0:-21,z1:-4.8},
  {x0:-39,x1:-6.55,z0:-10.05,z1:-4.75},{x0:6.55,x1:39,z0:-10.05,z1:-4.75},
  {x0:64,x1:94,z0:-29,z1:-5},{x0:-95,x1:-67,z0:-31,z1:-5}
