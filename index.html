@@ -138,6 +138,69 @@ sphere(82,67,-145,13,'moon');
  }
  for(const side of [-1,1])for(const z of [-34,-57,-80]){cube(side*57,0,z,5,7,1.4,'stone');cube(side*57,1.5,z+1,2.8,4,1.1,'dark');cube(side*57,0,z+1.2,3.2,.7,1.5,'trim')}
  for(const side of [-1,1])for(const z of [-89,-11]){cube(side*66,30,z,5,1.5,5,'trim');cone(side*66,31,z,2.5,5,'roof2',10)}
+ // NEW INTERIOR SET PIECES — every wing opens back into the central circulation hall.
+ // West wing: abandoned library with towering shelves, reading tables and cold candlelight.
+ for(const side of [-1,1]){
+  for(const z of [-35,-59,-82]){
+   // paired wall piers and carved lintels define connected room thresholds
+   cube(side*45,0,z,2.1,14,1.5,'stone');
+   cube(side*45,13.8,z,5,1.1,2.4,'trim');
+  }
+  // Tall bookcases set against the outer wing walls, leaving the walking lane clear.
+  for(const z of [-34,-43,-54,-65,-76]){
+   cube(side*61,0,z,1.2,9,6.2,'wood');
+   for(let y=1.5;y<9;y+=2.1)cube(side*60.25,y,z,1.1,.22,5.8,'trim');
+   for(let j=0;j<4;j++)cube(side*60.15,1.1+j*2.1,z-2.1+j%2*1.2,.32,1.1,.7,'brick');
+  }
+  // Long refectory tables and benches in the forward rooms.
+  for(const z of [-31,-56]){
+   cube(side*43,0,z,13,.7,3.4,'wood');
+   for(const x of [side*38,side*48])cube(x,-.05,z,1,2.4,1,'wood');
+   for(const x of [side*39,side*47])cube(x,0,z+3.2,2,.9,1,'trim');
+  }
+  // Wall sconces with warm, restrained pools of light.
+  for(const z of [-29,-46,-68,-84]){
+   cube(side*64,6,z,.35,1.8,.35,'trim');sphere(side*63.7,7.2,z,.55,'glow');
+  }
+ }
+ // Central hall: patterned stone runner, broken tile insets and repeating pointed arches.
+ for(let z=-18;z>=-88;z-=7){
+  cube(0,.015,z,12,.08,3.2,'trim');
+  cube(0,.07,z,9,.08,2.2,'path');
+  for(const side of [-1,1]){
+   cube(side*7,.02,z,1.3,.09,2.8,'stone');
+   cube(side*10,.02,z,1.2,.09,2.8,'pale');
+  }
+ }
+ for(const z of [-33,-52,-71]){
+  for(const side of [-1,1]){
+   cube(side*13,10,z,1.2,15,1.2,'trim');
+   tri([side*13-4,17,z],[side*13+4,17,z],[side*13,25,z],'stone',.9);
+  }
+  cube(0,24,z,26,1,1.2,'trim');
+ }
+ // Rear gallery: a sealed-looking chapel alcove with a clear central approach.
+ cube(0,0,-84,18,.35,10,'stone');
+ cube(0,1,-88,12,2,1,'trim');cube(0,3,-88,8,3,.6,'dark');
+ tri([-4,4,-87.6],[4,4,-87.6],[0,9,-87.6],'trim',1);
+ for(const x of [-8,8]){
+  cube(x,0,-84,1.3,12,1.3,'stone');cube(x,11.8,-84,3,1,3,'trim');
+  sphere(x,7,-82.8,.7,'glow');
+ }
+ // Interior windows receive leaded mullions, deep stone reveals and cracked stained-glass color.
+ for(const side of [-1,1])for(const z of [-31,-49,-69,-85]){
+  cube(side*66.05,15,z,1.1,10,5.4,'trim');
+  cube(side*65.8,15,z, .2,8,3.8,'glass');
+  cube(side*65.55,15,z, .2,8,.18,'trim');
+  cube(side*65.55,15,z, .2,.18,3.8,'trim');
+  tri([side*65.5,19,z-1.9],[side*65.5,19,z+1.9],[side*65.5,23,z],'glow',.65);
+ }
+ // Iron chandelier chains and suspended rings add scale to the vaulted great hall.
+ for(const z of [-37,-59,-81]){
+  for(let y=17;y<24;y+=1.4)cube(0,y,z,.12,1.5,.12,'dark');
+  cylinder(0,15.8,z,3.8,.35,'trim',16);
+  for(let k=0;k<10;k++){let a=k*Math.PI*2/10,x=Math.cos(a)*3.3,zz=z+Math.sin(a)*3.3;cube(x,14.7,zz,.2,1.4,.2,'trim');sphere(x,15.7,zz,.28,'glow')}
+ }
  // grand forecourt lamp posts
 for(const x of [-15,15]){cube(x,0,22,1.2,8,1.2,'dark');sphere(x,9,22,1.5,'glow')}
 // expanded exterior landscaping: circular fountain, garden beds, clipped hedges and lamps
@@ -418,18 +481,41 @@ function lookAt(e,c,u){let z=norm(sub(e,c)),x=norm(cross(u,z)),y=cross(z,x);retu
 function perspective(f,a,n,f2){let q=1/Math.tan(f/2),nf=1/(n-f2);return[q/a,0,0,0,0,q,0,0,0,0,(f2+n)*nf,-1,0,0,2*f2*n*nf,0]}
 function multiply(a,b){let o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
 let W=innerWidth,H=innerHeight;const fxCanvas=document.getElementById('atmosphere'),fx=fxCanvas.getContext('2d');let rain=[],embers=[],lightning=0,nextLightning=0,fxClock=0;function seedFx(){rain=Array.from({length:Math.min(115,Math.floor(W*H/10500))},()=>({x:Math.random()*W,y:Math.random()*H,len:9+Math.random()*19,speed:360+Math.random()*430,alpha:.12+Math.random()*.22}));embers=Array.from({length:18},()=>({x:Math.random()*W,y:Math.random()*H,r:.7+Math.random()*1.4,phase:Math.random()*6.28,speed:8+Math.random()*17}))}function resize(){W=innerWidth;H=innerHeight;let d=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.floor(W*d);canvas.height=Math.floor(H*d);gl.viewport(0,0,canvas.width,canvas.height);fxCanvas.width=Math.floor(W*d);fxCanvas.height=Math.floor(H*d);fxCanvas.style.width=W+'px';fxCanvas.style.height=H+'px';fx.setTransform(d,0,0,d,0,0);seedFx()}addEventListener('resize',resize);resize();
-function renderAtmosphere(t){let dt=Math.min(.04,(t-fxClock)/1000||.016);fxClock=t;fx.clearRect(0,0,W,H);let drift=t*.009;for(let i=0;i<3;i++){let x=((i*W*.47+drift*(i%2?1:-.65))%(W+360))-180;let y=H*(.53+i*.18);let g=fx.createRadialGradient(x,y,8,x,y,Math.max(W,H)*.48);g.addColorStop(0,'rgba(160,184,190,'+(i===1?.075:.055)+')');g.addColorStop(1,'rgba(110,140,150,0)');fx.fillStyle=g;fx.fillRect(0,0,W,H)}fx.lineWidth=1;for(const p of rain){p.y+=p.speed*dt;p.x-=p.speed*.12*dt;if(p.y>H+24){p.y=-24;p.x=Math.random()*W}if(p.x< -20)p.x=W+20;fx.strokeStyle='rgba(190,211,218,'+p.alpha+')';fx.beginPath();fx.moveTo(p.x,p.y);fx.lineTo(p.x- p.len*.18,p.y+p.len);fx.stroke()}for(const p of embers){p.phase+=dt*.8;p.y-=p.speed*dt*.3;if(p.y<0){p.y=H+8;p.x=Math.random()*W}let a=.13+.18*(.5+.5*Math.sin(p.phase));fx.fillStyle='rgba(211,178,119,'+a+')';fx.beginPath();fx.arc(p.x+Math.sin(p.phase)*7,p.y,p.r,0,Math.PI*2);fx.fill()}if(t>nextLightning){if(!nextLightning)nextLightning=t+12000+Math.random()*10000;else if(Math.random()<.012){lightning=.75;nextLightning=t+10000+Math.random()*15000}}if(lightning>0){fx.fillStyle='rgba(195,218,232,'+lightning*.22+')';fx.fillRect(0,0,W,H);lightning=Math.max(0,lightning-dt*3.8)}let vignette=fx.createRadialGradient(W*.5,H*.48,Math.min(W,H)*.2,W*.5,H*.48,Math.max(W,H)*.78);vignette.addColorStop(0,'rgba(2,7,12,0)');vignette.addColorStop(1,'rgba(2,7,12,.12)');fx.fillStyle=vignette;fx.fillRect(0,0,W,H)}
+function renderAtmosphere(t){
+ let dt=Math.min(.04,(t-fxClock)/1000||.016);fxClock=t;fx.clearRect(0,0,W,H);
+ let drift=t*.009;
+ // Three slow, translucent fog banks move independently across the view.
+ for(let i=0;i<4;i++){
+  let x=((i*W*.39+drift*(i%2?1:-.65))%(W+420))-210,y=H*(.48+i*.15);
+  let g=fx.createRadialGradient(x,y,6,x,y,Math.max(W,H)*.52);
+  g.addColorStop(0,'rgba(164,185,192,'+(i===1?.09:.055)+')');g.addColorStop(1,'rgba(110,140,150,0)');
+  fx.fillStyle=g;fx.fillRect(0,0,W,H);
+ }
+ // Fine rain streaks and drifting ash motes.
+ fx.lineWidth=1;
+ for(const p of rain){p.y+=p.speed*dt;p.x-=p.speed*.12*dt;if(p.y>H+24){p.y=-24;p.x=Math.random()*W}if(p.x< -20)p.x=W+20;fx.strokeStyle='rgba(190,211,218,'+p.alpha+')';fx.beginPath();fx.moveTo(p.x,p.y);fx.lineTo(p.x-p.len*.18,p.y+p.len);fx.stroke()}
+ for(const p of embers){p.phase+=dt*.8;p.y-=p.speed*dt*.3;if(p.y<0){p.y=H+8;p.x=Math.random()*W}let a=.12+.2*(.5+.5*Math.sin(p.phase));fx.fillStyle='rgba(222,190,139,'+a+')';fx.beginPath();fx.arc(p.x+Math.sin(p.phase)*7,p.y,p.r,0,Math.PI*2);fx.fill()}
+ // Occasional lightning washes the scene, then fades quickly.
+ if(t>nextLightning){if(!nextLightning)nextLightning=t+11000+Math.random()*9000;else if(Math.random()<.014){lightning=.85;nextLightning=t+9500+Math.random()*13000}}
+ if(lightning>0){fx.fillStyle='rgba(205,224,236,'+lightning*.25+')';fx.fillRect(0,0,W,H);lightning=Math.max(0,lightning-dt*3.5)}
+ let vignette=fx.createRadialGradient(W*.5,H*.48,Math.min(W,H)*.23,W*.5,H*.48,Math.max(W,H)*.78);
+ vignette.addColorStop(0,'rgba(2,7,12,0)');vignette.addColorStop(1,'rgba(2,7,12,.18)');fx.fillStyle=vignette;fx.fillRect(0,0,W,H);
+}
 let player={x:0,y:terrainHeight(0,145)+2.2,z:145,yaw:0,pitch:.105},joy={x:0,y:0},keys={},sprinting=false,flash=false,drag=false,last={x:0,y:0};
 let doorOpen=false,doorAngle=0;
 const useButton=$('use');
 const solidBoxes=[
+ // Outer stone shell
  {x0:-68,x1:-66,z0:-93,z1:-7},{x0:66,x1:68,z0:-93,z1:-7},
  {x0:-68,x1:-6.6,z0:-9.7,z1:-7.4},{x0:6.6,x1:68,z0:-9.7,z1:-7.4},
  {x0:-68,x1:68,z0:-93,z1:-90},
+ // Wing wall piers: openings are deliberately left at three connecting passages
  {x0:-46,x1:-44,z0:-78,z1:-75},{x0:-46,x1:-44,z0:-69,z1:-55},{x0:-46,x1:-44,z0:-47,z1:-35},{x0:-46,x1:-44,z0:-27,z1:-24},
  {x0:44,x1:46,z0:-78,z1:-75},{x0:44,x1:46,z0:-69,z1:-55},{x0:44,x1:46,z0:-47,z1:-35},{x0:44,x1:46,z0:-27,z1:-24},
- {x0:-46,x1:-44,z0:-79,z1:-65},{x0:44,x1:46,z0:-79,z1:-65},
+ // Rear gallery partitions and chapel piers
  {x0:-19,x1:-17,z0:-86,z1:-70},{x0:17,x1:19,z0:-86,z1:-70},
+ {x0:-9,x1:-7,z0:-85,z1:-83},{x0:7,x1:9,z0:-85,z1:-83},
+ // Distant side structures
  {x0:70,x1:94,z0:-31,z1:-5},{x0:-95,x1:-70,z0:-31,z1:-5}
 ];
 function blocked(x,z){
