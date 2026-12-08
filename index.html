@@ -29,11 +29,12 @@ const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,260);camer
 const flashlight=new THREE.SpotLight(0xddeeff,92,34,Math.PI/7,0.62,1.35);
 flashlight.position.set(0,0,0);
 const flashlightTarget=new THREE.Object3D();flashlightTarget.position.set(0,0,-1);
-camera.add(flashlight,flashlightTarget);flashlight.target=flashlightTarget;
+camera.add(flashlight,flashlightTarget);flashlight.target=flashlightTarget;scene.add(camera);
 const beam=new THREE.Mesh(new THREE.ConeGeometry(3.15,23,24,1,true),new THREE.MeshBasicMaterial({color:0xc9e2ff,transparent:true,opacity:.045,depthWrite:false,side:THREE.DoubleSide}));
-beam.rotation.x=Math.PI/2;beam.position.set(0,-.05,-11.6);beam.visible=false;camera.add(beam);
+beam.rotation.x=-Math.PI/2;beam.position.set(0,-.05,-11.6);beam.visible=false;camera.add(beam);
+const flashlightFill=new THREE.PointLight(0xc7e2ff,0,7,2);flashlightFill.position.set(0,-.08,-1.5);camera.add(flashlightFill);
 let flashlightOn=false;
-function setFlashlight(on){flashlightOn=on;flashlight.visible=on;beam.visible=on;const b=document.getElementById('light');b.classList.toggle('active',on);b.textContent=on?'LIGHT ON':'LIGHT';}
+function setFlashlight(on){flashlightOn=on;flashlight.visible=on;flashlightFill.intensity=on?2.2:0;beam.visible=on;const b=document.getElementById('light');b.classList.toggle('active',on);b.textContent=on?'LIGHT ON':'LIGHT';}
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.insertBefore(renderer.domElement,document.body.firstChild);
 scene.add(new THREE.HemisphereLight(0x8295a0,0x17100d,1.15));
 const moon=new THREE.DirectionalLight(0x9cb7c5,2.1);moon.position.set(-28,42,18);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
@@ -197,6 +198,11 @@ for(let i=0;i<8;i++){const bird=new THREE.Group();const body=new THREE.Mesh(new 
 // Ground-level spectral motes, kept lightweight for mobile
 const moteCount=110,motePositions=new Float32Array(moteCount*3);for(let i=0;i<moteCount;i++){motePositions[i*3]=(Math.random()-.5)*55;motePositions[i*3+1]=.25+Math.random()*3;motePositions[i*3+2]=-35+Math.random()*70}
 const moteGeo=new THREE.BufferGeometry();moteGeo.setAttribute('position',new THREE.BufferAttribute(motePositions,3));const motes=new THREE.Points(moteGeo,new THREE.PointsMaterial({color:0x9cb8a4,size:.11,transparent:true,opacity:.65,depthWrite:false}));scene.add(motes);
+// Heavy rain: animated 3D streaks falling through the entire estate.
+const rainCount=1050,rainPositions=new Float32Array(rainCount*6),rainGeo=new THREE.BufferGeometry();
+for(let i=0;i<rainCount;i++){const k=i*6,x=(Math.random()-.5)*150,y=Math.random()*48,z=-65+Math.random()*125;rainPositions[k]=x;rainPositions[k+3]=x-.12;rainPositions[k+1]=y;rainPositions[k+4]=y-.85;rainPositions[k+2]=z;rainPositions[k+5]=z+.08;}
+rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPositions,3));
+const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:0xa8c8d8,transparent:true,opacity:.48,depthWrite:false}));rain.frustumCulled=false;rain.visible=false;scene.add(rain);
 // Player and collision
 let yaw=0,pitch=0,px=0,pz=34,joyX=0,joyY=0,running=false,magic=false,started=false,drag=false,lastX=0,lastY=0;
 camera.position.set(px,1.72,pz);
@@ -216,7 +222,7 @@ stick.addEventListener('pointercancel',e=>{if(e.pointerId===stickPointer)release
 stick.addEventListener('lostpointercapture',releaseJoy);
 renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-lastX)*.004;pitch=Math.max(-.45,Math.min(.45,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY}});renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointercancel',()=>drag=false);
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-let audioCtx=null,audioMaster=null,audioReady=false,lastStep=0,lastThunder=0;
+let audioCtx=null,audioMaster=null,audioReady=false,lastStep=0,lastThunder=0,rainNoise=null,rainGain=null,windGain=null;
 function startHorrorAudio(){
  if(audioReady){audioCtx?.resume();return}
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -226,9 +232,12 @@ function startHorrorAudio(){
  const wind=audioCtx.createBufferSource(),windFilter=audioCtx.createBiquadFilter(),windGain=audioCtx.createGain();
  wind.buffer=b;wind.loop=true;windFilter.type='bandpass';windFilter.frequency.value=240;windFilter.Q.value=.45;windGain.gain.value=.2;
  wind.connect(windFilter);windFilter.connect(windGain);windGain.connect(audioMaster);wind.start();
- const lfo=audioCtx.createOscillator(),lfoGain=audioCtx.createGain();lfo.frequency.value=.075;lfoGain.gain.value=.11;lfo.connect(lfoGain);lfoGain.connect(windGain.gain);lfo.start();
+ const gust=audioCtx.createOscillator(),gustGain=audioCtx.createGain();gust.frequency.value=.09;gustGain.gain.value=.105;gust.connect(gustGain);gustGain.connect(windGain.gain);gust.start();
+ // Constant rainfall hiss, softened by a low-pass filter so it sounds outdoors rather than electronic.
+ const rainSrc=audioCtx.createBufferSource(),rainFilter=audioCtx.createBiquadFilter();rainGain=audioCtx.createGain();rainSrc.buffer=b;rainSrc.loop=true;rainFilter.type='lowpass';rainFilter.frequency.value=5200;rainGain.gain.value=0;rainSrc.connect(rainFilter);rainFilter.connect(rainGain);rainGain.connect(audioMaster);rainSrc.start();
+ const rainLfo=audioCtx.createOscillator(),rainLfoGain=audioCtx.createGain();rainLfo.frequency.value=.035;rainLfoGain.gain.value=.018;rainLfo.connect(rainLfoGain);rainLfoGain.connect(rainGain.gain);rainLfo.start();
  [[38,'sine',.075],[41.3,'triangle',.035],[117,'sine',.012],[311,'sine',.006]].forEach(([hz,type,vol])=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=hz;g.gain.value=vol;o.connect(g);g.connect(audioMaster);o.start()});
- audioReady=true;audioCtx.resume();
+ audioReady=true;audioCtx.resume();rainGain.gain.setTargetAtTime(.105,audioCtx.currentTime,1.8);windGain.gain.setTargetAtTime(.29,audioCtx.currentTime,2.2);
 }
 function noiseBurst(sec,vol,low,high,pan=0){
  if(!audioReady)return;
@@ -271,12 +280,13 @@ document.getElementById('run').addEventListener('pointerdown',()=>running=true);
 document.getElementById('spell').addEventListener('click',()=>{magic=!magic;chime();document.getElementById('spell').textContent=magic?'AURA ON':'MAGIC';scene.fog.density=magic?.006:.014;moon.intensity=magic?3.8:1.65;document.getElementById('hint').textContent=magic?'A cold supernatural glow cuts through the mist.':'The supernatural glow fades.'});
 const clockTime=new THREE.Clock();let lightningTimer=5,flashLeft=0,shake=0,scareTimer=9;const flashLayer=document.getElementById('fxFlash');
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clockTime.getDelta(),.04),t=clockTime.elapsedTime;
-if(started){let f=joyY+(keys.w?1:0)-(keys.s?1:0),s=joyX+(keys.d?1:0)-(keys.a?1:0),len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=(running?7:3.7)*dt;move((-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed,(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed)}
+if(started){rain.visible=true;let f=joyY+(keys.w?1:0)-(keys.s?1:0),s=joyX+(keys.d?1:0)-(keys.a?1:0),len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=(running?7:3.7)*dt;move((-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed,(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed)}
 camera.position.set(px,1.72,pz);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
 lanterns.forEach((l,i)=>{l.light.intensity=2.8+Math.max(0,Math.sin(t*7+l.phase))*3.8;l.mesh.material.emissiveIntensity=.7+Math.max(0,Math.sin(t*7+l.phase))*.8});ravens.forEach((r,i)=>{r.bird.position.y=r.baseY+Math.sin(t*1.4+r.phase)*.22;r.bird.position.x+=Math.sin(t*.5+r.phase)*.002;if(i%3===0)r.bird.rotation.y=Math.sin(t*.25+r.phase)*.4});const mp=motes.geometry.attributes.position;for(let i=0;i<moteCount;i++){mp.array[i*3+1]+=.002*Math.sin(t+i);if(mp.array[i*3+1]>3.4)mp.array[i*3+1]=.2}mp.needsUpdate=true;spirits.forEach((g,i)=>{g.position.y=2.4+Math.sin(t*1.2+i)*.7;g.position.x+=Math.sin(t*.35+i)*.0018;g.rotation.y=Math.sin(t+i)*.25});
 mists.forEach((m,i)=>{m.position.x+=Math.sin(t*.2+i)*.002;m.position.z+=.006;if(m.position.z>40)m.position.z=-35});
 warm.intensity=26+Math.sin(t*2)*4;
-if(started){const moving=Math.hypot(joyX,joyY)>.12||keys.w||keys.a||keys.s||keys.d;if(moving&&t-lastStep>(running?.29:.52)){footstep();lastStep=t}
+if(started){const rp=rain.geometry.attributes.position;for(let i=0;i<rainCount;i++){const k=i*6;rp.array[k]-=.055;rp.array[k+1]-=.9;rp.array[k+2]+=.018;rp.array[k+3]-=.055;rp.array[k+4]-=.9;rp.array[k+5]+=.018;if(rp.array[k+1]<-1){const x=(Math.random()-.5)*150,y=35+Math.random()*18,z=-65+Math.random()*125;rp.array[k]=x;rp.array[k+3]=x-.12;rp.array[k+1]=y;rp.array[k+4]=y-.85;rp.array[k+2]=z;rp.array[k+5]=z+.08;}}rp.needsUpdate=true;
+const moving=Math.hypot(joyX,joyY)>.12||keys.w||keys.a||keys.s||keys.d;if(moving&&t-lastStep>(running?.29:.52)){footstep();lastStep=t}
 scareTimer-=dt;if(scareTimer<0){scareTimer=13+Math.random()*21;eerieEvent()}
 lightningTimer-=dt;if(lightningTimer<0){lightningTimer=11+Math.random()*17;flashLeft=.13;shake=.24;if(audioReady&&t-lastThunder>8){thunder();lastThunder=t}}
 if(flashLeft>0){flashLeft-=dt;flashLayer.classList.add('flash');moon.intensity=magic?8.5:7.2;scene.fog.density=.004}else{flashLayer.classList.remove('flash');moon.intensity=magic?3.8:1.65;scene.fog.density=magic?.006:.014}
