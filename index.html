@@ -4,8 +4,8 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b12;color:#eee4d1;font-family:Georgia,serif}#scene,#magic{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#magic{pointer-events:none;z-index:2}#hud{position:fixed;inset:0;z-index:3;pointer-events:none;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between}.top{display:flex;justify-content:space-between;gap:8px}.panel{background:#090e17df;border:1px solid #bba16c88;padding:9px 12px;box-shadow:0 5px 24px #0009}.brand{font-size:12px;letter-spacing:.2em;color:#f0d8a8}.sub{font:10px/1.5 system-ui;color:#c7c0b5;margin-top:3px}#room{font:10px/1.5 system-ui;text-align:right;color:#e7d7b9}#bottom{display:flex;align-items:end;gap:9px}.stick{width:104px;height:104px;border:1px solid #d4bc8a99;border-radius:50%;background:#121b29c9;position:relative;pointer-events:auto;touch-action:none;flex:none}.nub{position:absolute;width:40px;height:40px;left:31px;top:31px;border-radius:50%;background:#d7c39a99;border:1px solid #fff0d0}.hint{background:#090e17df;padding:9px 11px;font:10px/1.4 system-ui;max-width:40%;color:#eee1c9}.actions{display:flex;gap:6px;margin-left:auto;pointer-events:auto}.act{width:46px;height:46px;border:1px solid #c6a66c;border-radius:50%;background:#111a28ee;color:#f6e8ce;font:9px system-ui}.act:active{background:#735b39}@media(max-width:440px){.stick{width:88px;height:88px}.nub{left:23px;top:23px}.hint{max-width:none;flex:1}.act{width:40px;height:40px;font-size:8px}.top .sub{max-width:180px}}#intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 42%,#253544e8,#03060cf7)}#card{width:min(570px,100%);padding:30px 24px;text-align:center;background:#0b111cf5;border:1px solid #b99b67;box-shadow:0 25px 100px #000}.eyebrow{font:10px system-ui;letter-spacing:.28em;color:#c7a875}h1{font-size:clamp(28px,7vw,48px);line-height:1.04;letter-spacing:.06em;margin:12px 0;color:#f1e4cb}.tag{font:italic 12px system-ui;letter-spacing:.09em;color:#d1b47c;margin:16px 0}p{font:13px/1.65 system-ui;color:#d4d0c8}#enter{margin-top:12px;padding:14px 28px;background:#77603d;color:#fff0d3;border:1px solid #e2c58f;letter-spacing:.16em;font-weight:bold}#help{font:10px/1.6 system-ui;color:#aeb8c1;margin-top:15px}
 </style></head><body>
 <canvas id="scene"></canvas><canvas id="magic"></canvas>
-<div id="hud"><div class="top"><div class="panel"><div class="brand">BLACKTHORN MANOR</div><div class="sub">A vast house. A thousand locked memories.</div></div><div class="panel" id="room">THE GRAND FOYER<br>THE MANOR INTERIOR</div></div><div id="bottom"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="hint" id="hint">Explore the manor. The staircase rises ahead; doorways lead into hidden rooms.</div><div class="actions"><button class="act" id="sprint">RUN</button><button class="act" id="spell">MAGIC</button><button class="act" id="sound">SOUND<br>OFF</button></div></div></div>
-<div id="intro"><div id="card"><div class="eyebrow">A NEW NIGHTMARE BEGINS INSIDE</div><h1>EXCAPE FROM<br>THE NIGHTMARE FORGE</h1><div class="tag">RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</div><p>BLACKTHORN MANOR<br><br>Forget the grounds for now. Step inside a colossal gothic mansion filled with towering halls, hidden chambers, grand staircases, forgotten libraries and rooms that should not exist.</p><button id="enter">ENTER THE MANSION</button><div id="help">MOBILE: joystick to walk · drag the view to look<br>DESKTOP: WASD to walk · drag or use arrow keys to look</div></div></div>
+<div id="hud"><div class="top"><div class="panel"><div class="brand">THE NIGHTMARE MANSION</div><div class="sub">A whimsical haunted estate hiding a merciless nightmare.</div></div><div class="panel" id="room">THE GRAND FOYER<br>THE MANOR INTERIOR</div></div><div id="bottom"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="hint" id="hint">Explore the manor. The staircase rises ahead; doorways lead into hidden rooms.</div><div class="actions"><button class="act" id="sprint">RUN</button><button class="act" id="spell">MAGIC</button><button class="act" id="sound">SOUND<br>OFF</button></div></div></div>
+<div id="intro"><div id="card"><div class="eyebrow">A NEW NIGHTMARE BEGINS INSIDE</div><h1>EXCAPE FROM<br>THE NIGHTMARE FORGE</h1><div class="tag">RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</div><p>THE NIGHTMARE MANSION<br><br>A strange storybook haunted house fused with a towering gothic horror estate: crooked portrait galleries, a vast library, a grand double staircase, a ballroom, a conservatory, a curiosity room, a chapel and hidden corridors.</p><button id="enter">ENTER THE MANSION</button><div id="help">MOBILE: joystick to walk · drag the view to look<br>DESKTOP: WASD to walk · drag or use arrow keys to look</div></div></div>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('scene'),gl=canvas.getContext('webgl',{antialias:true,alpha:false}),fxc=$('magic'),fx=fxc.getContext('2d');
@@ -15,7 +15,7 @@ const fs='precision mediump float;varying vec3 col;varying vec3 normal;varying v
 function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
 let pr=gl.createProgram();gl.attachShader(pr,shader(gl.VERTEX_SHADER,vs));gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
 const ap=gl.getAttribLocation(pr,'p'),ac=gl.getAttribLocation(pr,'c'),an=gl.getAttribLocation(pr,'n'),um=gl.getUniformLocation(pr,'mvp'),uv=gl.getUniformLocation(pr,'mv'),ut=gl.getUniformLocation(pr,'time');
-const palette={stone:[.34,.34,.33],pale:[.51,.48,.41],trim:[.68,.55,.35],dark:[.065,.08,.105],roof:[.10,.13,.17],wood:[.20,.115,.07],floor:[.19,.18,.16],rug:[.34,.095,.07],gold:[.65,.39,.12],glass:[.035,.17,.22],blue:[.12,.34,.44],flame:[.82,.38,.08],marble:[.43,.43,.40]};
+const palette={stone:[.27,.29,.31],pale:[.55,.51,.43],trim:[.72,.56,.32],dark:[.035,.045,.065],roof:[.075,.105,.14],wood:[.16,.075,.045],floor:[.16,.17,.18],rug:[.36,.055,.045],gold:[.72,.43,.12],glass:[.025,.22,.28],blue:[.08,.48,.62],flame:[.95,.31,.045],marble:[.39,.40,.39],purple:[.25,.12,.32],green:[.10,.28,.18],bone:[.69,.65,.53]};
 let verts=[];
 function norm(v){let l=Math.hypot(...v)||1;return v.map(x=>x/l)}
 function tri(a,b,c,color,shade=1){let co=palette[color]||color,u=b.map((v,i)=>v-a[i]),w=c.map((v,i)=>v-a[i]),nn=norm([u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]]);for(let q of [a,b,c])verts.push(...q,...co.map(v=>v*shade),...nn)}
@@ -30,72 +30,67 @@ function stairRun(x,z,dir=1,steps=15,width=9,rise=.62,depth=1.05){for(let i=0;i<
 // The mansion is the whole world: a connected, multi-wing interior with a central stair hall.
 function build(){
  verts=[];
- // continuous connected lower-floor footprint
- floor(0,0,38,38);floor(0,-34,22,34);floor(-31,-30,34,28);floor(31,-30,34,28);floor(0,-65,38,34);floor(-31,-65,34,34);floor(31,-65,34,34);
- floor(0,31,38,26);floor(-31,25,34,28);floor(31,25,34,28);
- // outer perimeter, with deliberate open portals connecting every wing
- wall(-20,0,1,40,16);wall(20,0,1,40,16);wall(0,20,40,1,16);wall(0,-20,40,1,16);
- // corridor spine extending deep through the manor
- wall(-12,-36,1,36,15);wall(12,-36,1,36,15);wall(0,-54,24,1,15);
- // west library wing: outer walls and internal bays
- wall(-49,-30,1,30,15);wall(-31,-44,36,1,15);wall(-31,-16,36,1,15);wall(-40,-30,1,28,13);
- wall(-31,-25,1,10,12);wall(-31,-39,1,10,12);
- // east ballroom / dining wing
- wall(49,-30,1,30,16);wall(31,-44,36,1,16);wall(31,-16,36,1,16);wall(40,-30,1,28,13);
- wall(31,-25,1,10,12);wall(31,-39,1,10,12);
- // rear suite and chapel
- wall(-20,-82,1,36,16);wall(20,-82,1,36,16);wall(0,-99,40,1,16);
- wall(-12,-68,1,24,13);wall(12,-68,1,24,13);
- // front grand gallery and connecting rooms
- wall(-49,25,1,28,14);wall(49,25,1,28,14);wall(-31,39,36,1,14);wall(31,39,36,1,14);
- // room dividers with broad open door gaps; rooms stay visibly connected
- wall(-39,25,1,20,12);wall(-31,16,18,1,12);wall(-31,34,18,1,12);
- wall(39,25,1,20,12);wall(31,16,18,1,12);wall(31,34,18,1,12);
- // central foyer monumental pilasters and ceiling ribs
- for(let z of [-14,-4,7,15])for(let x of [-15,15])column(x,z,13);
- for(let z of [-30,-48,-66])for(let x of [-9,9])column(x,z,12);
- // broad staircase at the heart of the mansion; two flights and a landing
- stairRun(-4,7, -1,16,9,.66,1.02);floor(0,-11,13,8);
- stairRun(4,-15,1,16,9,.66,1.02);
- // carved banisters, newel posts and finials
- for(let x of [-9,9]){box(x,0,-1,.5,8,34,'wood');for(let z=-16;z<=13;z+=2.2)box(x,1.5,z,.35,2.8,.35,'trim');box(x,4,-1,.8,.5,35,'trim');box(x,0,15,.9,9,.9,'pale')}
- // upper landing and gallery balcony, deliberately visible over foyer
- floor(0,-10,14,9);box(0,7,-5,28,.6,2,'wood');box(-13,7,-10,2,.6,16,'wood');box(13,7,-10,2,.6,16,'wood');
- // west library fittings: towering bookcases, reading tables and fireplace
- for(let z of [-39,-31,-23]){box(-47,0,z,1.2,10,10,'wood');for(let y=1;y<9;y+=1.8)box(-46.25,y,z,1.1,.18,9,'trim');for(let j=0;j<12;j++)box(-46.2,1+(j%4)*1.8,z-4.1+Math.floor(j/4)*2.5,.3,1.1,.22,j%3?'rug':'gold')}
- for(let x of [-38,-30]){box(x,0,-31,3,3,8,'wood');box(x,3,-31,3,.35,8,'trim')}
- box(-39,0,-17,8,7,1,'stone');box(-39,1,-16.35,4,4,.12,'flame');
- // east ballroom, dining hall and music room
- for(let z of [-39,-29]){box(32,0,z,2,2,13,'wood');for(let x=24;x<=40;x+=4)box(x,2,z,1,.25,1,'trim')}
- box(31,0,-18,10,5,2,'wood');box(31,5,-18,11,.35,2.5,'trim');
- for(let x of [23,31,39]){column(x,-42,13)}
- // rear chapel: altar, stained glass and rows of pews
- box(0,0,-92,15,2,4,'wood');box(0,2,-92,13,.5,3,'trim');
- for(let x of [-8,-4,0,4,8]){box(x,0,-77,1.3,2.4,5,'wood');box(x,2.4,-77,1.5,.25,5.2,'trim')}
- for(let x of [-7,0,7]){box(x,4,-99,3,8,.5,'glass');box(x,4,-98.65,.22,8,.2,'trim')}
- // rooms along both sides of the long connecting spine
- for(let z of [-27,-44,-61]){for(let side of [-1,1]){wall(side*17,z,10,1,11);wall(side*23,z-7,1,13,11);}}
- // front parlours and conservatory-like glass room
- for(let x of [-39,39]){box(x,0,29,12,1,15,'marble');for(let z of [23,35])box(x,0,z,12,11,.6,'glass');for(let xx=x-5;xx<=x+5;xx+=5)box(xx,0,29,.35,11,.35,'trim')}
- // chandeliers: rings, arms, warm candle stems
- for(let [x,y,z,r] of [[0,12,0,4],[-31,10,-30,3],[31,11,-30,3],[0,11,-83,3]]){for(let i=0;i<12;i++){let a=i*Math.PI/6;box(x+Math.cos(a)*r,y,z+Math.sin(a)*r,.25,.25,.25,'gold');box(x+Math.cos(a)*r,y-1.2,z+Math.sin(a)*r,.16,1.8,.16,'trim')}box(x,y+1,z,.5,3,.5,'gold')}
- // magical floor sigil and floating runic stones in central hall
- for(let i=0;i<24;i++){let a=i*Math.PI/12;let r=i%2?5:7;let x=Math.cos(a)*r,z=-3+Math.sin(a)*r;box(x,.06,z,.18,.1,.18,'blue')}
- // upper-level bridge spans and visible doors to future rooms
- for(let x of [-31,31]){box(x,8,-30,30,.5,3,'wood');for(let z of [-42,-30,-18]){box(x-12,8,z,.4,4,.4,'trim');box(x+12,8,z,.4,4,.4,'trim')}}
-}
-build();
+ floor(0,-27,36,150);floor(-40,-18,44,108);floor(40,-18,44,108);floor(-68,-15,16,76);floor(68,-15,16,76);floor(0,43,52,34);floor(0,-105,52,34);
+ wall(-76,-16,1,82,19);wall(76,-16,1,82,19);wall(-68,-57,16,1,18);wall(68,-57,16,1,18);wall(-68,25,16,1,18);wall(68,25,16,1,18);wall(-26,58,1,28,18);wall(26,58,1,28,18);wall(0,72,52,1,18);wall(-26,-121,1,28,20);wall(26,-121,1,28,20);wall(0,-135,52,1,20);
+ wall(-26,43,1,28,18);wall(26,43,1,28,18);wall(-18,-20,1,118,18);wall(18,-20,1,118,18);
+ wall(-54,-16,1,82,16);wall(-40,-57,28,1,16);wall(-54,25,1,28,16);wall(-40,39,28,1,16);wall(-40,-4,28,1,13);wall(-40,-29,28,1,13);wall(-40,-47,28,1,13);wall(-68,-4,1,24,13);
+ wall(54,-16,1,82,17);wall(40,-57,28,1,17);wall(54,25,1,28,17);wall(40,39,28,1,17);wall(40,-4,28,1,13);wall(40,-29,28,1,13);wall(40,-47,28,1,13);wall(68,-4,1,24,13);
+ wall(-26,-91,1,56,18);wall(26,-91,1,56,18);wall(-13,-107,1,28,15);wall(13,-107,1,28,15);wall(-13,-121,26,1,15);
+ wall(-40,58,28,1,14);wall(40,58,28,1,14);wall(-54,44,1,26,13);wall(54,44,1,26,13);
+ for(let z of [48,30,10,-10,-31,-52,-74,-96,-116])for(let x of [-15,15])column(x,z,16);
+ for(let z of [18,-17,-49,-81])for(let x of [-53,53])column(x,z,14);
+ for(let z of [55,35,15,-5,-25,-45,-65,-85,-105,-125])box(0,17,z,35,.65,.8,'wood');
+ stairRun(-6,31,-1,22,11,.58,1);stairRun(6,9,1,22,11,.58,1);floor(0,9,20,13);box(0,12,3,26,.65,2,'wood');
+ for(let x of [-12,12]){box(x,0,16,.55,11,37,'wood');box(x,5,16,.8,.45,37,'trim');for(let z=-1;z<=32;z+=2.1)box(x,1.5,z,.28,2.8,.28,'gold');box(x,0,33,1.1,12,1.1,'pale');box(x,12,33,1.5,.7,1.5,'gold')}
+ box(0,12,-9,34,.7,3,'wood');box(-16,12,-20,2,.7,27,'wood');box(16,12,-20,2,.7,27,'wood');
+ for(let z of [-17,-30,-43]){box(-16,13,z,.35,3,.35,'gold');box(16,13,z,.35,3,.35,'gold')}
+ // Grand library and fireplace
+ for(let z of [29,17,-17,-43]){box(-65,0,z,1.1,13,13,'wood');for(let y=1;y<12;y+=1.7)box(-64.3,y,z,1.1,.2,12,'trim');for(let i=0;i<18;i++)box(-64.25,1+(i%6)*1.7,z-5.2+Math.floor(i/6)*3.3,.28,1.1,.24,i%4===0?'gold':'rug')}
+ box(-46,0,17,7,3,13,'wood');box(-46,3,17,7,.35,13,'trim');box(-54,0,-37,8,7,1,'stone');box(-54,1,-36.3,4,4,.12,'flame');
+ // Glass conservatory with overgrown planters
+ for(let x of [-68,-60,-52]){box(x,0,-15,.4,13,18,'glass');box(x,0,-15,.28,14,.28,'trim')}
+ for(let z of [-23,-7])box(-60,0,z,17,13,.4,'glass');
+ for(let x of [-67,-60,-53]){box(x,0,-15,3,1.2,3,'green');for(let k=0;k<5;k++)box(x+(k-2)*.35,2+Math.abs(k-2)*.5,-15,.25,3,.25,'green')}
+ // Portrait gallery with ornate frames
+ for(let z of [49,34,19]){box(-53,6,z,.35,8,5,'gold');box(-52.7,6,z,.18,6.8,3.8,'purple');box(-52.5,6,z,.12,3.8,1.8,'dark')}
+ // East ballroom and mirrors
+ for(let z of [29,17]){box(64,0,z,1,12,12,'wood');box(63.4,7,z,1,8,7,'gold');box(63.1,7,z,.2,6,5,'glass')}
+ box(43,0,17,15,3,5,'wood');box(43,3,17,16,.4,5.5,'trim');
+ // Banquet dining room
+ box(43,0,-17,17,2.5,6,'wood');box(43,2.5,-17,18,.4,6.5,'gold');
+ for(let x=35;x<=51;x+=4)for(let z of [-22,-12]){box(x,0,z,1.4,2.2,1.4,'wood');box(x,2.2,z,1.7,.25,1.7,'trim')}
+ for(let x of [35,51])for(let z of [-25,-9]){box(x,0,z,.35,5,.35,'gold');box(x,5,z,.6,.4,.6,'flame')}
+ // Haunted curiosity gallery and strange display cases
+ for(let x of [35,43,51]){box(x,0,-39,2,5,2,'wood');box(x,5,-39,2.3,.35,2.3,'gold');box(x,5.5,-39,1.2,2,1.2,'purple')}
+ for(let z of [-45,-34])box(43,0,z,14,.3,.5,'trim');
+ // Chapel and crypt
+ box(0,0,-127,16,2,5,'wood');box(0,2,-127,14,.5,4,'gold');
+ for(let x of [-9,-4.5,0,4.5,9]){box(x,0,-111,1.5,2.4,6,'wood');box(x,2.4,-111,1.7,.25,6.2,'trim')}
+ for(let x of [-8,0,8]){box(x,6,-134,4,11,.5,'glass');box(x,6,-133.6,.25,11,.2,'gold')}
+ for(let x of [-18,-9,9,18]){box(x,0,-99,5,1,9,'stone');box(x,.7,-99,5.2,.3,9.2,'bone')}
+ // Grand gothic arches through the long hall and into the wings
+ for(let z of [49,31,10,-11,-32,-53,-74,-95,-115])arch(0,z,7,14);
+ for(let z of [49,18,-18,-43]){arch(-40,z,6,13);arch(40,z,6,13)}
+ // Tall stained-glass lancet windows
+ for(let side of [-1,1])for(let z of [52,34,14,-7,-28,-49,-70,-91,-112]){box(side*75,7,z,.35,10,4,'glass');box(side*74.7,7,z,.18,10,.2,'gold');box(side*75,7,z,.4,.2,4,'gold')}
+ // Iron chandeliers and candle flames
+ for(let [x,y,z,r] of [[0,16,39,5],[0,16,-22,4],[-40,13,17,3],[40,14,17,3],[-40,13,-38,3],[40,13,-38,3],[0,15,-112,3]]){for(let i=0;i<16;i++){let a=i*Math.PI/8,xx=x+Math.cos(a)*r,zz=z+Math.sin(a)*r;box(xx,y,zz,.3,.3,.3,'gold');box(xx,y-1.4,zz,.18,2,.18,'trim');box(xx,y-2.4,zz,.45,.35,.45,'flame')}box(x,y+1,z,.5,3,.5,'gold')}
+ // Giant clock and a luminous occult floor seal
+ box(0,8,-70,5,12,.7,'wood');box(0,8,-69.5,3,9,.2,'gold');box(0,8,-69.2,2.5,8,.15,'dark');
+ for(let i=0;i<32;i++){let a=i*Math.PI/16,r=i%2?8:10;box(Math.cos(a)*r,.08,-70+Math.sin(a)*r,.28,.12,.28,'blue')}
+ for(let x of [-15,15])for(let z of [48,10,-31,-74,-116]){box(x,16,z,1.5,1.5,1.5,'dark');box(x,17,z-1,1.1,1.4,1.2,'stone')}
+}build();
 const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);const count=verts.length/9;
 function sub(a,b){return a.map((v,i)=>v-b[i])}function dot(a,b){return a.reduce((s,v,i)=>s+v*b[i],0)}function cross(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
 function look(e,c,u){let z=norm(sub(e,c)),x=norm(cross(u,z)),y=cross(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]}
 function persp(f,a,n,far){let q=1/Math.tan(f/2),nf=1/(n-far);return[q/a,0,0,0,0,q,0,0,0,0,(far+n)*nf,-1,0,0,2*far*n*nf,0]}
 function mul(a,b){let o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
-let W=innerWidth,H=innerHeight,player={x:0,y:2.15,z:14,yaw:0,pitch:.02},joy={x:0,y:0},keys={},running=false,started=false,magic=false,drag=false,last={x:0,y:0},lastTime=0;
+let W=innerWidth,H=innerHeight,player={x:0,y:2.15,z:48,yaw:0,pitch:.02},joy={x:0,y:0},keys={},running=false,started=false,magic=false,drag=false,last={x:0,y:0},lastTime=0;
 function resize(){W=innerWidth;H=innerHeight;let d=Math.min(devicePixelRatio||1,1.5);canvas.width=fxc.width=Math.floor(W*d);canvas.height=fxc.height=Math.floor(H*d);canvas.style.width=fxc.style.width=W+'px';canvas.style.height=fxc.style.height=H+'px';gl.viewport(0,0,canvas.width,canvas.height);fx.setTransform(d,0,0,d,0,0)}addEventListener('resize',resize);resize();
-const walls=[[-20,-.5,1,40], [20,-.5,1,40],[-.5,20,40,1],[-.5,-20,40,1],[-49,-30,1,30],[49,-30,1,30],[-31,-44,36,1],[31,-44,36,1],[-49,25,1,28],[49,25,1,28],[-31,39,36,1],[31,39,36,1],[-20,-82,1,36],[20,-82,1,36],[0,-99,40,1]];
-function blocked(x,z){if(x<-18||x>18||z<-18&&z>-20||z>18&&z<20)return true;for(const [wx,wz,ww,wd] of walls){if(Math.abs(x-wx)<ww/2+.65&&Math.abs(z-wz)<wd/2+.65)return true}return false}
+const walls=[[-76,-16,1,82],[76,-16,1,82],[-68,-57,16,1],[68,-57,16,1],[-68,25,16,1],[68,25,16,1],[-26,58,1,28],[26,58,1,28],[0,72,52,1],[-26,-121,1,28],[26,-121,1,28],[0,-135,52,1],[-54,-16,1,82],[54,-16,1,82],[-40,-57,28,1],[40,-57,28,1],[-40,39,28,1],[40,39,28,1]];
+function blocked(x,z){if(x < -75 || x > 75 || z < -134 || z > 71)return true;for(const [wx,wz,ww,wd] of walls){if(Math.abs(x-wx)<ww/2+.65&&Math.abs(z-wz)<wd/2+.65)return true}return false}
 function move(dx,dz){let nx=player.x+dx,nz=player.z+dz;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;player.x=Math.max(-46,Math.min(46,player.x));player.z=Math.max(-96,Math.min(38,player.z))}
-function labelRoom(){let s='THE GRAND FOYER';if(player.x< -18)s='THE FORGOTTEN LIBRARY';else if(player.x>18)s='THE EASTERN BALLROOM';else if(player.z< -72)s='THE VEILED CHAPEL';else if(player.z< -20)s='THE LONG GALLERY';else if(player.z>20)s='THE FRONT PARLOURS';$('room').innerHTML=s+'<br>BLACKTHORN MANOR';}
+function labelRoom(){let s='THE GRAND FOYER';if(player.x< -25)s=player.z>20?'THE PORTRAIT GALLERY':'THE GRAND LIBRARY';else if(player.x>25)s=player.z>0?'THE HAUNTED BALLROOM':player.z< -30?'THE CURIOSITY ROOM':'THE BANQUET HALL';else if(player.z< -100)s='THE VEILED CHAPEL & CRYPT';else if(player.z< -55)s='THE CLOCKWORK CORRIDOR';else if(player.z>35)s='THE ENTRANCE HALL';else s='THE GRAND STAIR HALL';$('room').innerHTML=s+'<br>THE NIGHTMARE MANSION';}
 function draw(t){gl.clearColor(.018,.028,.043,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enableVertexAttribArray(ap);gl.enableVertexAttribArray(ac);gl.enableVertexAttribArray(an);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(ac,3,gl.FLOAT,false,36,12);gl.vertexAttribPointer(an,3,gl.FLOAT,false,36,24);let d=[Math.sin(player.yaw)*Math.cos(player.pitch),Math.sin(player.pitch),-Math.cos(player.yaw)*Math.cos(player.pitch)],v=look([player.x,player.y,player.z],[player.x+d[0],player.y+d[1],player.z+d[2]],[0,1,0]),p=persp(1.15,W/H,.1,240);gl.uniformMatrix4fv(um,false,new Float32Array(mul(p,v)));gl.uniformMatrix4fv(uv,false,new Float32Array(v));gl.uniform1f(ut,t*.001);gl.drawArrays(gl.TRIANGLES,0,count)}
 let motes=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,r:.6+Math.random()*2,a:Math.random()*6.28,s:8+Math.random()*18}));
 function effects(t,dt){fx.clearRect(0,0,W,H);let cx=W*.5,cy=H*.48;let g=fx.createRadialGradient(cx,cy,10,cx,cy,Math.max(W,H)*.7);g.addColorStop(0,'rgba(80,125,145,.025)');g.addColorStop(1,'rgba(0,0,0,.48)');fx.fillStyle=g;fx.fillRect(0,0,W,H);for(let m of motes){m.y-=m.s*dt;m.a+=dt*.7;if(m.y< -5){m.y=H+5;m.x=Math.random()*W}fx.fillStyle='rgba(142,208,225,'+(.12+.18*(.5+.5*Math.sin(m.a)))+')';fx.beginPath();fx.arc(m.x+Math.sin(m.a)*9,m.y,m.r,0,Math.PI*2);fx.fill()}if(magic){fx.save();fx.translate(cx,cy);fx.rotate(t*.00018);fx.strokeStyle='rgba(92,213,242,.55)';fx.lineWidth=1.5;for(let r of [45,68,94]){fx.beginPath();fx.arc(0,0,r,0,Math.PI*2);fx.stroke()}for(let i=0;i<12;i++){fx.rotate(Math.PI/6);fx.beginPath();fx.moveTo(0,-30);fx.lineTo(0,-102);fx.stroke()}fx.restore();let beam=fx.createRadialGradient(cx,cy,4,cx,cy,Math.min(W,H)*.5);beam.addColorStop(0,'rgba(75,188,230,.10)');beam.addColorStop(1,'rgba(75,188,230,0)');fx.fillStyle=beam;fx.fillRect(0,0,W,H)}}
@@ -104,7 +99,7 @@ function joyMove(e){let r=$('stick').getBoundingClientRect(),dx=e.clientX-r.left
 $('stick').addEventListener('pointerdown',e=>{e.preventDefault();$('stick').setPointerCapture(e.pointerId);joyMove(e)});$('stick').addEventListener('pointermove',e=>{if($('stick').hasPointerCapture(e.pointerId))joyMove(e)});function release(){joy={x:0,y:0};$('nub').style.transform='translate(0,0)'}$('stick').addEventListener('pointerup',release);$('stick').addEventListener('pointercancel',release);
 canvas.addEventListener('pointerdown',e=>{drag=true;last={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag)return;player.yaw-= (e.clientX-last.x)*.004;player.pitch=Math.max(-.6,Math.min(.5,player.pitch-(e.clientY-last.y)*.003));last={x:e.clientX,y:e.clientY}});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
-$('enter').addEventListener('click',()=>{started=true;$('intro').style.display='none';$('hint').textContent='You stand beneath the grand chandelier. The great staircase rises into the gallery.'});
+$('enter').addEventListener('click',()=>{started=true;$('intro').style.display='none';$('hint').textContent='You stand beneath the grand chandelier. The great double staircase rises beneath a chandelier. Explore the wings and discover the rooms.'});
 $('sprint').addEventListener('pointerdown',()=>running=true);['pointerup','pointercancel','pointerleave'].forEach(e=>$('sprint').addEventListener(e,()=>running=false));
 $('spell').addEventListener('click',()=>{magic=!magic;$('spell').textContent=magic?'MAGIC ON':'MAGIC';$('hint').textContent=magic?'The manor reveals its hidden runes. Blue sigils shimmer in the air.':'The magical aura fades.'});
 $('sound').addEventListener('click',()=>{$('sound').innerHTML=$('sound').textContent.includes('OFF')?'SOUND<br>ON':'SOUND<br>OFF';$('hint').textContent='Ambient sound is not yet installed in this mansion-only rebuild.'});
