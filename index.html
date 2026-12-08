@@ -1,153 +1,108 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#080b0c">
-<title>EXCAPE FROM THE NIGHTMARE FORGE</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#070b10"><title>EXCAPE FROM THE NIGHTMARE FORGE</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0c;color:#eee5d2;font-family:Georgia,serif}canvas{display:block;width:100%;height:100%;touch-action:none}
-#hud{position:fixed;inset:0;z-index:3;pointer-events:none;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between}.top{display:flex;justify-content:space-between;gap:8px}.panel{background:#090e13df;border:1px solid #bda47788;padding:8px 11px;box-shadow:0 5px 24px #0009}.brand{font-size:11px;letter-spacing:.16em;color:#ead5ad}.sub,#room{font:10px/1.5 system-ui;color:#c9c5bb;margin-top:3px}#room{text-align:right;margin:0}.bottom{display:flex;align-items:end;gap:8px}.stick{width:94px;height:94px;border:1px solid #d4bc8a99;border-radius:50%;background:#101a20df;position:relative;pointer-events:auto;touch-action:none;flex:none}.nub{position:absolute;width:38px;height:38px;left:27px;top:27px;border-radius:50%;background:#d7c39a99;border:1px solid #fff0d0}.hint{background:#080d17e8;padding:8px 10px;font:10px/1.4 system-ui;flex:1;color:#eee1c9}.actions{display:flex;gap:5px;pointer-events:auto}.act{width:43px;height:43px;border:1px solid #c6a66c;border-radius:50%;background:#111a28ee;color:#f6e8ce;font:9px system-ui;touch-action:manipulation}.act.active{background:#d6c38d;color:#111;border-color:#fff0bd;box-shadow:0 0 16px #f5dfa477}
-@media(max-width:430px){.stick{width:82px;height:82px}.nub{left:22px;top:22px}.act{width:38px;height:38px;font-size:8px}.sub{max-width:180px}}
-#intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 42%,#39423c,#030609 78%)}#card{width:min(560px,100%);padding:28px 22px;text-align:center;background:#0b111cf5;border:1px solid #b99b67;box-shadow:0 25px 100px #000}h1{font-size:clamp(27px,7vw,46px);line-height:1.04;letter-spacing:.05em;margin:12px 0;color:#f1e4cb}.eyebrow,.tag{font:10px system-ui;letter-spacing:.2em;color:#c7a875}.tag{font-style:italic;font-size:12px;margin:15px 0}p{font:13px/1.6 system-ui;color:#d4d0c8}#enter{margin-top:10px;padding:14px 27px;background:#77603d;color:#fff0d3;border:1px solid #e2c58f;letter-spacing:.16em;font-weight:bold;touch-action:manipulation}
-#loading{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#080b0d;color:#e6d4b2;font:12px system-ui;letter-spacing:.15em;text-align:center;padding:25px}#loading small{display:block;margin-top:12px;color:#b9b4a9;letter-spacing:.04em;line-height:1.5}
-</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js"}}</script>
-</head>
-<body>
-<div id="loading">AWAKENING WRAITHWOOD ESTATE…<small>Building the grounds beyond the iron gates</small></div>
-<div id="hud">
- <div class="top"><div class="panel"><div class="brand">EXCAPE FROM THE NIGHTMARE FORGE</div><div class="sub">RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</div></div><div class="panel"><div id="room">WRAITHWOOD ESTATE · COURTYARD</div></div></div>
- <div class="bottom"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="hint" id="hint">Drag to look. Use the joystick to explore the estate.</div><div class="actions"><button class="act" id="run">RUN</button><button class="act" id="light">LIGHT</button><button class="act" id="spell">MAGIC</button></div></div>
-</div>
-<div id="intro"><div id="card"><div class="eyebrow">WRAITHWOOD ESTATE · 12:07 AM</div><h1>THE NIGHTMARE<br>MANSION</h1><div class="tag">A place that remembers every visitor.</div><p>Beyond the blackwood forest stands a mansion that should not exist. Its clock has stopped, its windows are watching, and the gates have opened just for you.</p><button id="enter">ENTER THE ESTATE</button></div></div>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070b10;color:#eee5d2;font-family:Georgia,serif}canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;inset:0;z-index:3;pointer-events:none;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between}.top{display:flex;justify-content:space-between;gap:8px}.panel{background:#080e16e8;border:1px solid #bda47788;padding:8px 11px;box-shadow:0 5px 24px #0009}.brand{font-size:11px;letter-spacing:.16em;color:#ead5ad}.sub,#room{font:10px/1.5 system-ui;color:#c9c5bb;margin-top:3px}#room{text-align:right;margin:0}.bottom{display:flex;align-items:end;gap:8px}.stick{width:92px;height:92px;border:1px solid #d4bc8a99;border-radius:50%;background:#101a20df;position:relative;pointer-events:auto;touch-action:none;flex:none}.nub{position:absolute;width:38px;height:38px;left:26px;top:26px;border-radius:50%;background:#d7c39a99;border:1px solid #fff0d0}.hint{background:#080d17e8;padding:8px 10px;font:10px/1.4 system-ui;flex:1;color:#eee1c9}.actions{display:flex;gap:5px;pointer-events:auto}.act{width:43px;height:43px;border:1px solid #c6a66c;border-radius:50%;background:#111a28ee;color:#f6e8ce;font:9px system-ui;touch-action:manipulation}.act.active{background:#d6c38d;color:#111;border-color:#fff0bd}
+#intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 42%,#3a4244,#030609 78%)}#card{width:min(560px,100%);padding:28px 22px;text-align:center;background:#0b111cf5;border:1px solid #b99b67;box-shadow:0 25px 100px #000}h1{font-size:clamp(27px,7vw,46px);line-height:1.04;letter-spacing:.05em;margin:12px 0;color:#f1e4cb}.eyebrow,.tag{font:10px system-ui;letter-spacing:.2em;color:#c7a875}.tag{font-style:italic;font-size:12px;margin:15px 0}p{font:13px/1.6 system-ui;color:#d4d0c8}#enter{margin-top:10px;padding:14px 27px;background:#77603d;color:#fff0d3;border:1px solid #e2c58f;letter-spacing:.16em;font-weight:bold;touch-action:manipulation}
+#loading{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#080b0d;color:#e6d4b2;font:12px system-ui;letter-spacing:.15em;text-align:center;padding:25px}
+@media(max-width:430px){.stick{width:82px;height:82px}.nub{left:22px;top:22px}.act{width:38px;height:38px;font-size:8px}}
+</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js"}}</script></head>
+<body><div id="loading">RAISING THE BLACKTHORN ESTATE…</div>
+<div id="hud"><div class="top"><div class="panel"><div class="brand">EXCAPE FROM THE NIGHTMARE FORGE</div><div class="sub">RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</div></div><div class="panel"><div id="room">BLACKTHORN ESTATE · FRONT GROUNDS</div></div></div><div class="bottom"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="hint" id="hint">Drag to look. Use the joystick to approach the estate.</div><div class="actions"><button class="act" id="run">RUN</button><button class="act" id="light">LIGHT</button><button class="act" id="spell">MAGIC</button></div></div></div>
+<div id="intro"><div id="card"><div class="eyebrow">BLACKTHORN ESTATE · 1:13 AM</div><h1>THE HOUSE<br>AT THE END</h1><div class="tag">The windows are awake.</div><p>A forgotten estate rises above the black marsh. Its clock tower has no hands, its chapel bell rings without a rope, and the front doors are waiting.</p><button id="enter">CROSS THE GROUNDS</button></div></div>
 <script type="module">
 import * as THREE from 'three';
 const loading=document.getElementById('loading');
-const fail=e=>{console.error(e);loading.innerHTML='THE ESTATE COULD NOT START<small>'+String(e&&e.message||e).replace(/[<>]/g,'')+'<br>Check your connection and reload.</small>';loading.style.zIndex='12'};
 try{
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x11191b);scene.fog=new THREE.FogExp2(0x11191b,.008);
-const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,360);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.insertBefore(renderer.domElement,document.body.firstChild);
-const mat=(c,r=.88,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const stone=mat(0x555951),oldStone=mat(0x777468),blackStone=mat(0x292e2c),roof=mat(0x1b292d),wood=mat(0x39251b),darkWood=mat(0x211713),iron=mat(0x171e1e,.48,.72),gold=mat(0x9b8054,.5,.55),floorMat=mat(0x343432),grassMat=mat(0x263326),moss=mat(0x303d2c),bark=mat(0x30271f);
-const windowWarm=new THREE.MeshStandardMaterial({color:0x9a6031,emissive:0xff8130,emissiveIntensity:1.15,roughness:.25});
-const windowCold=new THREE.MeshStandardMaterial({color:0x263b43,emissive:0x31586b,emissiveIntensity:.3,roughness:.28});
-const flameMat=new THREE.MeshBasicMaterial({color:0xffbd70});
-function mesh(g,m,x,y,z,cast=true){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}
-function box(x,y,z,w,h,d,m){return mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z)}
-function cyl(x,y,z,rt,rb,h,m,n=10){return mesh(new THREE.CylinderGeometry(rt,rb,h,n),m,x,y,z)}
-function point(x,y,z,color,power,dist){const l=new THREE.PointLight(color,power,dist);l.position.set(x,y,z);scene.add(l);return l}
-scene.add(new THREE.HemisphereLight(0xa9bac0,0x201b17,1.15));
-const moon=new THREE.DirectionalLight(0xb9d0dd,2.1);moon.position.set(-35,58,30);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
-const moonBall=mesh(new THREE.SphereGeometry(5,18,14),new THREE.MeshBasicMaterial({color:0xd9e3dc}),-54,47,-95,false);
-const moonGlow=point(-54,46,-95,0x9db5c7,2.8,80);
-const cameraLight=new THREE.SpotLight(0xe7f4ff,0,48,Math.PI/7,.65,1);const lightTarget=new THREE.Object3D();lightTarget.position.set(0,0,-1);camera.add(cameraLight,lightTarget);cameraLight.target=lightTarget;scene.add(camera);
-const beam=mesh(new THREE.ConeGeometry(2.3,25,22,1,true),new THREE.MeshBasicMaterial({color:0xdcefff,transparent:true,opacity:.09,depthWrite:false,side:THREE.DoubleSide}),0,0,0,false);beam.rotation.x=-Math.PI/2;beam.position.set(0,-.05,-12.5);beam.visible=false;camera.add(beam);
-let lightOn=false;function toggleLight(){lightOn=!lightOn;cameraLight.intensity=lightOn?175:0;beam.visible=lightOn;document.getElementById('light').classList.toggle('active',lightOn);document.getElementById('light').textContent=lightOn?'LIGHT ON':'LIGHT'}
-// New estate grounds: rolling dark earth, open approach and a long broken causeway.
-const ground=mesh(new THREE.PlaneGeometry(230,230),grassMat,0,-.2,18,false);ground.rotation.x=-Math.PI/2;
-for(let i=0;i<27;i++){const z=58-i*2.25,x=Math.sin(i*1.37)*.55;const slab=box(x,-.045,z,6.1+(i%3)*.5,.18,1.9,mat(i%4===0?0x45453e:0x56564c));slab.rotation.y=Math.sin(i*2.4)*.045}
-for(let i=0;i<9;i++){const x=-4+i;const p=mesh(new THREE.CircleGeometry(.65+(i%3)*.2,14),mat(0x303b3d,.2,.25),x*.85,.058,35+i*2,false);p.rotation.x=-Math.PI/2}
-let seed=4817;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-const bladeGeo=new THREE.ConeGeometry(.07,.68,4);bladeGeo.translate(0,.34,0);
-const grass=new THREE.InstancedMesh(bladeGeo,mat(0x46523a),3700);const dummy=new THREE.Object3D();let gi=0;
-for(let i=0;i<3700;i++){const x=(rnd()-.5)*110,z=rnd()*105-15;if(Math.abs(x)<6&&z>8&&z<61)continue;if(Math.abs(x)<28&&z<4&&z>-28)continue;dummy.position.set(x,-.12,z);dummy.rotation.set((rnd()-.5)*.16,rnd()*6.28,(rnd()-.5)*.2);dummy.scale.set(.7+rnd()*.7,.5+rnd()*.9,.7+rnd()*.7);dummy.updateMatrix();grass.setMatrixAt(gi++,dummy.matrix)}grass.count=gi;grass.instanceMatrix.needsUpdate=true;scene.add(grass);
-// Geometry helpers required by the estate build.
-function tower(x,z,r,h,material=stone){cyl(x,h/2,z,r,r*1.06,h,material,12);cyl(x,h+.12,z,r*1.13,r*1.13,.28,oldStone,12);const cap=mesh(new THREE.ConeGeometry(r*1.55,h*.48,8),roof,x,h+h*.24,z);cap.rotation.y=.22;for(let k=0;k<4;k++){const a=k*Math.PI/2;box(x+Math.cos(a)*r*.86,h*.62,z+Math.sin(a)*r*.86,.13,1.5,.13,windowWarm)}}
-function archWindow(x,y,z,w,h,lit=false){box(x,y,z,w+.38,h+.42,.28,blackStone);box(x,y,z-.18,w,h,.1,lit?windowWarm:windowCold);box(x-w*.5,y,z-.25,.1,h+.08,.12,gold);box(x+w*.5,y,z-.25,.1,h+.08,.12,gold);box(x,y-h*.5,z-.25,w+.12,.1,.12,gold);const a=mesh(new THREE.TorusGeometry(w*.5,.085,7,18,Math.PI),gold,x,y+h*.48,z-.23);a.rotation.z=Math.PI}
-// WRAITHWOOD REBUILT: a sprawling, courtyard estate with separate buildings and a monumental gatehouse.
-function roofPlane(x,y,z,w,d,angle,material=roof){const o=box(x,y,z,w,.72,d,material);o.rotation.z=angle;return o}
-function spire(x,z,r,h){cyl(x,h*.34,z,r,r*.78,h*.68,blackStone,9);cyl(x,h*.68,z,r*1.22,r*1.22,.35,oldStone,9);const p=mesh(new THREE.ConeGeometry(r*1.7,h*.68,7),roof,x,h*.68+h*.34,z);p.rotation.y=.22;mesh(new THREE.ConeGeometry(.12,h*.22,5),gold,x,h*1.36,z)}
-function buttress(x,z,side=1,height=12){const foot=box(x+side*1.25,height*.25,z,.95,height*.5,1.5,oldStone);foot.rotation.z=-side*.16;const cap=box(x+side*1.45,height*.53,z,.65,.55,1.8,blackStone);cap.rotation.z=-side*.16}
-function frontGable(width,baseY,peakY,z,x=0){const sh=new THREE.Shape();sh.moveTo(-width/2,0);sh.lineTo(width/2,0);sh.lineTo(0,peakY-baseY);sh.closePath();const geo=new THREE.ExtrudeGeometry(sh,{depth:.8,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.18,bevelThickness:.15});return mesh(geo,blackStone,x,baseY,z)}
-// The Great Keep: set far behind the courtyard, with a broken multi-level roof.
-box(-3,11,-34,34,22,27,stone);box(-3,22.2,-34,35,.55,28,oldStone);
-roofPlane(-11.5,28,-34,18,29,-.86);roofPlane(5.5,28,-34,18,29,.86);
-box(-3,20,-47,25,18,10,blackStone);roofPlane(-9,29,-47,13,12,-.9);roofPlane(3,29,-47,13,12,.9);
-frontGable(31,22,39,-20,-3);
-tower(-17,-42,3.5,34);tower(10,-43,3.1,29);spire(-17,-42,1.2,18);spire(10,-43,1.05,16);
-// West wing: a long, low abbey corridor, ending in a tall ruined bell tower.
-box(-25,7,-13,16,14,43,blackStone);box(-25,14.2,-13,17,.5,44,oldStone);
-roofPlane(-29.5,20,-13,9.5,45,-.78);roofPlane(-20.5,20,-13,9.5,45,.78);
-box(-31,10,7,12,20,16,stone);roofPlane(-34.5,23,7,7.5,18,-.8);roofPlane(-27.5,23,7,7.5,18,.8);
-tower(-34,10,3.7,35);spire(-34,10,1.25,19);
-// East wing: a separate chapel with a steep roof and a polygonal apse.
-box(23,8,-22,17,16,27,stone);box(23,16.2,-22,18,.5,28,oldStone);
-roofPlane(18,22,-22,10,29,-.82);roofPlane(28,22,-22,10,29,.82);
-box(23,7,-39,14,14,12,blackStone);roofPlane(19,18,-39,8,14,-.85);roofPlane(27,18,-39,8,14,.85);
-tower(30,-34,2.8,27);spire(30,-34,1,16);
-frontGable(17,16,29,-7,23);
-// Front gatehouse: the main entrance is a separate monumental structure, not a flat facade.
-box(0,8,-1,17,16,9,stone);box(0,16.2,-1,18,.5,10,oldStone);
-roofPlane(-4.2,22,-1,9,11,-.84);roofPlane(4.2,22,-1,9,11,.84);
-tower(-9,-1,3.1,26);tower(9,-1,3.1,26);spire(-9,-1,1.05,14);spire(9,-1,1.05,14);
-frontGable(17,16,30,3.4,0);
-// Open, deeply recessed pointed arch portal and heavy timber doors.
-box(-5.1,6,3.45,6.8,12,.5,stone);box(5.1,6,3.45,6.8,12,.5,stone);box(0,12,3.45,4.1,2,.5,stone);
-const gateArch=mesh(new THREE.ConeGeometry(4.25,5.5,3),oldStone,0,10.3,3.25);gateArch.rotation.y=Math.PI;
-const doorL=box(-1.45,3,2.7,2.7,5.8,.25,darkWood);doorL.rotation.y=-.35;const doorR=box(1.45,3,2.7,2.7,5.8,.25,darkWood);doorR.rotation.y=.35;
-for(const x of [-4.7,4.7]){cyl(x,4.2,5,.42,.55,8.4,oldStone,12);cyl(x,8.45,5,.68,.68,.3,gold,12)}
-for(const x of [-1.45,1.45]){box(x,3,2.42,.1,5.5,.1,gold);for(let y=1;y<6;y+=1.3)box(x,y,2.42,2.4,.07,.08,gold)}
-// Exposed courtyard cloisters physically connect the gatehouse to both long wings.
-for(const side of [-1,1]){for(let z=-20;z<=-4;z+=5){cyl(side*14.5,3.2,z,.42,.5,6.4,oldStone,10);cyl(side*14.5,6.45,z,.64,.64,.25,gold,10)}box(side*14.5,6.5,-12,1, .35,20,blackStone);for(let z=-19;z<=-5;z+=7){archWindow(side*14.55,9,z,1.15,2.8,z===-12)}} 
-// Tall lancet windows identify each separate building.
-for(const x of [-14,-7,0,7]){archWindow(x,12,-20,1.6,3.8,x===0);archWindow(x,6,-20,1.5,2.6,false)}
-for(const z of [-29,-20,-11,0]){archWindow(-16.9,8,z,1.35,3.5,z===-20);archWindow(31.6,9,z-18,1.3,3.4,z===-29)}
-for(const side of [-1,1])for(const z of [-41,-34,-27])buttress(side===-1?-17:14,z,side,15);
-const rose=mesh(new THREE.TorusGeometry(2.1,.2,10,36),gold,-3,13,-19);rose.rotation.y=Math.PI;
-const roseGlass=mesh(new THREE.CircleGeometry(1.82,12),windowCold,-3,13,-19.1,false);roseGlass.rotation.y=Math.PI;
-// The entrance hall and side galleries are visible through the open portal.
-box(0,.05,-9,25.5,.3,24,floorMat);box(0,7.15,-9,5.8,.32,23,mat(0x282a29));
-for(const side of [-1,1]){box(side*12.8,5.5,-9,.4,11,24,blackStone);box(side*7,7.15,-9,4.8,.32,23,mat(0x292b2a));}
-box(0,5.5,-21,25,11,.45,stone);
-for(const x of [-9,9])for(const z of [-17,-9,-1]){cyl(x,3.4,z,.42,.52,6.8,oldStone);cyl(x,6.9,z,.68,.68,.28,gold)}
-// Twin staircases rising to the gallery, with a clear central aisle.
-for(const side of [-1,1]){for(let i=0;i<20;i++){const t=i/19,z=-1-t*9,y=t*6.8;box(side*4.4,y+.13,z,3.5,.26,.7,oldStone);box(side*4.4,y+.28,z-.03,3.55,.06,.72,gold)}const rail=box(side*6.25,3.7,-5.5,.16,7.3,9.8,gold);rail.rotation.x=-.62;for(let i=0;i<13;i++){const t=i/12;box(side*6.25,.65+t*5.8,-1-t*8.8,.1,.8,.1,oldStone)}}
-for(const z of [-14,-5]){const hub=cyl(0,10.9,z,.35,.35,.7,gold);const chandelier=point(0,9.8,z,0xffb86e,4.5,25);for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*1.7,zz=z+Math.sin(a)*1.7;box(x,10.2,zz,.12,.9,.12,gold);mesh(new THREE.SphereGeometry(.13,8,7),flameMat,x,10.7,zz,false)}}
-// Outdoor grounds: thorn trees, family crypts, grave markers, iron fence and lanterns.
-function branch(ax,ay,az,bx,by,bz,r){const a=new THREE.Vector3(ax,ay,az),b=new THREE.Vector3(bx,by,bz),d=new THREE.Vector3().subVectors(b,a);const o=mesh(new THREE.CylinderGeometry(r*.55,r,d.length(),6),bark,(ax+bx)/2,(ay+by)/2,(az+bz)/2);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
-for(let i=0;i<27;i++){const side=i%2?-1:1,x=side*(18+rnd()*25),z=rnd()*88-10,h=6+rnd()*5;branch(x,0,z,x+(rnd()-.5)*1.8,h,z+(rnd()-.5)*1.6,.45);for(let b=0;b<4;b++){const bx=x+(rnd()-.5)*5,by=h*.55+rnd()*h*.5,bz=z+(rnd()-.5)*5;branch(x,h*.55,z,bx,by,bz,.17);branch(bx,by,bz,bx+(rnd()-.5)*3,by+1.5,bz+(rnd()-.5)*3,.085)}for(let r=0;r<3;r++)branch(x,.16,z,x+(rnd()-.5)*3,.05,z+(rnd()-.5)*3,.12)}
-const grave=mat(0x66675e);for(let i=0;i<26;i++){const side=i%2?-1:1,x=side*(10+rnd()*22),z=12+rnd()*37,w=.75+rnd()*.35,h=1.2+rnd()*.9;box(x,h*.45,z,w,h,w*.4,grave);mesh(new THREE.SphereGeometry(w*.48,8,6,0,Math.PI*2,0,Math.PI/2),grave,x,h*.88,z,false)}
-for(const side of [-1,1]){const x=side*16,z=27;box(x,1.5,z,5,3,5,blackStone);box(x,3.1,z,5.5,.4,5.5,oldStone);box(x,1.5,z-2.6,2,2.6,.2,darkWood);for(const dx of [-1,0,1])box(x+dx*1.5,1.7,z-2.7,.12,2.8,.12,iron)}
-// Rusted gates and perimeter fence.
-for(const side of [-1,1]){for(let i=0;i<34;i++){const z=-10+i*2.3;box(side*43,1.2,z,.18,2.4,.18,iron);mesh(new THREE.ConeGeometry(.14,.42,5),iron,side*43,2.55,z,false)}for(const y of [.65,1.75])box(side*43,y,28,.12,.12,78,iron)}
-for(const side of [-1,1]){for(let i=0;i<9;i++){const x=side*(i*.72+.35);box(x,1.2,60,.13,2.4,.13,iron);mesh(new THREE.ConeGeometry(.13,.4,5),iron,x,2.55,60,false)}box(side*3.1,1.2,60,6.1,.15,.15,iron);box(side*3.1,1.9,60,6.1,.14,.14,iron)}
-for(const [x,z] of [[-8,8],[8,8],[-9,30],[9,30],[-35,8],[35,8],[-36,46],[36,46]]){box(x,1,z,.42,2,.42,iron);box(x,2.05,z,.72,.15,.72,gold);mesh(new THREE.SphereGeometry(.2,8,7),flameMat,x,1.6,z,false);point(x,1.8,z,0xffa052,1.6,9)}
-// Mist wisps and rain, plus occasional lightning.
-const mistMat=new THREE.MeshBasicMaterial({color:0x9aadb0,transparent:true,opacity:.075,depthWrite:false});
-for(let i=0;i<14;i++){const m=mesh(new THREE.SphereGeometry(1,10,7),mistMat,(rnd()-.5)*65,.8+rnd()*1.6,8+rnd()*48,false);m.scale.set(4+rnd()*5,.35+rnd()*.4,1.4+rnd()*2)}
-const rainCount=850,rainGeo=new THREE.BufferGeometry(),rainPos=new Float32Array(rainCount*6);for(let i=0;i<rainCount;i++){const x=(rnd()-.5)*110,y=rnd()*28,z=(rnd()-.5)*115;rainPos.set([x,y,z,x-.12,y-1.1,z],i*6)}rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:0xa6bac4,transparent:true,opacity:.32}));scene.add(rain);
-const lightning=new THREE.DirectionalLight(0xdceeff,0);lightning.position.set(-20,40,10);scene.add(lightning);
-let yaw=0,pitch=0,px=0,pz=49,playerY=0,joyX=0,joyY=0,running=false,started=false,drag=false,lastX=0,lastY=0,magic=false;
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='f')toggleLight()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-function blocked(x,z){if(x< -51||x>51||z< -66||z>76)return true; // keep the player outside solid walls; the front portal is open.
-if(z>2&&z<5&&Math.abs(x)>6.4&&Math.abs(x)<13.5)return true;
-if(z> -22&&z<3&&Math.abs(x)>12.7&&Math.abs(x)<13.5)return true;
-if(z< -20&&z> -23&&Math.abs(x)<13)return true;
-return false}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x10191e);scene.fog=new THREE.FogExp2(0x10191e,.0075);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,350);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.insertBefore(renderer.domElement,document.body.firstChild);
+const mat=(c,r=.9,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const stone=mat(0x555954),pale=mat(0x77766c),dark=mat(0x272d30),roof=mat(0x17252c),wood=mat(0x302018),iron=mat(0x171e20,.48,.7),brass=mat(0x9a8056,.5,.55),groundMat=mat(0x202d27),pathMat=mat(0x55534a);
+const glow=new THREE.MeshStandardMaterial({color:0xa45d2e,emissive:0xff7c32,emissiveIntensity:1.5});
+const cold=new THREE.MeshStandardMaterial({color:0x273f4c,emissive:0x376b86,emissiveIntensity:.5});
+function add(g,m,x,y,z,cast=true){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}
+function box(x,y,z,w,h,d,m){return add(new THREE.BoxGeometry(w,h,d),m,x,y,z)}
+function cyl(x,y,z,r1,r2,h,m,n=12){return add(new THREE.CylinderGeometry(r1,r2,h,n),m,x,y,z)}
+function light(x,y,z,c,p,d){const l=new THREE.PointLight(c,p,d);l.position.set(x,y,z);scene.add(l);return l}
+scene.add(new THREE.HemisphereLight(0xb5c4c6,0x171b1a,1.05));
+const moon=new THREE.DirectionalLight(0xb6c9d4,2.15);moon.position.set(-45,65,35);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
+const moonBall=add(new THREE.SphereGeometry(5,20,14),new THREE.MeshBasicMaterial({color:0xcbd9d7}),-60,52,-100,false);
+const floor=add(new THREE.PlaneGeometry(240,240),groundMat,0,-.18,0,false);floor.rotation.x=-Math.PI/2;
+const path=box(0,-.05,30,13,.22,85,pathMat);
+let seed=881;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+const grassGeo=new THREE.ConeGeometry(.07,.58,4);grassGeo.translate(0,.29,0);const grass=new THREE.InstancedMesh(grassGeo,mat(0x4a553c),2600);const dummy=new THREE.Object3D();for(let i=0;i<2600;i++){const x=(rnd()-.5)*125,z=(rnd()-.5)*130;if(Math.abs(x)<8&&z> -25&&z<72)continue;dummy.position.set(x,-.12,z);dummy.rotation.set(0,rnd()*6.28,0);dummy.scale.set(.8+rnd(),.4+rnd(),.8+rnd());dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix)}scene.add(grass);
+// NEW LAYOUT: a huge central manor, one diagonal ruined wing, one round chapel, and a tall clock tower.
+function roof(x,y,z,w,d,ang){const o=box(x,y,z,w,.8,d,roof);o.rotation.z=ang;return o}
+function spire(x,z,r,h){cyl(x,h*.35,z,r,r*.8,h*.7,dark,10);cyl(x,h*.7,z,r*1.25,r*1.25,.3,pale,10);const p=add(new THREE.ConeGeometry(r*1.7,h*.75,8),roof,x,h*1.35,z);p.rotation.y=.2}
+function windowFront(x,y,z,w=1.5,h=3,lit=false){box(x,y,z,w+.3,h+.35,.3,dark);box(x,y,z-.2,w,h,.1,lit?glow:cold);box(x-w/2,y,z-.3,.1,h+.1,.12,brass);box(x+w/2,y,z-.3,.1,h+.1,.12,brass);const cap=add(new THREE.TorusGeometry(w/2,.09,7,20,Math.PI),brass,x,y+h/2,z-.3);cap.rotation.z=Math.PI}
+function wallWindowSide(x,y,z,lit=false){box(x,y,z, .28,3.4,1.5,dark);box(x+(x<0?.18:-.18),y,z,.1,3,cold);box(x+(x<0?.25:-.25),y,z,.12,3.2,.1,brass)}
+// Main manor is a broad, three-storey irregular mass with a steep mansard roof.
+box(0,10,-18,31,20,26,stone);box(0,20.2,-18,32,.5,27,pale);
+roof(-8,26,-18,17,29,-.72);roof(8,26,-18,17,29,.72);
+box(0,16,-31,24,12,12,dark);roof(-6,24,-31,13,14,-.8);roof(6,24,-31,13,14,.8);
+// Tall, offset clock tower rises from the back corner.
+box(-10,25,-33,9,30,9,stone);roof(-10,42,-33,11,11,-.78);roof(-10,42,-33,11,11,.78);
+cyl(-10,31,-28.25,2.7,2.7,.25,brass,16);const clockFace=add(new THREE.CircleGeometry(2.35,32),cold,-10,31,-28.1,false);clockFace.rotation.y=Math.PI;
+for(let i=0;i<12;i++){const a=i*Math.PI/6;box(-10+Math.sin(a)*1.9,31+Math.cos(a)*1.9,-28.0,.09,.34,.08,brass)}
+box(-10,31,-27.9,.12,1.7,.08,brass);box(-9.45,31.4,-27.9,1.1,.12,.08,brass);
+spire(-10,-33,2.7,14);
+// Left wing turns away at an angle, with an exposed broken end tower.
+const left=box(-25,7,-5,19,14,32,dark);left.rotation.y=-.32;const leftRoof=box(-25,15,-5,21,.65,34,pale);leftRoof.rotation.y=-.32;
+const lr1=box(-31,21,-5,11,.8,35,roof);lr1.rotation.set(0,-.32,-.8);const lr2=box(-19,21,-5,11,.8,35,roof);lr2.rotation.set(0,-.32,.8);
+box(-34,10,3,11,20,14,stone);roof(-37,23,3,7,16,-.82);roof(-31,23,3,7,16,.82);spire(-34,3,2.8,18);
+// Right wing is a circular chapel/rotunda with a domed roof, not a matching rectangle.
+cyl(23,7,-21,9.5,9.5,14,stone,16);cyl(23,14.2,-21,10,10,.5,pale,16);
+const dome=add(new THREE.SphereGeometry(9.7,18,10,0,Math.PI*2,0,Math.PI/2),roof,23,14.3,-21);dome.scale.y=.9;
+cyl(23,24,-21,1.6,1.6,4,brass,12);spire(23,-21,1.5,11);
+for(let i=0;i<8;i++){const a=i*Math.PI/4,x=23+Math.cos(a)*9.4,z=-21+Math.sin(a)*9.4;windowFront(x,8,z,1.2,3,i%3===0)}
+// Narrow connecting gallery bridges the different buildings.
+box(10,5,-18,11,10,6,stone);roof(10,11,-18,12,7,-.6);roof(10,11,-18,12,7,.6);
+// Deep projecting entrance porch with a giant pointed arch and a broad split stair.
+box(-7,7,-4,8,14,.8,pale);box(7,7,-4,8,14,.8,pale);box(0,14,-4,8,2,.8,pale);
+const arch=add(new THREE.ConeGeometry(4.3,5.5,3),pale,0,12,-4.4);arch.rotation.y=Math.PI;
+box(-1.7,3,-4.65,3.1,6,.22,wood).rotation.y=-.12;box(1.7,3,-4.65,3.1,6,.22,wood).rotation.y=.12;
+for(const x of [-4.8,4.8]){cyl(x,4,-3,.5,.7,8,pale);cyl(x,8.1,-3,.72,.72,.3,brass)}
+for(let i=0;i<12;i++){const y=.25+i*.32,z=4-i*.82;box(0,y,z,13+i*.18,.32,1.1,i%2?pathMat:pale)}
+// Visible entrance hall through the open doors, with a long interior gallery and stairs.
+box(0,.1,-16,22,.25,22,pathMat);box(0,8,-24,21,.3,20,dark);
+for(const x of [-8,8])for(const z of [-27,-20,-13]){cyl(x,3.8,z,.45,.55,7.6,pale);cyl(x,7.7,z,.68,.68,.3,brass)}
+for(let i=0;i<18;i++){const t=i/17;box(-5, t*5.8+.15, -5-t*8,3.1,.3,.75,pale);box(5,t*5.8+.15,-5-t*8,3.1,.3,.75,pale)}
+for(const x of [-11,-5,0,5,11]){windowFront(x,12,-4.35,1.5,3,x===0);windowFront(x,5,-4.35,1.5,2.5,false)}
+for(const z of [-28,-20,-12])wallWindowSide(-15.55,10,z);
+// Courtyard, low walls, iron gates and a stone circle.
+for(const side of [-1,1]){box(side*17,1.5,18,1,3,35,dark);for(let z=2;z<35;z+=2){cyl(side*17,2,z,.1,.1,4,iron,6)}}
+for(let i=0;i<11;i++){const x=-5+i;box(x,1.3,54,.13,2.6,.13,iron);add(new THREE.ConeGeometry(.13,.38,5),iron,x,2.8,54,false)}
+box(0,1.2,54,12,.15,.15,iron);box(0,2,54,12,.12,.12,iron);
+for(let i=0;i<14;i++){const a=i*Math.PI*2/14,x=Math.cos(a)*7,z=25+Math.sin(a)*7;box(x,.12,z,1.8,.22,1.8,i%2?pale:pathMat)}
+// Black trees and crooked branches frame the estate.
+const bark=mat(0x2b2924);function limb(ax,ay,az,bx,by,bz,r){const a=new THREE.Vector3(ax,ay,az),b=new THREE.Vector3(bx,by,bz),d=b.clone().sub(a);const o=add(new THREE.CylinderGeometry(r*.55,r,d.length(),6),bark,(ax+bx)/2,(ay+by)/2,(az+bz)/2);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())}
+for(let i=0;i<28;i++){const side=i%2?1:-1,x=side*(23+rnd()*29),z=rnd()*105-20,h=7+rnd()*7;limb(x,0,z,x+(rnd()-.5)*2,h,z,.5);for(let j=0;j<5;j++){const bx=x+(rnd()-.5)*6,by=h*.45+rnd()*h*.55,bz=z+(rnd()-.5)*5;limb(x,h*.55,z,bx,by,bz,.18);limb(bx,by,bz,bx+(rnd()-.5)*4,by+2,bz+(rnd()-.5)*4,.09)}}
+const grave=mat(0x68675c);for(let i=0;i<22;i++){const x=(rnd()-.5)*45,z=12+rnd()*34,h=1.2+rnd()*1.4;box(x,h/2,z,.8,h,.4,grave);add(new THREE.SphereGeometry(.4,8,6,0,Math.PI*2,0,Math.PI/2),grave,x,h,z,false)}
+for(const [x,z] of [[-10,5],[10,5],[-38,20],[38,20],[-35,48],[35,48]]){box(x,1,z,.42,2,.42,iron);add(new THREE.SphereGeometry(.2,8,6),glow,x,1.7,z,false);light(x,1.8,z,0xffa35c,1.8,12)}
+// Mist and rain.
+const mistMat=new THREE.MeshBasicMaterial({color:0xa4b6b6,transparent:true,opacity:.07,depthWrite:false});for(let i=0;i<16;i++){const m=add(new THREE.SphereGeometry(1,10,7),mistMat,(rnd()-.5)*75,.8+rnd()*1.6,5+rnd()*65,false);m.scale.set(4+rnd()*5,.35,1.5+rnd()*2)}
+const rainN=700,rainGeo=new THREE.BufferGeometry(),rainPos=new Float32Array(rainN*6);for(let i=0;i<rainN;i++){const x=(rnd()-.5)*100,y=rnd()*28,z=(rnd()-.5)*110;rainPos.set([x,y,z,x-.1,y-1,z],i*6)}rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:0xa8bac3,transparent:true,opacity:.28}));scene.add(rain);
+const flashlight=new THREE.SpotLight(0xe5f2ff,0,48,Math.PI/7,.6,1),target=new THREE.Object3D();target.position.set(0,0,-1);camera.add(flashlight,target);flashlight.target=target;
+const beam=add(new THREE.ConeGeometry(2.3,24,20,1,true),new THREE.MeshBasicMaterial({color:0xdcefff,transparent:true,opacity:.08,depthWrite:false,side:THREE.DoubleSide}),0,0,0,false);beam.rotation.x=-Math.PI/2;beam.position.set(0,-.1,-12);beam.visible=false;camera.add(beam);
+let lightOn=false;function toggleLight(){lightOn=!lightOn;flashlight.intensity=lightOn?170:0;beam.visible=lightOn;document.getElementById('light').classList.toggle('active',lightOn)}
+let px=0,pz=65,yaw=0,pitch=0,joyX=0,joyY=0,run=false,started=false,magic=false,drag=false,lastX=0,lastY=0;
+function blocked(x,z){if(x< -57||x>57||z< -75||z>83)return true;if(z> -5&&z< -2&&Math.abs(x)>4.2&&Math.abs(x)<11)return true;if(z< -4&&z> -6&&Math.abs(x)<7.8)return true;return false}
 function move(dx,dz){const nx=px+dx,nz=pz+dz;if(!blocked(nx,pz))px=nx;if(!blocked(px,nz))pz=nz}
-const stick=document.getElementById('stick'),nub=document.getElementById('nub');let stickPointer=null;
-stick.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);updateStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)updateStick(e)});
-function updateStick(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=r.width*.34,len=Math.hypot(dx,dy),k=Math.min(1,max/Math.max(1,len));joyX=dx*k/max;joyY=-dy*k/max;nub.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}
-function releaseStick(e){if(e.pointerId!==stickPointer)return;stickPointer=null;joyX=joyY=0;nub.style.transform=''}['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stick.addEventListener(ev,releaseStick));
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='f')toggleLight()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const stick=document.getElementById('stick'),nub=document.getElementById('nub');let pointer=null;
+stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);stickMove(e)});stick.addEventListener('pointermove',e=>{if(pointer===e.pointerId)stickMove(e)});
+function stickMove(e){const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=r.width*.34,k=Math.min(1,max/Math.max(1,Math.hypot(dx,dy)));joyX=dx*k/max;joyY=-dy*k/max;nub.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}
+function stickEnd(e){if(e.pointerId!==pointer)return;pointer=null;joyX=joyY=0;nub.style.transform=''}['pointerup','pointercancel','lostpointercapture'].forEach(v=>stick.addEventListener(v,stickEnd));
 renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-lastX)*.004;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-lastY)*.003,-.8,.65);lastX=e.clientX;lastY=e.clientY});renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointercancel',()=>drag=false);
-document.getElementById('run').addEventListener('pointerdown',()=>running=true);['pointerup','pointercancel','pointerleave'].forEach(ev=>document.getElementById('run').addEventListener(ev,()=>running=false));
-document.getElementById('light').addEventListener('click',toggleLight);
-document.getElementById('spell').addEventListener('click',()=>{magic=!magic;document.getElementById('spell').classList.toggle('active',magic);scene.fog.density=magic?.0045:.008;moon.intensity=magic?3.1:2.1});
-let audioCtx=null;function startAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=new AC();const master=audioCtx.createGain();master.gain.value=.14;master.connect(audioCtx.destination);const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();osc.type='sawtooth';osc.frequency.value=43;gain.gain.value=.075;filter.type='lowpass';filter.frequency.value=115;osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start()}catch(e){console.warn('Audio unavailable',e)}}
-document.getElementById('enter').addEventListener('click',()=>{started=true;document.getElementById('intro').style.display='none';document.getElementById('hint').textContent='Explore the courtyard and enter the mansion through the open front doors.';startAudio()});
-const clock=new THREE.Clock();let thunder=7,flash=0;
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
-if(started){let f=joyY+(keys.w?1:0)-(keys.s?1:0),s=joyX+(keys.d?1:0)-(keys.a?1:0),len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=(running?7:3.7)*dt;move((-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed,(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed)}
-camera.position.set(px,1.72+playerY,pz);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);
-const arr=rain.geometry.attributes.position.array;for(let i=0;i<rainCount;i++){const k=i*6;arr[k+1]-=dt*23;arr[k+4]-=dt*23;if(arr[k+1]<0){const x=(rnd()-.5)*110,y=22+rnd()*8,z=(rnd()-.5)*115;arr[k]=x;arr[k+1]=y;arr[k+2]=z;arr[k+3]=x-.12;arr[k+4]=y-1.1;arr[k+5]=z}}rain.geometry.attributes.position.needsUpdate=true;
-thunder-=dt;if(thunder<0){flash=.14;lightning.intensity=3.5;thunder=13+rnd()*16}if(flash>0){flash-=dt;if(flash<=0)lightning.intensity=0}
-document.getElementById('room').textContent=pz<3?'WRAITHWOOD ESTATE · ENTRANCE HALL':'WRAITHWOOD ESTATE · GROUNDS';
-renderer.render(scene,camera)}
+document.getElementById('run').addEventListener('pointerdown',()=>run=true);['pointerup','pointercancel','pointerleave'].forEach(v=>document.getElementById('run').addEventListener(v,()=>run=false));
+document.getElementById('light').addEventListener('click',toggleLight);document.getElementById('spell').addEventListener('click',()=>{magic=!magic;document.getElementById('spell').classList.toggle('active',magic);scene.fog.density=magic?.004:.0075;moon.intensity=magic?3:2.15});
+let audio=null;function startAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC();const o=audio.createOscillator(),g=audio.createGain(),f=audio.createBiquadFilter();o.type='sawtooth';o.frequency.value=42;g.gain.value=.035;f.type='lowpass';f.frequency.value=105;o.connect(f);f.connect(g);g.connect(audio.destination);o.start()}catch(e){}}
+document.getElementById('enter').addEventListener('click',()=>{started=true;document.getElementById('intro').style.display='none';document.getElementById('hint').textContent='Walk up the stone stair and enter the great hall.';startAudio()});
+const clock=new THREE.Clock();const bolt=new THREE.DirectionalLight(0xdceeff,0);bolt.position.set(-20,40,20);scene.add(bolt);let nextBolt=8,flash=0;
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(started){let f=joyY+(keys.w?1:0)-(keys.s?1:0),s=joyX+(keys.d?1:0)-(keys.a?1:0),l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const v=(run?7:3.7)*dt;move((-Math.sin(yaw)*f+Math.cos(yaw)*s)*v,(-Math.cos(yaw)*f-Math.sin(yaw)*s)*v)}camera.position.set(px,1.72,pz);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);
+const a=rain.geometry.attributes.position.array;for(let i=0;i<rainN;i++){const k=i*6;a[k+1]-=dt*22;a[k+4]-=dt*22;if(a[k+1]<0){const x=(rnd()-.5)*100,y=22+rnd()*8,z=(rnd()-.5)*110;a[k]=x;a[k+1]=y;a[k+2]=z;a[k+3]=x-.1;a[k+4]=y-1;a[k+5]=z}}rain.geometry.attributes.position.needsUpdate=true;nextBolt-=dt;if(nextBolt<0){flash=.13;bolt.intensity=3.4;nextBolt=12+rnd()*16}if(flash>0){flash-=dt;if(flash<=0)bolt.intensity=0}document.getElementById('room').textContent=pz<0?'BLACKTHORN ESTATE · FRONT STEPS':'BLACKTHORN ESTATE · GROUNDS';renderer.render(scene,camera)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35))});
 renderer.render(scene,camera);loading.remove();animate();
-}catch(e){fail(e)}
-</script>
-</body></html>
+}catch(e){console.error(e);loading.textContent='THE ESTATE COULD NOT START: '+(e.message||e)}
+</script></body></html>
