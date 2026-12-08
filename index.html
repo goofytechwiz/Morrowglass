@@ -99,6 +99,40 @@ for(let i=0;i<4;i++){const shard=addMesh(new THREE.ConeGeometry(.28,1.2,5),bone,
 // A collapsed carriage, half swallowed by weeds
 const carriage= new THREE.Group();const cab=new THREE.Mesh(new THREE.BoxGeometry(2.7,1.7,3.6),wood);cab.position.y=1.45;cab.castShadow=true;carriage.add(cab);const canopy=new THREE.Mesh(new THREE.BoxGeometry(3.05,.28,3.8),darkStone);canopy.position.y=2.4;carriage.add(canopy);for(let s of [-1,1])for(let z of [-1.2,1.2]){const wheel=new THREE.Mesh(new THREE.TorusGeometry(.72,.12,8,16),iron);wheel.position.set(s*1.42,.85,z);wheel.rotation.y=Math.PI/2;carriage.add(wheel)}carriage.position.set(10,0,17);carriage.rotation.y=-.35;scene.add(carriage);
 for(let i=0;i<7;i++){const skull=addMesh(new THREE.SphereGeometry(.22,8,8),bone,-13+Math.random()*5,.22,12+Math.random()*8);const eyeMat=new THREE.MeshBasicMaterial({color:0xff4a22});for(let s of [-1,1])addMesh(new THREE.SphereGeometry(.035,6,6),eyeMat,skull.position.x+s*.09,.25,skull.position.z-.18,1,1,1,false)}
+
+// Expanded grounds: ruined family crypts, a blood moon, broken stonework and a winding grave path.
+const cryptStone=mat(0x343936),cryptTrim=mat(0x625e51),wetStone=new THREE.MeshStandardMaterial({color:0x202a2b,roughness:.22,metalness:.28});
+function makeCrypt(x,z,rot=0){
+ const g=new THREE.Group();
+ const base=new THREE.Mesh(new THREE.BoxGeometry(7.2,.7,5.2),cryptStone);base.position.y=.35;g.add(base);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(6.2,4.4,4.5),stone);body.position.y=2.8;g.add(body);
+ const roofCap=new THREE.Mesh(new THREE.ConeGeometry(4.6,3.4,4),roof);roofCap.position.y=6.7;roofCap.rotation.y=Math.PI/4;g.add(roofCap);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(1.9,3.3,.16),wood);door.position.set(0,2.15,2.31);g.add(door);
+ const arch=new THREE.Mesh(new THREE.TorusGeometry(1.02,.18,8,16,Math.PI),cryptTrim);arch.position.set(0,3.8,2.35);g.add(arch);
+ for(const side of [-1,1]){const col=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,3.6,8),cryptTrim);col.position.set(side*1.45,2,2.48);g.add(col);
+ const broken=new THREE.Mesh(new THREE.BoxGeometry(.85,.24,.75),cryptTrim);broken.position.set(side*3.05,4.75,.8);broken.rotation.z=side*.18;g.add(broken)}
+ const cross=new THREE.Group();const v=new THREE.Mesh(new THREE.BoxGeometry(.22,2.4,.22),cryptTrim);v.position.y=7.9;cross.add(v);const h=new THREE.Mesh(new THREE.BoxGeometry(1.25,.22,.22),cryptTrim);h.position.y=8.25;cross.add(h);cross.position.set(0,0,-.3);g.add(cross);
+ g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);return g
+}
+makeCrypt(-27,-22,.16);makeCrypt(29,-34,-.22);
+const moonMat=new THREE.MeshBasicMaterial({color:0xb7a29a});
+const bloodMoon=addMesh(new THREE.SphereGeometry(8,24,16),moonMat,39,48,-112,1,1,1,false);
+const moonHalo=addMesh(new THREE.TorusGeometry(10,.22,8,48),new THREE.MeshBasicMaterial({color:0x795c5b,transparent:true,opacity:.28}),39,48,-112,1,1,1,false);
+moonHalo.rotation.x=.3;
+for(let i=0;i<8;i++){const cloud=addMesh(new THREE.IcosahedronGeometry(1,1),mat(0x111a1b),-55+i*15,25+(i%3)*4,-78-(i%2)*16,7+(i%3)*2,2.2,4+(i%2)*2,false);cloud.rotation.set(i*.17,i*.31,i*.09)}
+// Individual uneven cobbles break up the broad approach and catch the lantern light.
+const cobbleMat=[mat(0x49473e),mat(0x353a36),mat(0x575247)];
+for(let i=0;i<105;i++){const z=27-i*.29,x=Math.sin(i*.19)*1.25+(Math.random()-.5)*4.9,w=.48+Math.random()*.7,d=.35+Math.random()*.5;const c=addMesh(new THREE.BoxGeometry(w,.12,d),cobbleMat[i%3],x,.09,z,1,1,1,false);c.rotation.y=(Math.random()-.5)*.22;c.rotation.z=(Math.random()-.5)*.035}
+for(let i=0;i<14;i++){const x=(Math.random()-.5)*24,z=10+Math.random()*18;const puddle=addMesh(new THREE.CircleGeometry(.5+Math.random()*.85,12),wetStone,x,.012,z,1,1,.55,false);puddle.rotation.x=-Math.PI/2}
+function crossGrave(x,z,h,turn=0){const g=new THREE.Group();const v=new THREE.Mesh(new THREE.BoxGeometry(.22,h,.3),cryptTrim);v.position.y=h/2;g.add(v);const arm=new THREE.Mesh(new THREE.BoxGeometry(1.05,.2,.32),cryptTrim);arm.position.y=h*.69;g.add(arm);g.position.set(x,0,z);g.rotation.y=turn;scene.add(g)}
+for(let i=0;i<12;i++){const x=(i%2?1:-1)*(19+Math.random()*12),z=-15-Math.random()*38;crossGrave(x,z,1.7+Math.random()*1.2,(Math.random()-.5)*.35)}
+// Exposed roots and rubble along the edges of the path.
+for(let side of [-1,1])for(let i=0;i<10;i++){const x=side*(6+Math.random()*10),z=22-i*4.4;branchBetween([x,.18,z],[x+side*(1+Math.random()*1.5),.12,z-1.5],.2,.035);for(let k=0;k<3;k++){const rock=addMesh(new THREE.DodecahedronGeometry(.35+Math.random()*.35,0),cryptStone,x+side*(Math.random()*2),.18,z-Math.random()*2,1.2,.65,.9,false);rock.rotation.set(Math.random(),Math.random(),Math.random())}}
+// A broken angel monument and fallen columns in the overgrown cemetery.
+const angel=addMesh(new THREE.SphereGeometry(.8,10,8),cryptTrim,21,2.3,-18);angel.scale.set(.55,1.7,.55);
+for(let side of [-1,1]){const wing=addMesh(new THREE.ConeGeometry(.9,2.8,5),cryptStone,21+side*1.1,2.8,-18);wing.rotation.z=side*1.05;wing.rotation.x=.3}
+for(let i=0;i<4;i++){const col=addMesh(new THREE.CylinderGeometry(.32,.38,2.5,8),cryptTrim,-22+i*1.1,.48,-9+i*.4);col.rotation.z=.9+i*.12}
+
 // Ravens perched on dead branches and circling overhead
 const ravens=[];const ravenMat=mat(0x090d10,.6);
 for(let i=0;i<8;i++){const bird=new THREE.Group();const body=new THREE.Mesh(new THREE.SphereGeometry(.28,8,8),ravenMat);body.scale.set(1.3,.65,.7);bird.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.15,8,8),ravenMat);head.position.set(.25,.16,-.12);bird.add(head);const beak=new THREE.Mesh(new THREE.ConeGeometry(.07,.28,5),trim);beak.rotation.x=Math.PI/2;beak.position.set(.4,.13,-.18);bird.add(beak);bird.position.set((Math.random()-.5)*32,5+Math.random()*8,-4-Math.random()*32);scene.add(bird);ravens.push({bird,phase:i*1.7,baseY:bird.position.y})}
