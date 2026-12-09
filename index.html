@@ -156,19 +156,23 @@ document.getElementById('light').addEventListener('click',toggleLight);document.
 let audio=null,audioOn=true,windGain=null,rainGain=null,masterGain=null;
 function noiseSource(ctx){const b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const src=ctx.createBufferSource();src.buffer=b;src.loop=true;return src}
 function playThunder(){
- if(!audio||!audioOn)return;
+ if(!audio||!audioOn||audio.state!=='running')return;
  const now=audio.currentTime;
- const boom=noiseSource(audio),lp=audio.createBiquadFilter(),bg=audio.createGain();
- lp.type='lowpass';lp.frequency.setValueAtTime(260,now);lp.frequency.exponentialRampToValueAtTime(38,now+4.8);
- bg.gain.setValueAtTime(.0001,now);bg.gain.exponentialRampToValueAtTime(.95,now+.06);bg.gain.exponentialRampToValueAtTime(.0001,now+8);
- boom.connect(lp);lp.connect(bg);bg.connect(masterGain);boom.start(now);boom.stop(now+8.1);
- const crack=noiseSource(audio),bp=audio.createBiquadFilter(),cg=audio.createGain();
- bp.type='bandpass';bp.frequency.value=850;bp.Q.value=.45;
- cg.gain.setValueAtTime(.0001,now);cg.gain.exponentialRampToValueAtTime(.32,now+.025);cg.gain.exponentialRampToValueAtTime(.0001,now+1.8);
- crack.connect(bp);bp.connect(cg);cg.connect(masterGain);crack.start(now);crack.stop(now+1.9);
- const sub=audio.createOscillator(),sg=audio.createGain();sub.type='sine';sub.frequency.setValueAtTime(62,now);sub.frequency.exponentialRampToValueAtTime(31,now+5.8);
- sg.gain.setValueAtTime(.0001,now);sg.gain.exponentialRampToValueAtTime(.24,now+.1);sg.gain.exponentialRampToValueAtTime(.0001,now+6.5);
- sub.connect(sg);sg.connect(masterGain);sub.start(now);sub.stop(now+6.6);
+ // A sharp distant crack followed by a broad, rolling low thunder.
+ const crack=noiseSource(audio),hp=audio.createBiquadFilter(),bp=audio.createBiquadFilter(),cg=audio.createGain();
+ hp.type='highpass';hp.frequency.value=420;bp.type='lowpass';bp.frequency.value=260;
+ cg.gain.setValueAtTime(.0001,now);cg.gain.exponentialRampToValueAtTime(.72,now+.018);cg.gain.exponentialRampToValueAtTime(.0001,now+1.25);
+ crack.connect(hp);hp.connect(bp);bp.connect(cg);cg.connect(masterGain);crack.start(now);crack.stop(now+1.3);
+ function roll(delay,level,duration,cutoff){
+  const src=noiseSource(audio),filter=audio.createBiquadFilter(),gain=audio.createGain(),t=now+delay;
+  filter.type='lowpass';filter.frequency.setValueAtTime(cutoff,t);filter.frequency.exponentialRampToValueAtTime(42,t+duration);
+  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(level,t+.12);gain.gain.setValueAtTime(level*.72,t+.55);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  src.connect(filter);filter.connect(gain);gain.connect(masterGain);src.start(t);src.stop(t+duration+.1);
+ }
+ roll(.025,.95,7.2,390);roll(.42,.48,6.4,210);roll(1.15,.3,5.2,145);
+ const thump=audio.createOscillator(),tg=audio.createGain();thump.type='sine';thump.frequency.setValueAtTime(78,now);thump.frequency.exponentialRampToValueAtTime(34,now+4.8);
+ tg.gain.setValueAtTime(.0001,now);tg.gain.exponentialRampToValueAtTime(.38,now+.08);tg.gain.exponentialRampToValueAtTime(.0001,now+5.4);
+ thump.connect(tg);tg.connect(masterGain);thump.start(now);thump.stop(now+5.5);
 }
 function startAudio(){
  try{
@@ -177,9 +181,11 @@ function startAudio(){
    audio=new AC();
    const compressor=audio.createDynamicsCompressor();compressor.threshold.value=-18;compressor.knee.value=20;compressor.ratio.value=3;compressor.attack.value=.008;compressor.release.value=.4;compressor.connect(audio.destination);
    masterGain=audio.createGain();masterGain.gain.value=.9;masterGain.connect(compressor);
-   const wind=noiseSource(audio),wf=audio.createBiquadFilter();wf.type='lowpass';wf.frequency.value=520;windGain=audio.createGain();windGain.gain.value=.62;wind.connect(wf);wf.connect(windGain);windGain.connect(masterGain);wind.start();
+   // Wind is built from two audible layers: a low rushing gust and a higher airy howl.
+   const wind=noiseSource(audio),wf=audio.createBiquadFilter();wf.type='bandpass';wf.frequency.value=260;wf.Q.value=.42;windGain=audio.createGain();windGain.gain.value=.42;wind.connect(wf);wf.connect(windGain);windGain.connect(masterGain);wind.start();
+   const howl=noiseSource(audio),hf=audio.createBiquadFilter(),hg=audio.createGain();hf.type='bandpass';hf.frequency.value=780;hf.Q.value=.22;hg.gain.value=.16;howl.connect(hf);hf.connect(hg);hg.connect(masterGain);howl.start();
    const rain=noiseSource(audio),rh=audio.createBiquadFilter(),rl=audio.createBiquadFilter(),rg=audio.createGain();rh.type='highpass';rh.frequency.value=500;rl.type='lowpass';rl.frequency.value=8500;rg.gain.value=.48;rain.connect(rh);rh.connect(rl);rl.connect(rg);rg.connect(masterGain);rain.start();
-   const gust=audio.createOscillator(),lfo=audio.createGain();gust.frequency.value=.16;lfo.gain.value=.18;gust.connect(lfo);lfo.connect(windGain.gain);gust.start();
+   const gust=audio.createOscillator(),lfo=audio.createGain();gust.frequency.value=.12;lfo.gain.value=.16;gust.connect(lfo);lfo.connect(windGain.gain);gust.start();
    window.playThunder=playThunder;
   }
   if(audio.state!=='running')audio.resume().then(()=>{if(masterGain)masterGain.gain.setTargetAtTime(audioOn?.9:0,audio.currentTime,.08)}).catch(e=>console.warn('Audio resume blocked',e));
@@ -204,7 +210,7 @@ enterButton.addEventListener('click',()=>{
 });
 const clock=new THREE.Clock(),bolt=new THREE.DirectionalLight(0xe4f0ed,0);bolt.position.set(-25,45,30);scene.add(bolt);let nextBolt=7,flash=0,nextThunder=4,ghostClock=0;
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(started){let f=joyY+(keys.w?1:0)-(keys.s?1:0),s=joyX+(keys.d?1:0)-(keys.a?1:0),l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const v=(run?7:3.8)*dt;move((-Math.sin(yaw)*f+Math.cos(yaw)*s)*v,(-Math.cos(yaw)*f-Math.sin(yaw)*s)*v)}camera.position.set(px,1.72,pz);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);
-const a=rain.geometry.attributes.position.array;for(let i=0;i<rainN;i++){const k=i*6;a[k+1]-=dt*18;a[k+4]-=dt*18;if(a[k+1]<0){const x=(rnd()-.5)*120,y=26+rnd()*9,z=(rnd()-.5)*120;a[k]=x;a[k+1]=y;a[k+2]=z;a[k+3]=x-.08;a[k+4]=y-.8;a[k+5]=z}}rain.geometry.attributes.position.needsUpdate=true;for(const m of mist){m.position.x+=Math.sin(clock.elapsedTime*.18+m.position.z*.03+m.userData.phase)*dt*.27}for(const b of fogBanks){b.position.x+=b.userData.speed*dt;if(b.position.x>68)b.position.x=-68;b.position.z+=Math.sin(clock.elapsedTime*.12+b.userData.phase)*dt*.12}for(const m of motes){m.position.y+=Math.sin(clock.elapsedTime*1.2+m.userData.phase)*dt*.18;m.position.x+=Math.sin(clock.elapsedTime*.45+m.userData.phase)*dt*.12}ghostClock+=dt;const ghostCycle=ghostClock%24;ghostMat.opacity=ghostCycle>7&&ghostCycle<14?.22*Math.sin((ghostCycle-7)/7*Math.PI):0;watcher.position.x=-25+Math.sin(clock.elapsedTime*.22)*1.3;watcher.rotation.y=Math.sin(clock.elapsedTime*.18)*.18;nextBolt-=dt;if(nextBolt<0){flash=.16;bolt.intensity=4.2;nextBolt=13+rnd()*16;if(window.playThunder)nextThunder=2.2+rnd()*2.4}if(flash>0){flash-=dt;if(flash<=0)bolt.intensity=0}if(nextThunder>0){nextThunder-=dt;if(nextThunder<=0&&window.playThunder){window.playThunder();nextThunder=0}}if(audio&&audioOn&&windGain){const gust=.16+.095*(.5+.5*Math.sin(clock.elapsedTime*.31)+.22*Math.sin(clock.elapsedTime*.83));windGain.gain.setTargetAtTime(gust,audio.currentTime,.7)}
+const a=rain.geometry.attributes.position.array;for(let i=0;i<rainN;i++){const k=i*6;a[k+1]-=dt*18;a[k+4]-=dt*18;if(a[k+1]<0){const x=(rnd()-.5)*120,y=26+rnd()*9,z=(rnd()-.5)*120;a[k]=x;a[k+1]=y;a[k+2]=z;a[k+3]=x-.08;a[k+4]=y-.8;a[k+5]=z}}rain.geometry.attributes.position.needsUpdate=true;for(const m of mist){m.position.x+=Math.sin(clock.elapsedTime*.18+m.position.z*.03+m.userData.phase)*dt*.27}for(const b of fogBanks){b.position.x+=b.userData.speed*dt;if(b.position.x>68)b.position.x=-68;b.position.z+=Math.sin(clock.elapsedTime*.12+b.userData.phase)*dt*.12}for(const m of motes){m.position.y+=Math.sin(clock.elapsedTime*1.2+m.userData.phase)*dt*.18;m.position.x+=Math.sin(clock.elapsedTime*.45+m.userData.phase)*dt*.12}ghostClock+=dt;const ghostCycle=ghostClock%24;ghostMat.opacity=ghostCycle>7&&ghostCycle<14?.22*Math.sin((ghostCycle-7)/7*Math.PI):0;watcher.position.x=-25+Math.sin(clock.elapsedTime*.22)*1.3;watcher.rotation.y=Math.sin(clock.elapsedTime*.18)*.18;nextBolt-=dt;if(nextBolt<0){flash=.16;bolt.intensity=4.2;nextBolt=13+rnd()*16;if(window.playThunder)nextThunder=2.2+rnd()*2.4}if(flash>0){flash-=dt;if(flash<=0)bolt.intensity=0}if(nextThunder>0){nextThunder-=dt;if(nextThunder<=0&&window.playThunder){window.playThunder();nextThunder=0}}if(audio&&audioOn&&windGain){const gust=.34+.2*(.5+.5*Math.sin(clock.elapsedTime*.21)+.2*Math.sin(clock.elapsedTime*.67));windGain.gain.setTargetAtTime(gust,audio.currentTime,1.1)}
 document.getElementById('room').textContent=pz< -3?'THE MANOR · FRONT TERRACE':pz<45?'THE MANOR · FORMAL GARDENS':'THE MANOR · IRON GATES';renderer.render(scene,camera)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.3))});
 renderer.render(scene,camera);loading.remove();animate();
