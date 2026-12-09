@@ -3,967 +3,110 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#111714">
+<meta name="theme-color" content="#101713">
 <title>EXCAPE FROM THE NIGHTMARE FORGE — THE MANOR</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101613;color:#eee5d2;font-family:Georgia,serif}canvas{display:block;width:100%;height:100%;touch-action:none}
-#hud{position:fixed;inset:0;z-index:3;pointer-events:none;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between}.top{display:flex;justify-content:space-between;gap:8px}.panel{background:#0b1210e8;border:1px solid #c4ad8588;padding:8px 11px;box-shadow:0 5px 24px #0009}.brand{font-size:11px;letter-spacing:.15em;color:#ead8b7}.sub,#room{font:10px/1.5 system-ui;color:#d0c9bc;margin-top:3px}#room{text-align:right;margin:0}.bottom{display:flex;align-items:end;gap:8px}.stick{width:92px;height:92px;border:1px solid #d4bc8a99;border-radius:50%;background:#101a20df;position:relative;pointer-events:auto;touch-action:none;flex:none}.nub{position:absolute;width:38px;height:38px;left:26px;top:26px;border-radius:50%;background:#d7c39a99;border:1px solid #fff0d0}.hint{background:#080d17e8;padding:8px 10px;font:10px/1.4 system-ui;flex:1;color:#eee1c9}.actions{display:flex;gap:5px;pointer-events:auto}.act{width:43px;height:43px;border:1px solid #c6a66c;border-radius:50%;background:#111a28ee;color:#f6e8ce;font:9px system-ui;touch-action:manipulation}.act.active{background:#d6c38d;color:#111;border-color:#fff0bd}
-#intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:linear-gradient(180deg,#080d0bcc,#090d0be8);backdrop-filter:blur(3px);overflow-y:auto}#card{width:min(540px,100%);padding:clamp(22px,5vw,38px) 24px;text-align:center;background:linear-gradient(145deg,#18201beF,#0b100ef7);border:1px solid #b99b67;box-shadow:0 25px 100px #000c;position:relative}#card:before,#card:after{content:"";position:absolute;left:18px;right:18px;height:1px;background:linear-gradient(90deg,transparent,#b99b67,transparent)}#card:before{top:10px}#card:after{bottom:10px}.menu-mark{font:10px system-ui;letter-spacing:.34em;color:#c9ad7c}.menu-title{font-size:clamp(29px,8vw,49px);line-height:1.02;letter-spacing:.045em;margin:18px 0 10px;color:#f1e4cb;text-shadow:0 3px 20px #000}.menu-tag{font:italic 13px Georgia,serif;color:#c9b99d;margin:0 0 24px}.menu-actions{display:grid;gap:10px;width:min(300px,100%);margin:0 auto}.menu-btn{min-height:48px;padding:13px 18px;background:linear-gradient(180deg,#806943,#59462e);color:#fff0d3;border:1px solid #d7bd8a;letter-spacing:.19em;font:600 11px system-ui;touch-action:manipulation}.menu-btn.secondary{background:#121a16;border-color:#76694f;color:#e4d8c2}.menu-btn:active{transform:scale(.985);filter:brightness(1.2)}.menu-foot{font:9px system-ui;letter-spacing:.2em;color:#8f927f;margin-top:24px}.menu-view{display:none}.menu-view.active{display:block}.menu-copy{font:13px/1.65 system-ui;color:#d4d0c8;margin:12px auto 20px;max-width:390px}.menu-heading{font:11px system-ui;letter-spacing:.25em;color:#c7a875;margin:6px 0 18px}.menu-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.menu-row .menu-btn{min-width:120px}.menu-note{font:11px/1.6 system-ui;color:#aaa996;margin:14px 0 0}#menuSensitivity{width:100%;accent-color:#c7a875} .settings-scroll{max-height:min(54vh,470px);overflow-y:auto;text-align:left;padding:2px 5px 8px;overscroll-behavior:contain}.setting-group{padding:13px 10px;margin:0 0 10px;background:#0b110ed9;border:1px solid #76694f88}.setting-title{font:10px system-ui;letter-spacing:.2em;color:#c7a875;margin-bottom:13px}.setting-label{display:flex;justify-content:space-between;gap:12px;font:10px system-ui;letter-spacing:.08em;color:#e5d8c1;margin:12px 0 7px}.setting-range{width:100%;accent-color:#c7a875;touch-action:pan-y}.setting-select{width:100%;padding:11px;background:#17201a;color:#eee3d0;border:1px solid #8c7958;font:11px system-ui}.setting-check{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #76694f55;font:10px system-ui;letter-spacing:.06em;color:#e5d8c1}.setting-check input{width:20px;height:20px;accent-color:#c7a875}.setting-help{font:10px/1.55 system-ui;color:#aaa996;margin:9px 0 2px}.setting-reset{width:100%;margin-top:9px}.setting-footer{margin-top:12px}#hud{display:none}
-#performance{position:fixed;right:10px;top:76px;z-index:4;padding:5px 8px;background:#080d17d9;border:1px solid #c6a66c;color:#f6e8ce;font:10px system-ui;display:none;pointer-events:none}#loading{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#080b0d;color:#e6d4b2;font:12px system-ui;letter-spacing:.15em;text-align:center;padding:25px}
-body.contrast-mode .panel,body.contrast-mode .hint{background:#000!important;color:#fff!important;border:2px solid #fff!important}body.contrast-mode .brand,body.contrast-mode .sub{color:#fff!important}@media(max-width:430px){.stick{width:82px;height:82px}.nub{left:22px;top:22px}.act{width:38px;height:38px;font-size:8px}}
-
-.settings-organizer{position:relative;z-index:2;margin:8px 0 10px;padding:10px;background:#101a17;border:1px solid #bda77b66;border-radius:8px}
-.setting-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.setting-tool{display:flex;flex-direction:column;gap:5px;color:#cdbb98;font:9px/1.3 system-ui;letter-spacing:.1em}
-.setting-tool:first-child{grid-column:1/-1}
-.setting-search{width:100%;min-height:38px;padding:8px 10px;background:#080e0c;color:#f1e7d3;border:1px solid #8e805e88;border-radius:4px;font:13px system-ui}
-.settings-organizer-note{margin-top:7px;color:#b8b09e;font:10px/1.4 system-ui}
-.settings-scroll{max-height:min(53vh,560px);overflow:auto;overscroll-behavior:contain;padding-right:4px}
-.setting-group{scroll-margin:10px}
-.setting-group[hidden]{display:none!important}
-@media(max-width:430px){.setting-tools{grid-template-columns:1fr}.setting-tool:first-child{grid-column:auto}.settings-scroll{max-height:52vh}}
-
-#card{width:min(560px,100%);max-height:calc(100dvh - 30px);overflow-y:auto;overscroll-behavior:contain}
-.menu-chapter-card{max-width:390px;margin:18px auto 19px;padding:15px;background:linear-gradient(135deg,#25291f,#111814);border:1px solid #9c835a;text-align:left;box-shadow:inset 0 0 28px #0005}
-.menu-chapter-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#c7a875;font:9px system-ui;letter-spacing:.18em}
-.menu-chapter-status{padding:5px 7px;border:1px solid #9c835a88;color:#e4d3b2}
-.menu-chapter-name{margin-top:13px;color:#f0e3ca;font:600 16px Georgia,serif;letter-spacing:.08em}
-.menu-chapter-card p{margin:6px 0 14px;color:#bdb5a5;font:11px/1.5 system-ui}
-.menu-primary{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;min-height:54px;padding:14px 16px}
-.menu-primary span{font:24px Georgia,serif}
-.menu-section-label{max-width:390px;margin:0 auto 9px;text-align:left;color:#a99a7d;font:9px system-ui;letter-spacing:.22em}
-.menu-grid{width:min(390px,100%);margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.menu-tile{min-height:76px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:7px;text-align:left;padding:12px;letter-spacing:.08em}
-.menu-tile:last-child{grid-column:1/-1;min-height:58px}
-.tile-title{font:600 10px system-ui;letter-spacing:.14em;color:#e9dcc3}
-.tile-copy{font:10px/1.35 system-ui;letter-spacing:0;color:#aaa996}
-.menu-foot{max-width:390px;margin:18px auto 0;line-height:1.7}
-@media(max-height:720px){#card{padding:20px 18px}.menu-title{font-size:clamp(26px,7vw,39px);margin:12px 0 7px}.menu-tag{margin-bottom:14px}.menu-chapter-card{margin:12px auto;padding:12px}.menu-foot{margin-top:12px}}
-.hud-location{display:flex;align-items:center;gap:9px}.hud-pause{padding:7px 9px;border:1px solid #bda77b88;background:#111a16;color:#eee1c9;font:9px system-ui;letter-spacing:.12em;touch-action:manipulation}.actions{align-items:center}.interact-act{width:62px;border-radius:8px;font-size:8px;letter-spacing:.06em}.interact-act:disabled{opacity:.28}.game-overlay{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:18px;background:#070b09ef;backdrop-filter:blur(5px);overflow-y:auto}.overlay-card{width:min(440px,100%);padding:clamp(22px,5vw,34px) 22px;text-align:center;background:linear-gradient(145deg,#18201bef,#0b100efc);border:1px solid #b99b67;box-shadow:0 25px 100px #000c;position:relative}.overlay-title{font-size:clamp(25px,7vw,38px);margin:12px 0}.inspect-card{border-color:#8d987b}@media(max-width:430px){.hud-location{gap:5px;padding:6px}.hud-pause{padding:6px;font-size:8px}.interact-act{width:57px}}.category-tool{display:none!important}.settings-organizer{margin:8px 0 10px;padding:9px;background:#101a17;border:1px solid #bda77b66;border-radius:8px}.setting-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.setting-tool:first-child{grid-column:1/-1}.settings-layout{display:grid;grid-template-columns:124px minmax(0,1fr);gap:10px;align-items:start}.settings-tabs{display:flex;flex-direction:column;gap:5px;max-height:min(54vh,560px);overflow-y:auto;padding:2px 0}.settings-tab{width:100%;min-height:38px;padding:8px 7px;text-align:left;border:1px solid #7d795d66;background:#111a16;color:#cfc4ad;font:9px/1.25 system-ui;letter-spacing:.07em;touch-action:manipulation}.settings-tab.active{background:linear-gradient(110deg,#4a4834,#202b23);border-color:#c5a66c;color:#fff0d2;box-shadow:inset 3px 0 #d3b77e}.settings-scroll{max-height:min(54vh,560px);min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 5px 8px;text-align:left}.setting-group[hidden]{display:none!important}.settings-organizer-note{margin-top:7px;color:#b8b09e;font:10px/1.4 system-ui}.setting-search{width:100%;min-height:38px;padding:8px 10px;background:#080e0c;color:#f1e7d3;border:1px solid #8e805e88;border-radius:4px;font:13px system-ui}@media(max-width:520px){.settings-layout{grid-template-columns:minmax(0,1fr);gap:7px}.settings-tabs{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:max-content;overflow-x:auto;overflow-y:hidden;max-height:none;padding:2px 0 6px;scroll-snap-type:x proximity}.settings-tab{width:auto;min-width:88px;min-height:34px;text-align:center;white-space:nowrap;scroll-snap-align:start}.settings-scroll{max-height:min(43vh,440px)}.setting-tools{grid-template-columns:1fr 1fr}.setting-tool:first-child{grid-column:1/-1}}
-/* Readable settings sizing for phone screens */
-.setting-group{padding:16px 14px;margin-bottom:12px}
-.setting-title{font:600 15px/1.35 system-ui;letter-spacing:.12em;margin-bottom:16px}
-.setting-label{font:500 15px/1.4 system-ui;letter-spacing:.02em;gap:10px;margin:15px 0 9px}
-.setting-select{min-height:48px;padding:12px 14px;font:16px system-ui}
-.setting-check{min-height:50px;padding:12px 2px;font:500 15px/1.4 system-ui;letter-spacing:0}
-.setting-check input{width:24px;height:24px;flex:0 0 24px}
-.setting-range{height:28px}
-.setting-help{font:13px/1.55 system-ui;margin:10px 0 4px}
-.setting-reset{min-height:46px;font:600 14px system-ui}
-.settings-tab{min-height:46px;padding:10px 12px;font:600 13px/1.25 system-ui;letter-spacing:.025em}
-.settings-organizer{padding:13px;margin:10px 0 12px}
-.setting-tool{gap:7px;font:600 13px/1.35 system-ui;letter-spacing:.035em}
-.setting-search{min-height:48px;padding:11px 13px;font:16px system-ui}
-.settings-organizer-note{font:12px/1.5 system-ui}
-@media(max-width:520px){
-  .settings-tab{min-width:104px;min-height:44px;font-size:13px}
-  .settings-scroll{max-height:min(50vh,520px);padding:4px 3px 12px}
-  .setting-group{padding:15px 13px}
-  .setting-label{font-size:15px}
-  .setting-check{font-size:15px}
-}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101713;color:#eee5d2;font-family:Georgia,serif}canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;inset:0;z-index:3;display:none;flex-direction:column;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));pointer-events:none}.top,.bottom{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.bottom{align-items:end}.panel{background:#0b1210e8;border:1px solid #bca77b88;padding:8px 11px;box-shadow:0 5px 24px #0009}.brand{font:600 10px system-ui;letter-spacing:.15em;color:#ead8b7}.sub,#room{font:10px/1.5 system-ui;color:#d0c9bc;margin-top:3px}#room{text-align:right;margin:0}.stick{width:94px;height:94px;border:1px solid #d4bc8a99;border-radius:50%;background:#101a20df;position:relative;pointer-events:auto;touch-action:none;flex:none}.nub{position:absolute;width:38px;height:38px;left:27px;top:27px;border-radius:50%;background:#d7c39a99;border:1px solid #fff0d0}.hint{background:#080d17e8;padding:8px 10px;font:10px/1.4 system-ui;flex:1;color:#eee1c9;max-width:440px}.actions{display:flex;gap:5px;pointer-events:auto}.act,.hud-pause{min-width:43px;height:43px;border:1px solid #c6a66c;border-radius:50%;background:#111a28ee;color:#f6e8ce;font:9px system-ui;touch-action:manipulation}.act.active{background:#d6c38d;color:#111}.hud-pause{border-radius:7px;padding:0 9px}
+#intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:linear-gradient(180deg,#080d0bcc,#090d0bf0);backdrop-filter:blur(4px);overflow:auto}#card{width:min(540px,100%);max-height:calc(100dvh - 30px);overflow:auto;padding:clamp(24px,6vw,42px) 24px;text-align:center;background:linear-gradient(145deg,#1b251e,#0b100e);border:1px solid #b99b67;box-shadow:0 25px 100px #000c}.eyebrow{font:10px system-ui;letter-spacing:.3em;color:#c9ad7c}.title{font-size:clamp(30px,8vw,50px);line-height:1.02;letter-spacing:.04em;margin:20px 0 10px;color:#f1e4cb;text-shadow:0 3px 20px #000}.tag{font:italic 13px Georgia;color:#c9b99d;margin:0 0 22px}.copy{font:13px/1.65 system-ui;color:#d4d0c8;margin:12px auto 22px;max-width:390px}.menu-btn{width:min(310px,100%);min-height:50px;padding:13px 18px;background:linear-gradient(#806943,#59462e);color:#fff0d3;border:1px solid #d7bd8a;letter-spacing:.16em;font:600 11px system-ui;touch-action:manipulation}.menu-btn:active{filter:brightness(1.2);transform:scale(.99)}.foot{font:9px system-ui;letter-spacing:.18em;color:#a49b87;margin-top:22px;line-height:1.6}
+#loading{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#080b0d;color:#e6d4b2;font:12px system-ui;letter-spacing:.15em;text-align:center;padding:25px}
+@media(max-width:430px){.stick{width:84px;height:84px}.nub{left:23px;top:23px}.act{min-width:38px;height:38px;font-size:8px}.hint{font-size:9px}.brand{font-size:9px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js"}}</script>
 </head>
 <body>
-<div id="loading">OPENING THE MANOR GROUNDS…</div>
-<div id="performance">FPS: --</div><div id="hud"><div class="top"><div class="panel"><div class="brand">EXCAPE FROM THE NIGHTMARE FORGE</div><div class="sub">RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</div></div><div class="panel hud-location"><div id="room">THE MANOR · FRONT LAWN</div><button class="hud-pause" id="pauseButton" aria-label="Pause game">Ⅱ PAUSE</button></div></div><div class="bottom"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="hint" id="hint">Drag to look. Use the joystick to explore the manor grounds.</div><div class="actions"><button class="act interact-act" id="interactButton" disabled>EXAMINE</button><button class="act" id="run">RUN</button><button class="act" id="light">LIGHT</button></div></div></div>
-<div id="pauseOverlay" class="game-overlay" style="display:none"><div class="overlay-card"><div class="menu-mark">EXCAPE FROM THE NIGHTMARE FORGE</div><div class="menu-heading">GAME PAUSED</div><div class="menu-title overlay-title">TAKE A BREATH.</div><p class="menu-copy">The manor will be waiting when you return.</p><div class="menu-actions"><button class="menu-btn" id="resumeGame">RESUME EXPLORING</button><button class="menu-btn secondary" id="pauseSettings">SETTINGS</button><button class="menu-btn secondary" id="restartChapter">RESTART CHAPTER</button><button class="menu-btn secondary" id="returnMainMenu">MAIN MENU</button></div></div></div><div id="inspectOverlay" class="game-overlay" style="display:none"><div class="overlay-card inspect-card"><div class="menu-mark">THE HOUSE BEYOND THE GARDENS</div><div class="menu-heading">FIELD NOTES</div><div class="menu-title overlay-title" id="inspectTitle">THE FOUNTAIN</div><p class="menu-copy" id="inspectText"></p><button class="menu-btn" id="closeInspect">CLOSE</button></div></div><div id="intro"><div id="card">
-<div class="menu-mark">EXCAPE FROM THE NIGHTMARE FORGE</div>
-<div id="mainView" class="menu-view active">
-<div class="menu-title">THE HOUSE<br>BEYOND THE GARDENS</div>
-<div class="menu-tag">Some doors remember who left.</div>
-<div class="menu-chapter-card"><div class="menu-chapter-top"><span>YOUR STORY</span><span class="menu-chapter-status">CHAPTER ONE</span></div><div class="menu-chapter-name">THE MANOR GROUNDS</div><p>The path is open. The house is waiting.</p><button class="menu-btn menu-primary" id="playGame">BEGIN CHAPTER ONE <span aria-hidden="true">›</span></button></div>
-<div class="menu-section-label">GAME MENU</div>
-<div class="menu-grid">
-<button class="menu-btn secondary menu-tile" id="openChapters"><span class="tile-title">CHAPTER SELECT</span><span class="tile-copy">Explore the story chapters</span></button>
-<button class="menu-btn secondary menu-tile" id="openSettings"><span class="tile-title">SETTINGS</span><span class="tile-copy">Controls, visuals & accessibility</span></button>
-<button class="menu-btn secondary menu-tile" id="openCredits"><span class="tile-title">CREDITS</span><span class="tile-copy">About this experience</span></button>
-</div>
-<div class="menu-foot">RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</div>
-</div>
-<div id="chaptersView" class="menu-view"><div class="menu-heading">CHAPTER SELECT</div><div class="menu-title" style="font-size:clamp(23px,6vw,34px)">THE HOUSE<br>BEYOND THE GARDENS</div><p class="menu-copy">Chapter One · The estate is waiting. Your story begins at the threshold.</p><div class="menu-actions"><button class="menu-btn" id="startChapter">ENTER CHAPTER ONE</button><button class="menu-btn secondary" id="backChapters">BACK TO MAIN MENU</button></div></div>
-<div id="settingsView" class="menu-view"><div class="menu-heading">GAME SETTINGS</div>
-<div class="settings-organizer">
-<div class="setting-tools"><label class="setting-tool">QUICK PROFILE<select id="settingsProfile" class="setting-select"><option value="custom">CUSTOM SETTINGS</option><option value="standard">STANDARD HORROR</option><option value="cinematic">CINEMATIC EXPERIENCE</option><option value="performance">MAXIMUM PERFORMANCE</option><option value="accessibility">ACCESSIBILITY FRIENDLY</option></select></label>
-<label class="setting-tool">FIND A SETTING<input id="settingsSearch" class="setting-search" type="search" placeholder="Search camera, touch, visuals…"></label>
-<label class="setting-tool category-tool">SHOW CATEGORY<select id="settingsCategory" class="setting-select"><option value="all">ALL CATEGORIES</option><option value="camera">CAMERA & CONTROLS</option><option value="visuals">VISUALS & PERFORMANCE</option><option value="movement">MOVEMENT & TOUCH</option><option value="accessibility">ACCESSIBILITY & DISPLAY</option><option value="gameplay">GAMEPLAY & HUD</option><option value="atmosphere">ATMOSPHERE & WORLD</option><option value="audio">AUDIO</option><option value="horror">HORROR EXPERIENCE</option><option value="progress">PLAYER & PROGRESS</option><option value="system">SYSTEM & PRIVACY</option></select></label></div>
-<div class="settings-organizer-note" id="settingsResultCount">All settings shown · Changes save on this device.</div>
-</div>
-<div class="settings-layout"><nav class="settings-tabs" id="settingsTabs" aria-label="Settings categories"></nav><div class="settings-scroll">
-<section class="setting-group"><div class="setting-title">CAMERA & CONTROLS</div><label class="setting-label" for="menuSensitivity">LOOK SENSITIVITY <span id="sensitivityValue">0.004</span></label><input class="setting-range" id="menuSensitivity" type="range" min="0.002" max="0.009" step="0.0005" value="0.004"><label class="setting-label" for="cameraFov">FIELD OF VIEW <span id="fovValue">70°</span></label><input class="setting-range" id="cameraFov" type="range" min="60" max="85" step="1" value="70"><label class="setting-check"><span>INVERT LOOK UP / DOWN</span><input id="invertLook" type="checkbox"></label><div class="setting-help">Drag anywhere on the scene to look around. Use the left joystick to walk, RUN to move faster, and LIGHT to toggle your flashlight.</div></section>
-<section class="setting-group"><div class="setting-title">VISUALS & PERFORMANCE</div><label class="setting-label" for="graphicsQuality">GRAPHICS QUALITY</label><select id="graphicsQuality" class="setting-select"><option value="low">LOW · smoother on older phones</option><option value="standard" selected>STANDARD · balanced</option><option value="high">HIGH · sharper detail</option></select><label class="setting-check"><span>REAL-TIME SHADOWS</span><input id="shadowToggle" type="checkbox" checked></label><label class="setting-label" for="brightnessControl">SCENE BRIGHTNESS <span id="brightnessValue">100%</span></label><input class="setting-range" id="brightnessControl" type="range" min="80" max="125" step="5" value="100"><div class="setting-help">Higher graphics settings may reduce performance or battery life on mobile devices.</div>
-<label class="setting-label" for="viewDistance">VIEW DISTANCE <span id="viewDistanceValue">420 m</span></label><input class="setting-range" id="viewDistance" type="range" min="120" max="600" step="20" value="420">
-</section>
-<section class="setting-group"><div class="setting-title">MOVEMENT & TOUCH</div>
-<label class="setting-label" for="walkSpeed">WALKING SPEED <span id="walkSpeedValue">3.8</span></label><input class="setting-range" id="walkSpeed" type="range" min="2" max="6" step="0.2" value="3.8">
-<label class="setting-label" for="runSpeed">RUNNING SPEED <span id="runSpeedValue">7.0</span></label><input class="setting-range" id="runSpeed" type="range" min="4" max="10" step="0.5" value="7">
-<label class="setting-label" for="joystickSize">JOYSTICK SIZE <span id="joystickSizeValue">100%</span></label><input class="setting-range" id="joystickSize" type="range" min="80" max="130" step="5" value="100">
-<label class="setting-check"><span>RIGHT-HANDED CONTROLS</span><input id="rightHanded" type="checkbox"></label>
-</section>
-<section class="setting-group"><div class="setting-title">ACCESSIBILITY & DISPLAY</div>
-<label class="setting-label" for="uiScale">INTERFACE SIZE <span id="uiScaleValue">100%</span></label><input class="setting-range" id="uiScale" type="range" min="85" max="125" step="5" value="100">
-<label class="setting-check"><span>HIGH-CONTRAST INTERFACE</span><input id="highContrast" type="checkbox"></label>
-<p class="setting-help">These options change the on-screen controls and information display. Your choices can be saved on this device.</p>
-</section>
-
-<section class="setting-group"><div class="setting-title">CAMERA FEEL</div>
-<label class="setting-label" for="verticalSensitivity">VERTICAL LOOK SPEED <span id="verticalSensitivityValue">75%</span></label><input class="setting-range" id="verticalSensitivity" type="range" min="40" max="140" step="5" value="75">
-<label class="setting-check"><span>CAMERA BOB WHILE WALKING</span><input id="cameraBob" type="checkbox"></label>
-<label class="setting-check"><span>REDUCE CAMERA MOTION</span><input id="reduceMotion" type="checkbox"></label>
-</section>
-<section class="setting-group"><div class="setting-title">FLASHLIGHT</div>
-<label class="setting-label" for="flashlightPower">FLASHLIGHT POWER <span id="flashlightPowerValue">100%</span></label><input class="setting-range" id="flashlightPower" type="range" min="40" max="150" step="5" value="100">
-<label class="setting-check"><span>REMEMBER FLASHLIGHT STATE</span><input id="rememberLight" type="checkbox"></label>
-</section>
-<section class="setting-group"><div class="setting-title">ATMOSPHERE</div>
-<label class="setting-label" for="hazeAmount">DISTANT HAZE <span id="hazeAmountValue">OFF</span></label><input class="setting-range" id="hazeAmount" type="range" min="0" max="18" step="1" value="0">
-<p class="setting-help">Atmospheric haze softens distant scenery. Increase it for a mistier estate; turn it off for a clearer view.</p>
-<label class="setting-check"><span>LOW GROUND FOG</span><input id="groundFogToggle" type="checkbox" checked></label>
-<label class="setting-check"><span>FALLING RAIN</span><input id="rainToggle" type="checkbox" checked></label>
-<label class="setting-check"><span>WIND IN THE GROUNDS</span><input id="windToggle" type="checkbox" checked></label>
-<label class="setting-label" for="weatherIntensity">WEATHER INTENSITY <span id="weatherIntensityValue">45%</span></label><input class="setting-range" id="weatherIntensity" type="range" min="20" max="100" step="5" value="45">
-<label class="setting-check"><span>RAIN & WIND SOUND</span><input id="weatherAudioToggle" type="checkbox" checked></label>
-<label class="setting-label" for="weatherVolume">WEATHER VOLUME <span id="weatherVolumeValue">55%</span></label><input class="setting-range" id="weatherVolume" type="range" min="0" max="100" step="5" value="55">
-<p class="setting-help">Soft ground mist drifts across the lawns, rain falls around you, and rainfall and wind are generated in the browser. Sound begins after you press BEGIN CHAPTER ONE.</p>
-</section>
-<section class="setting-group"><div class="setting-title">GAMEPLAY & HUD</div>
-<label class="setting-check"><span>SHOW CONTROL HINTS</span><input id="hintsToggle" type="checkbox" checked></label>
-<label class="setting-check"><span>SPRINT TOGGLE (TAP RUN)</span><input id="sprintToggle" type="checkbox"></label>
-<label class="setting-check"><span>SHOW LOCATION LABEL</span><input id="locationLabelToggle" type="checkbox" checked></label>
-<label class="setting-check"><span>SHOW PLAYER COORDINATES</span><input id="showCoordinates" type="checkbox"></label>
-<section class="setting-group"><div class="setting-title">TOUCH CONTROL CUSTOMIZATION</div>
-<label class="setting-label" for="joystickDeadzone">JOYSTICK DEAD ZONE <span id="joystickDeadzoneValue">12%</span></label><input class="setting-range" id="joystickDeadzone" type="range" min="0" max="35" step="1" value="12">
-<label class="setting-label" for="joystickOpacity">JOYSTICK OPACITY <span id="joystickOpacityValue">85%</span></label><input class="setting-range" id="joystickOpacity" type="range" min="25" max="100" step="5" value="85">
-<label class="setting-label" for="buttonOpacity">ACTION BUTTON OPACITY <span id="buttonOpacityValue">95%</span></label><input class="setting-range" id="buttonOpacity" type="range" min="25" max="100" step="5" value="95">
-<label class="setting-check"><span>SHOW PERFORMANCE COUNTER</span><input id="showPerformance" type="checkbox"></label></section>
-<section class="setting-group"><div class="setting-title">DEVICE & PERFORMANCE</div>
-<label class="setting-label" for="frameLimit">FRAME RATE LIMIT</label><select id="frameLimit" class="setting-select"><option value="30">30 FPS · battery saver</option><option value="45">45 FPS · balanced</option><option value="60" selected>60 FPS · smooth</option></select>
-<label class="setting-check"><span>BATTERY-SAVING MODE</span><input id="batterySaver" type="checkbox"></label>
-<p class="setting-help">Battery saver reduces rendering quality and caps the game at 30 FPS. The performance counter reports rendered frame rate.</p></section>
-<section class="setting-group"><div class="setting-title">HUD CUSTOMIZATION</div>
-<label class="setting-label" for="hudOpacity">HUD PANEL OPACITY <span id="hudOpacityValue">90%</span></label><input class="setting-range" id="hudOpacity" type="range" min="25" max="100" step="5" value="90"></section>
-<section class="setting-group"><div class="setting-title">AUDIO MIXER · NOT ACTIVE YET</div>
-<label class="setting-label">MASTER VOLUME <span>Unavailable</span></label><input class="setting-range" type="range" min="0" max="100" value="80" disabled>
-<label class="setting-label">MUSIC VOLUME <span>Unavailable</span></label><input class="setting-range" type="range" min="0" max="100" value="70" disabled>
-<label class="setting-label">AMBIENT / WEATHER VOLUME <span>Unavailable</span></label><input class="setting-range" type="range" min="0" max="100" value="75" disabled>
-<label class="setting-label">SOUND EFFECTS / FOOTSTEPS <span>Unavailable</span></label><input class="setting-range" type="range" min="0" max="100" value="80" disabled>
-<label class="setting-check"><span>3D POSITIONAL AUDIO</span><input type="checkbox" disabled></label><label class="setting-check"><span>MUTE WHEN APP IS BACKGROUNDED</span><input type="checkbox" disabled></label>
-<p class="setting-help">Audio controls stay disabled until the new audio system is installed and tested. No silent or fake controls.</p></section>
-<section class="setting-group"><div class="setting-title">HORROR EXPERIENCE · NOT ACTIVE YET</div>
-<label class="setting-label">SCARE INTENSITY <span>Unavailable</span></label><input class="setting-range" type="range" min="0" max="100" value="50" disabled>
-<label class="setting-label">RANDOM SCARE FREQUENCY <span>Unavailable</span></label><input class="setting-range" type="range" min="0" max="100" value="40" disabled>
-<label class="setting-label">VISUAL DISTORTION / SCREEN SHAKE <span>Unavailable</span></label><input class="setting-range" type="range" min="0" max="100" value="35" disabled>
-<label class="setting-check"><span>REDUCE FLASHING LIGHTS</span><input type="checkbox" disabled></label><label class="setting-check"><span>SUBTITLES FOR IMPORTANT SOUNDS</span><input type="checkbox" disabled></label><label class="setting-check"><span>WARN BEFORE INTENSE SCENES</span><input type="checkbox" disabled></label></section>
-<section class="setting-group"><div class="setting-title">WORLD & ENVIRONMENT · NOT ACTIVE YET</div>
-<label class="setting-label">WEATHER INTENSITY <span>Unavailable</span></label><input class="setting-range" type="range" min="0" max="100" value="50" disabled>
-<label class="setting-label">WIND / RAIN / FOG INTENSITY <span>Unavailable</span></label><input class="setting-range" type="range" min="0" max="100" value="50" disabled>
-<p class="setting-help">Day/night cycle, wildlife and environmental detail controls will be enabled when those world systems are built.</p></section>
-<section class="setting-group"><div class="setting-title">PLAYER & PROGRESS · NOT ACTIVE YET</div>
-<label class="setting-check"><span>SPRINT STAMINA SYSTEM</span><input type="checkbox" disabled></label><label class="setting-check"><span>AUTO-RUN</span><input type="checkbox" disabled></label><label class="setting-check"><span>CROUCH / STEALTH CONTROLS</span><input type="checkbox" disabled></label><label class="setting-check"><span>AUTO-SAVE & CHECKPOINTS</span><input type="checkbox" disabled></label>
-<p class="setting-help">Save slots, cloud progress and language packs are not connected in this build.</p></section>
-<section class="setting-group"><div class="setting-title">SYSTEM & PRIVACY</div>
-<p class="setting-help">Settings are stored locally in this browser on this device. Downloaded-asset management and account privacy controls are not connected in this build.</p></section>
-<button class="menu-btn secondary setting-reset" id="resetSettings">RESTORE DEFAULT SETTINGS</button></section>
-</div></div><div class="menu-actions setting-footer"><button class="menu-btn secondary" id="backSettings">BACK TO MAIN MENU</button></div></div>
-<div id="creditsView" class="menu-view"><div class="menu-heading">CREDITS</div><div class="menu-title" style="font-size:clamp(23px,6vw,34px)">THE HOUSE<br>BEYOND THE GARDENS</div><p class="menu-copy">An original horror adventure.<br>Chapter One · The Manor Grounds</p><div class="menu-actions"><button class="menu-btn secondary" id="backCredits">BACK TO MAIN MENU</button></div></div>
-</div></div>
+<div id="loading">PREPARING THE ESTATE…</div>
+<div id="hud"><div class="top"><div class="panel"><div class="brand">EXCAPE FROM THE NIGHTMARE FORGE</div><div class="sub">RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</div></div><div class="panel" style="display:flex;align-items:center;gap:8px"><div id="room">THE FRONT LAWN</div><button class="hud-pause" id="pause">Ⅱ</button></div></div><div class="bottom"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="hint" id="hint">Drag the scene to look around. Use the joystick to explore.</div><div class="actions"><button class="act" id="run">RUN</button><button class="act" id="light">LIGHT</button></div></div></div>
+<div id="intro"><div id="card"><div class="eyebrow">A KAEVORYN NIGHTMARE EXPERIENCE</div><div class="title">THE HOUSE<br>BEYOND THE GARDENS</div><div class="tag">Some doors remember who left.</div><p class="copy">The old estate has been waiting in silence. The gates stand open. Somewhere beyond the gardens, a light is moving in the house.</p><button class="menu-btn" id="begin">ENTER THE MANOR GROUNDS&nbsp; ›</button><div class="foot">CHAPTER ONE · THE MANOR GROUNDS<br>RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</div></div></div>
+<div id="pausePanel" style="display:none;position:fixed;inset:0;z-index:6;place-items:center;background:#070b09ed;padding:20px"><div style="width:min(360px,100%);padding:28px;text-align:center;background:#111a15;border:1px solid #b99b67"><div class="eyebrow">THE MANOR IS WAITING</div><div class="title" style="font-size:30px">PAUSED</div><button class="menu-btn" id="resume">RETURN TO THE GROUNDS</button><button class="menu-btn" id="restart" style="margin-top:9px;background:#18211b">RESTART CHAPTER</button></div></div>
 <script type="module">
 import * as THREE from 'three';
-const loading=document.getElementById('loading');
 try{
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x18221e);scene.fog=null;
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,420);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.3));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;document.body.insertBefore(renderer.domElement,document.body.firstChild);
-const mat=(c,r=.86,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const limestone=mat(0x77766b),trim=mat(0xb2a88e),shadow=mat(0x343b37),roof=mat(0x263a35),slate=mat(0x39443f),wood=mat(0x38271d),iron=mat(0x1c2723,.45,.65),brass=mat(0x9d8151,.48,.55),grassMat=mat(0x344334),gravel=mat(0x777365),glass= new THREE.MeshStandardMaterial({color:0x8ca7a0,roughness:.25,metalness:.15,transparent:true,opacity:.34});
-const warm=new THREE.MeshStandardMaterial({color:0xffd49a,emissive:0xff9e49,emissiveIntensity:1.45});
-const cold=new THREE.MeshStandardMaterial({color:0x526f72,emissive:0x284a55,emissiveIntensity:.48});
-function add(g,m,x,y,z,cast=true){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}
-function box(x,y,z,w,h,d,m){return add(new THREE.BoxGeometry(w,h,d),m,x,y,z)}
-function cyl(x,y,z,r1,r2,h,m,n=16){return add(new THREE.CylinderGeometry(r1,r2,h,n),m,x,y,z)}
-function sphere(x,y,z,r,m){return add(new THREE.SphereGeometry(r,12,9),m,x,y,z)}
-function point(x,y,z,c,p,d){const l=new THREE.PointLight(c,p,d);l.position.set(x,y,z);scene.add(l);return l}
- // Lightweight low-lying mist patches.
- const fogCanvas=document.createElement('canvas');fogCanvas.width=fogCanvas.height=128;const fogCtx=fogCanvas.getContext('2d'),fogGrad=fogCtx.createRadialGradient(64,64,4,64,64,62);fogGrad.addColorStop(0,'rgba(225,235,231,.72)');fogGrad.addColorStop(.42,'rgba(205,219,215,.34)');fogGrad.addColorStop(1,'rgba(190,205,202,0)');fogCtx.fillStyle=fogGrad;fogCtx.fillRect(0,0,128,128);
- const fogTexture=new THREE.CanvasTexture(fogCanvas);fogTexture.colorSpace=THREE.SRGBColorSpace;const groundFogMaterial=new THREE.MeshBasicMaterial({map:fogTexture,color:0xe1e9e7,transparent:true,opacity:.78,depthWrite:false,side:THREE.DoubleSide});const fogPatches=[];
- for(let i=0;i<34;i++){const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),groundFogMaterial);mesh.rotation.x=-Math.PI/2;const bx=Math.sin(i*12.31)*34,bz=8+Math.cos(i*7.17)*43;mesh.position.set(bx,.18+(i%3)*.025,bz);mesh.scale.set(16+(i%4)*5,11+(i%3)*3,1);mesh.renderOrder=2;scene.add(mesh);fogPatches.push({mesh,baseX:bx,baseZ:bz,phase:i*.73,speed:.018+(i%4)*.009});}
- // Ground mist is anchored to the estate, drifting slowly across the lawns instead of following the camera.
- const fogBanks=[];for(let i=0;i<6;i++){const bank=new THREE.Mesh(new THREE.PlaneGeometry(1,1),groundFogMaterial);bank.rotation.x=-Math.PI/2;const bx=(i%2?1:-1)*(10+(i%3)*8),bz=4+Math.floor(i/2)*19;bank.position.set(bx,.12+i*.012,bz);bank.scale.set(34+(i%2)*9,4.5,1);bank.renderOrder=3;scene.add(bank);fogBanks.push({mesh:bank,baseX:bx,baseZ:bz,phase:i*.91});}
- // Rain streaks follow the player, keeping the effect close and lightweight on mobile.
- const rainCount=220,rainPositions=new Float32Array(rainCount*6),rainDrops=[];for(let i=0;i<rainCount;i++){const d={x:(Math.random()-.5)*46,y:Math.random()*18+2,z:(Math.random()-.5)*46,speed:10+Math.random()*8};rainDrops.push(d);const k=i*6;rainPositions[k]=d.x;rainPositions[k+1]=d.y;rainPositions[k+2]=d.z;rainPositions[k+3]=d.x+.08;rainPositions[k+4]=d.y-.58;rainPositions[k+5]=d.z;}
- const rainGeometry=new THREE.BufferGeometry();rainGeometry.setAttribute('position',new THREE.BufferAttribute(rainPositions,3));const rainMaterial=new THREE.LineBasicMaterial({color:0xb9c9ca,transparent:true,opacity:.24,depthWrite:false});const rainLines=new THREE.LineSegments(rainGeometry,rainMaterial);rainLines.frustumCulled=false;rainLines.renderOrder=3;scene.add(rainLines);
- let groundFogEnabled=true,rainEnabled=true,windEnabled=true,weatherAudioEnabled=true,weatherIntensity=.45,weatherVolume=.55,weatherTime=0,weatherAudioContext=null,rainGain=null,windGain=null;
- function updateWeatherVisuals(){for(const p of fogPatches)p.mesh.visible=groundFogEnabled;rainLines.visible=rainEnabled;rainMaterial.opacity=.12+weatherIntensity*.28;groundFogMaterial.opacity=groundFogEnabled?.38+weatherIntensity*.32:0;}
- function startWeatherAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC){document.getElementById('hint').textContent='Atmosphere is active, but this browser does not support weather audio.';return;}if(!weatherAudioContext){weatherAudioContext=new AC();const buffer=weatherAudioContext.createBuffer(1,weatherAudioContext.sampleRate*2,weatherAudioContext.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
- const rainSource=weatherAudioContext.createBufferSource();rainSource.buffer=buffer;rainSource.loop=true;const rainFilter=weatherAudioContext.createBiquadFilter();rainFilter.type='highpass';rainFilter.frequency.value=620;rainGain=weatherAudioContext.createGain();rainSource.connect(rainFilter);rainFilter.connect(rainGain);rainGain.connect(weatherAudioContext.destination);rainSource.start();
- const windSource=weatherAudioContext.createBufferSource();windSource.buffer=buffer;windSource.loop=true;const windHigh=weatherAudioContext.createBiquadFilter();windHigh.type='highpass';windHigh.frequency.value=110;const windFilter=weatherAudioContext.createBiquadFilter();windFilter.type='lowpass';windFilter.frequency.value=720;windFilter.Q.value=.35;windGain=weatherAudioContext.createGain();windSource.connect(windHigh);windHigh.connect(windFilter);windFilter.connect(windGain);windGain.connect(weatherAudioContext.destination);windSource.start();
- // Two very slow, shallow gust curves keep the noise airy and irregular without a motor-like tone.
- const lfo=weatherAudioContext.createOscillator(),lfoDepth=weatherAudioContext.createGain();lfo.frequency.value=.075;lfoDepth.gain.value=.045;lfo.connect(lfoDepth);lfoDepth.connect(windGain.gain);lfo.start();
- const slowGust=weatherAudioContext.createOscillator(),slowDepth=weatherAudioContext.createGain();slowGust.frequency.value=.031;slowDepth.gain.value=.025;slowGust.connect(slowDepth);slowDepth.connect(windGain.gain);slowGust.start();}
- const resumed=weatherAudioContext.resume();if(resumed&&typeof resumed.then==='function')resumed.then(()=>updateWeatherAudio()).catch(err=>console.warn('Weather audio resume failed',err));updateWeatherAudio();}catch(err){console.warn('Weather audio unavailable',err)}}
- function updateWeatherAudio(){if(!weatherAudioContext)return;const active=weatherAudioEnabled?weatherVolume:0;if(rainGain)rainGain.gain.setTargetAtTime(rainEnabled?active*.22:0,weatherAudioContext.currentTime,.25);if(windGain)windGain.gain.setTargetAtTime(windEnabled?active*.24:0,weatherAudioContext.currentTime,1.2);}
- scene.add(new THREE.HemisphereLight(0xc6d1c4,0x252b25,1.25));
-const moon=new THREE.DirectionalLight(0xd3dfd4,2.0);moon.position.set(-48,72,28);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
-const moonDisc=add(new THREE.SphereGeometry(4.2,20,14),new THREE.MeshBasicMaterial({color:0xd8e0d4}),-78,58,-105,false);
-const lawn=add(new THREE.PlaneGeometry(300,300),grassMat,0,-.2,0,false);lawn.rotation.x=-Math.PI/2;
-let seed=7821;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-function roofSlab(x,y,z,w,d,ang,material=roof){const o=box(x,y,z,w,.62,d,material);o.rotation.z=ang;return o}
-function column(x,z,h=9,r=.58){cyl(x,h/2,z,r*.82,r,h,limestone,16);cyl(x,.25,z,r*1.35,r*1.35,.5,trim);cyl(x,h-.22,z,r*1.3,r*1.3,.44,trim)}
-function windowFront(x,y,z,w=1.7,h=3.5,lit=false){box(x,y,z,w+.34,h+.4,.32,shadow);box(x,y,z-.2,w,h,.09,lit?warm:cold);box(x-w/2,y,z-.29,.09,h+.12,.1,trim);box(x+w/2,y,z-.29,.09,h+.12,.1,trim);box(x,y,z-.29,w+.12,.1,.1,trim);box(x,y-h/2,z-.29,w+.12,.1,.1,trim);box(x,y,z-.36,.08,h,.08,trim);box(x,y,z-.36,w,.08,.08,trim);const arch=add(new THREE.TorusGeometry(w/2,.07,6,18,Math.PI),trim,x,y+h/2,z-.3);arch.rotation.z=Math.PI}
-function dormer(x,z){box(x,23,z,3.1,3.4,.8,limestone);const a=add(new THREE.ConeGeometry(2.3,2.8,4),roof,x,26,z);a.rotation.y=Math.PI/4;windowFront(x,22.9,z-.46,1.25,1.8,false)}
-// THE NEW MANOR: an expansive country residence, not a castle or tower fortress.
-// Main central block and its broad, balanced wings.
-box(0,10,-22,34,20,26,limestone);box(0,20.2,-22,35,.55,27,trim);
-box(0,21.1,-35.4,22,8,9,limestone);box(0,25.2,-35.4,23,.45,9.5,trim);
-// Mansard roof with long sloping faces and a broad ridge.
-roofSlab(-8.5,27,-22,18,29,-.67);roofSlab(8.5,27,-22,18,29,.67);
-box(0,30,-22,9,.65,28,slate);
-roofSlab(-5.8,29,-35,12,10,-.58);roofSlab(5.8,29,-35,12,10,.58);
-// Three-storey central facade, cornices and a long balcony.
-for(const y of [4.2,10.2,17.1,20.5])box(0,y,-8.78,35,.34,.65,trim);
-box(0,12.2,-8.1,23,.42,1.8,iron);
-for(let x=-11;x<=11;x+=1.1){cyl(x,12.4,-8.1,.045,.045,.75,brass,6)}
-for(let x=-14;x<=14;x+=4.65){windowFront(x,15.3,-8.95,2,4.1,(x===-4.65||x===4.65));windowFront(x,7.2,-8.95,2,3.5,x===0)}
-for(let x=-12;x<=12;x+=4){windowFront(x,2.5,-8.95,1.8,3,false)}
-// Formal entrance portico with six tall columns, pediment and a deep shadowed doorway.
-for(const x of [-6.2,-4.4,4.4,6.2])column(x,-5.9,10,.53);
-box(0,10.2,-5.9,13,.8,2,trim);
-const ped=add(new THREE.ConeGeometry(7.3,3.8,3),trim,0,12.4,-6.2);ped.rotation.y=Math.PI/2;ped.scale.set(1,.72,.28);
-box(0,5.1,-9.02,4.3,7.7,.3,wood);box(0,5.1,-9.22,3.9,7.2,.08,shadow);
-for(const x of [-1.75,1.75]){cyl(x,5,-9.34,.07,.07,6,brass,8);sphere(x,5,-9.42,.13,brass)}
-// Left residential wing: a long lower wing with bay windows and chimney stacks.
-box(-28,7,-21,23,14,28,limestone);box(-28,14.2,-21,24,.5,29,trim);
-roofSlab(-34,20,-21,13,30,-.65);roofSlab(-22,20,-21,13,30,.65);
-for(const z of [-31,-22,-13])windowFront(-16.45,8,z,1.8,3.6,z===-22);
-for(const z of [-30,-19,-8]){box(-34,17,z,2.2,8,2.2,limestone);box(-34,21.2,z,2.5,.4,2.5,trim)}
-// Right wing: matching long residential block with an attached glass conservatory.
-box(28,7,-21,23,14,28,limestone);box(28,14.2,-21,24,.5,29,trim);
-roofSlab(22,20,-21,13,30,-.65);roofSlab(34,20,-21,13,30,.65);
-for(const z of [-31,-22,-13])windowFront(16.45,8,z,1.8,3.6,z===-22);
-for(const z of [-30,-19,-8]){box(34,17,z,2.2,8,2.2,limestone);box(34,21.2,z,2.5,.4,2.5,trim)}
-// WEATHERED MANOR ARCHITECTURE — deeper stonework, age and a damaged roofline.
-const facadeStone=mat(0x827f72),facadeLight=mat(0xa49d8b),facadeShadow=mat(0x343b37),ivyMat=mat(0x263a2b),ivyLight=mat(0x40513a),roofWeather=mat(0x343b3b);
-for(const x of [-16.9,16.9]){
- for(let y=1.1;y<=19;y+=2.25){box(x,y,-9.02,1.05,1.75,.48,facadeLight);box(x+(x<0?.58:-.58),y+.08,-9.04,.18,1.9,.5,facadeStone);}
- box(x*.78,10.1,-9.08,.62,18.4,.52,facadeStone);box(x*.78,19.35,-9.1,1.25,.48,.72,facadeLight);box(x*.78,1.05,-9.1,1.25,.58,.72,facadeLight);
-}
-for(const y of [1.8,5.1,11.1,18.4])box(0,y,-9.04,33.6,.13,.42,facadeLight);
-for(let x=-15.2;x<=15.2;x+=2.15){if(Math.abs(x%4.65)>.9){box(x,1.18,-9.13,.82,.42,.24,facadeStone);box(x+.55,19.65,-9.13,.68,.3,.22,facadeLight);}}
-for(let x=-14;x<=14;x+=4.65){for(const y of [7.2,15.3]){box(x,y,-9.18,2.42,.16,.42,facadeLight);box(x-1.12,y,-9.17,.13,4.45,.4,facadeStone);box(x+1.12,y,-9.17,.13,4.45,.4,facadeStone);}}
-const roofBreak=box(-12.1,26.8,-20.2,4.2,.22,7.4,facadeShadow);roofBreak.rotation.z=-.67;
-for(let i=0;i<5;i++){const beam=box(-13.4+i*.72,27.2,-20.4,.18,.2,8.2,roofWeather);beam.rotation.z=-.67;}
-for(let i=0;i<8;i++){const shard=box(-14.2+(i%4)*.72,27.35,-23.1+Math.floor(i/4)*1.35,.62,.16,.92,roofWeather);shard.rotation.z=-.67;shard.rotation.y=(i%2?.12:-.1);}
-function ivyRun(points){for(let i=0;i<points.length-1;i++){const a=new THREE.Vector3(...points[i]),b=new THREE.Vector3(...points[i+1]),d=b.clone().sub(a);const stem=add(new THREE.CylinderGeometry(.055,.085,d.length(),6),ivyMat,...a.clone().add(b).multiplyScalar(.5).toArray());stem.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());const mid=a.clone().lerp(b,.5);for(let j=0;j<3;j++){const leaf=sphere(mid.x+(rnd()-.5)*.8,mid.y+(rnd()-.5)*.7,mid.z-.18,.22,j%2?ivyLight:ivyMat);leaf.scale.set(1.35,.48,.72);}}}
-ivyRun([[-16.3,.4,-9.2],[-15.8,3.2,-9.35],[-16.1,5.7,-9.3],[-15.2,8.3,-9.35],[-15.7,10.5,-9.3],[-14.9,13.5,-9.3],[-15.4,16.8,-9.25],[-14.2,19.8,-9.2]]);
-ivyRun([[16.4,.4,-9.2],[15.8,3,-9.35],[16.2,5.8,-9.3],[15.2,8.2,-9.35],[15.7,11,-9.3],[14.8,13.7,-9.3],[15.3,16.6,-9.25],[14.1,19.5,-9.2]]);
-// Conservatory attached to the east wing: iron framework and glass roof.
-box(44,5,-22,12,10,23,shadow);
-for(let x=39;x<=49;x+=2.5){box(x,5,-10.35,.12,10,.16,brass);box(x,5,-33.6,.12,10,.16,brass)}
-for(let y=1;y<=9;y+=2){box(44,y,-10.35,12,.1,.15,brass);box(44,y,-33.6,12,.1,.15,brass)}
-for(let z=-32;z<=-11;z+=3){box(37.9,5,z,.14,10,.14,brass);box(50.1,5,z,.14,10,.14,brass)}
-const glassRoof=roofSlab(44,11,-22,13,25,-.04,glass);glassRoof.rotation.x=.12;
-// Rear service court and distant carriage house.
-box(0,5,-52,27,10,15,limestone);roofSlab(-7,12,-52,15,18,-.65);roofSlab(7,12,-52,15,18,.65);
-for(const x of [-8,0,8])windowFront(x,5,-44.4,2.1,3,false);
-// A broad terrace, balustrade, steps and long approach.
-box(0,.3,-2,64,.6,22,trim);box(0,1,-12,58,.5,2,trim);
-for(let x=-28;x<=28;x+=2){cyl(x,1.7,-12,.12,.12,1.6,trim,8)}
-for(let i=0;i<14;i++){const z=5-i*.78;box(0,.25+i*.3,z,19+i*.18,.34,1.25,i%2?limestone:trim)}
-// Circular carriage drive and a newly rebuilt natural-stone estate spring fountain.
-const drive=add(new THREE.RingGeometry(13,19,64),gravel,0,-.02,28,false);drive.rotation.x=-Math.PI/2;
-const island=add(new THREE.CylinderGeometry(7.5,8,.22,64),trim,0,.04,28);
-for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*7,z=28+Math.sin(a)*7;box(x,.1,z,1.6,.18,1.6,trim)}
-const fountainStone=new THREE.MeshStandardMaterial({color:0x77776d,roughness:.96,metalness:.015});
-const fountainEdge=new THREE.MeshStandardMaterial({color:0xa49d8c,roughness:.88,metalness:.025});
-const fountainDark=new THREE.MeshStandardMaterial({color:0x343b37,roughness:.86});
-const fountainBronze=new THREE.MeshStandardMaterial({color:0x514b38,roughness:.62,metalness:.58});
-const fountainWater=new THREE.MeshStandardMaterial({color:0x527579,roughness:.13,metalness:.22,transparent:true,opacity:.82,side:THREE.DoubleSide});
-const fountainGlint=new THREE.MeshBasicMaterial({color:0xc2ded8,transparent:true,opacity:.46});
-function fountainBowl(radius,height,y){
- const profile=[new THREE.Vector2(0,0),new THREE.Vector2(radius*.46,.07*height),new THREE.Vector2(radius*.72,.18*height),new THREE.Vector2(radius*.9,.48*height),new THREE.Vector2(radius,.78*height),new THREE.Vector2(radius*1.035,.91*height),new THREE.Vector2(radius,.99*height),new THREE.Vector2(radius*.9,.88*height),new THREE.Vector2(radius*.78,.56*height),new THREE.Vector2(radius*.58,.3*height),new THREE.Vector2(0,.28*height)];
- const bowl=add(new THREE.LatheGeometry(profile,64),fountainStone,0,y,28);bowl.castShadow=true;
- const lip=cyl(0,y+height*.91,28,radius*1.035,radius*1.035,.12,fountainEdge,64);
- const pool=add(new THREE.CircleGeometry(radius*.78,64),fountainWater,0,y+height*.48,28,false);pool.rotation.x=-Math.PI/2;
- return {y,height,radius,pool,lip};
-}
-// A broad, shallow reflecting basin replaces the old stacked fountain.
-const basinBase=cyl(0,.28,28,5.15,5.45,.52,fountainStone,80);
-const basinOuter=cyl(0,.56,28,5.48,5.48,.18,fountainEdge,80);
-const basinInner=add(new THREE.RingGeometry(4.78,5.18,80),fountainDark,0,.665,28,false);basinInner.rotation.x=-Math.PI/2;
-const basinWater=add(new THREE.CircleGeometry(4.72,80),fountainWater,0,.57,28,false);basinWater.rotation.x=-Math.PI/2;
-const lowerBowl={pool:basinWater};
-for(let i=0;i<24;i++){const a=i*Math.PI*2/24,x=Math.cos(a)*5.28,z=28+Math.sin(a)*5.28;const coping=box(x,.7,z,.42,.22,.42,fountainEdge);coping.rotation.y=-a;}
-// One generous scalloped stone shell bowl on a carved, fluted pedestal.
-cyl(0,1.02,28,.92,1.16,.72,fountainStone,40);
-cyl(0,1.43,28,1.18,1.18,.16,fountainEdge,48);
-const pedestal=cyl(0,2.05,28,.54,.78,1.18,fountainStone,40);
-for(let i=0;i<16;i++){const a=i*Math.PI/8,x=Math.cos(a)*.73,z=28+Math.sin(a)*.73;const rib=box(x,2.05,z,.095,1.05,.095,fountainEdge);rib.rotation.y=-a;}
-cyl(0,2.72,28,.95,.95,.2,fountainEdge,48);
-const middleBowl=fountainBowl(2.28,.94,2.72);
-cyl(0,3.52,28,.3,.42,.68,fountainStone,32);
-const upperBowl={pool:add(new THREE.CircleGeometry(.34,32),fountainWater,0,3.91,28,false)};
-upperBowl.pool.rotation.x=-Math.PI/2;
-const crown=add(new THREE.SphereGeometry(.34,20,14),fountainEdge,0,4.06,28);crown.scale.set(.8,1.12,.8);
-const crownTip=add(new THREE.ConeGeometry(.13,.36,16),fountainStone,0,4.38,28);
-// Four aged bronze lion-mask outlets set into the basin's inner rim.
-for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4,x=Math.cos(a)*4.25,z=28+Math.sin(a)*4.25;const head=sphere(x,1.05,z,.34,fountainBronze);head.scale.set(1,.92,.72);const muzzle=sphere(x+Math.cos(a)*.22,.98,z+Math.sin(a)*.22,.16,fountainEdge);muzzle.scale.set(1,.8,1);const spout=add(new THREE.TorusGeometry(.14,.045,8,18),fountainBronze,x+Math.cos(a)*.38,.92,z+Math.sin(a)*.38,false);spout.rotation.x=Math.PI/2;spout.rotation.z=-a;}
-const fountainWaterSurfaces=[lowerBowl.pool,middleBowl.pool,upperBowl.pool];
-const fountainStreams=[];
-function fountainCascade(radius,topY,bottomY,count,phase=0){for(let i=0;i<count;i++){const a=i*Math.PI*2/count+phase,topR=radius*.74,bottomR=radius*.98;const pts=[new THREE.Vector3(Math.cos(a)*topR,topY,28+Math.sin(a)*topR),new THREE.Vector3(Math.cos(a)*radius*.9,topY-.22,28+Math.sin(a)*radius*.9),new THREE.Vector3(Math.cos(a)*bottomR,bottomY,28+Math.sin(a)*bottomR)];const curve=new THREE.CatmullRomCurve3(pts);const stream=add(new THREE.TubeGeometry(curve,14,.026,5,false),fountainGlint,0,0,0,false);fountainStreams.push({mesh:stream,phase:i*.8});}}
-fountainCascade(2.28,3.56,.66,20,.1);
-// A modest central plume and droplets fall back into the shell bowl.
-const fountainJet=add(new THREE.CylinderGeometry(.025,.052,.58,10),fountainGlint,0,4.72,28,false);
-const fountainDroplets=[];for(let i=0;i<8;i++){const drop=add(new THREE.SphereGeometry(.045+(i%3)*.012,8,6),fountainGlint,0,4.65,28,false);fountainDroplets.push({mesh:drop,phase:i*.79,radius:.1+(i%3)*.055});}
-const fountainRipples=[];for(let i=0;i<4;i++){const ring=add(new THREE.TorusGeometry(.38+i*.2,.012,5,48),fountainGlint,0,.585+i*.003,28,false);ring.rotation.x=Math.PI/2;fountainRipples.push({mesh:ring,phase:i*1.7});}
-// Garden paths, hedges, clipped shrubs and old stone urns.
-function hedge(x,z,w,d){const h=box(x,.8,z,w,1.6,d,mat(0x293c2d));return h}
-for(const side of [-1,1]){hedge(side*24,8,2,32);hedge(side*24,44,2,25);hedge(side*13,47,18,2);hedge(side*39,5,2,22)}
-for(const x of [-30,-18,18,30])for(const z of [8,18,43]){cyl(x,1.2,z,.9,.9,2.4,limestone,12);sphere(x,2.65,z,1.15,mat(0x3a5038))}
-for(const x of [-22,22])for(const z of [0,36,56]){cyl(x,1.2,z,.55,.75,2.4,trim,12);sphere(x,2.8,z,.48,mat(0x526347))}
-for(const x of [-8,8]){cyl(x,1.6,46,.16,.16,3.2,iron,8);sphere(x,3.4,46,.25,warm);point(x,3.5,46,0xffbd78,1.6,15)}
-// THE BLACK IRON GATE — heavy double leaves, hand-forged scrollwork and weathered stone piers.
-const gateStone=mat(0x858173),gateTrim=mat(0xb0a58d),gateIron=mat(0x252d2b,.52,.42);
-const gateBlack=new THREE.MeshStandardMaterial({color:0x101615,metalness:.82,roughness:.34});
-const gateEdge=new THREE.MeshStandardMaterial({color:0x343b37,metalness:.78,roughness:.3});
-const gateRust=new THREE.MeshStandardMaterial({color:0x493b2d,metalness:.62,roughness:.68});
-for(const x of [-10,10]){
- box(x,2.55,62,1.55,5.1,1.65,limestone);
- box(x,5.18,62,1.9,.42,1.95,gateTrim);
- cyl(x,5.55,62,.72,.9,.42,gateStone,12);
- sphere(x,6.18,62,.58,gateTrim);
- const pierCap=add(new THREE.ConeGeometry(.62,.65,8),gateTrim,x,6.78,62);pierCap.rotation.y=Math.PI/8;
- for(const z of [61.15,62.85]){box(x,2.8,z,.12,3.2,.12,gateEdge);sphere(x,4.45,z,.12,gateRust)}
-}
-// Old trees frame the property; trunks and branching limbs remain sparse enough to see the manor.
-const bark=mat(0x34332b);function limb(ax,ay,az,bx,by,bz,r){const a=new THREE.Vector3(ax,ay,az),b=new THREE.Vector3(bx,by,bz),d=b.clone().sub(a);const o=add(new THREE.CylinderGeometry(r*.58,r,d.length(),7),bark,(ax+bx)/2,(ay+by)/2,(az+bz)/2);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
-const treeTrunks=[];const foliage=mat(0x26382a),foliage2=mat(0x35452f),foliage3=mat(0x40503a);for(let i=0;i<34;i++){const side=i%2?1:-1,x=side*(31+rnd()*38),z=-8+rnd()*105,h=9+rnd()*10;treeTrunks.push([x,z]);limb(x,0,z,x+(rnd()-.5)*3,h,z,.62);for(let j=0;j<4;j++){const bx=x+(rnd()-.5)*7,by=h*.5+rnd()*h*.48,bz=z+(rnd()-.5)*6;limb(x,h*.58,z,bx,by,bz,.2);limb(bx,by,bz,bx+(rnd()-.5)*5,by+2,bz+(rnd()-.5)*5,.1)}for(let j=0;j<7;j++){const a=rnd()*Math.PI*2,rr=rnd()*3.8,cy=h-1+rnd()*4,leaf=sphere(x+Math.cos(a)*rr,cy,z+Math.sin(a)*rr,2.5+rnd()*2.3,j%3===0?foliage3:j%2?foliage:foliage2);leaf.scale.set(.9+rnd()*.7,.65+rnd()*.55,.9+rnd()*.7)}}
-// THE CHAPEL WOODLAND — a winding footpath, old stream and stone footbridge beyond the manor.
-const graveStone=mat(0x969184),chapelStone=mat(0x77776d),chapelTrim=mat(0xa69c88),chapelRoof=mat(0x303a38),chapelGlass=new THREE.MeshStandardMaterial({color:0x526f88,emissive:0x243d58,emissiveIntensity:.75});const woodlandPath=mat(0x777364,.98),streamMat=new THREE.MeshStandardMaterial({color:0x29474a,metalness:.22,roughness:.24});
-for(const [x,z,angle] of [[2,-63,-.12],[7,-75,.28],[3,-88,-.18],[1,-99,0]]){
-  const path=add(new THREE.PlaneGeometry(4.6,18),woodlandPath,x,.035,z,false);
-  path.rotation.x=-Math.PI/2;path.rotation.z=angle;
-}
-const stream=add(new THREE.PlaneGeometry(30,3.2),streamMat,1,.025,-84,false);stream.rotation.x=-Math.PI/2;
-for(const x of [-14,-10,-6,-2,2,6,10,14]){
-  const pebble=sphere(x,.16,-82.2+(x%4)*.12,.48,graveStone);pebble.scale.set(1.3,.35,.7);
-  const pebble2=sphere(x,.14,-85.7,.38,graveStone);pebble2.scale.set(1.2,.3,.7);
-}
-// Low stone bridge crossing the stream, with raised parapets and capped end posts.
-box(1,.55,-84,7.2,.55,6.4,chapelStone);
-for(const side of [-1,1]){
-  box(1+side*3.05,1.15,-84,.5,1.25,6.4,chapelTrim);
-  for(const z of [-86.6,-84,-81.4]){
-    box(1+side*3.05,1.95,z,.72,.32,.72,chapelStone);
-  }
-}
-for(const x of [-2.1,4.1])for(const z of [-86.8,-81.2]){
-  box(x,.95,z,.65,1.9,.65,chapelStone);
-  sphere(x,2,z,.4,chapelTrim);
-}
-// A small grove frames the trail; the trunks are registered for player collision.
-const woodlandTrees=[[-19,-70],[-25,-84],[-18,-98],[20,-69],[25,-84],[19,-98],[-30,-76],[30,-94]];
-for(let i=0;i<woodlandTrees.length;i++){
-  const [x,z]=woodlandTrees[i],h=12+(i%3)*2;
-  treeTrunks.push([x,z]);
-  limb(x,0,z,x+(i%2?1.1:-1.1),h,z+(i%3-1)*1.2,.72);
-  for(let b=0;b<3;b++){
-    const bx=x+(b-1)*2.2,bz=z+(b-1)*1.7;
-    limb(x,h*.58,z,bx,h+2,bz,.22);
-  }
-  for(let j=0;j<8;j++){
-    const a=j*Math.PI/4,rr=2.4+(j%3)*.7;
-    const leaf=sphere(x+Math.cos(a)*rr,h+1+(j%2)*1.3,z+Math.sin(a)*rr,2.8+(j%3)*.35,j%2?foliage:foliage2);
-    leaf.scale.set(1.15,.78,1.05);
-  }
-}
-// Fallen timber, mossy stones and low ferns give the path a sense of age.
-const fallen=limb(-12,.9,-91,-5,.65,-88,.72);fallen.material=bark;
-for(const [x,z] of [[-13,-78],[13,-74],[-12,-100],[13,-96],[8,-67]]){
-  const stone=sphere(x,.48,z,1.15,graveStone);stone.scale.set(1.4,.55,.9);
-  for(let j=0;j<4;j++){
-    const fern=sphere(x+(rnd()-.5)*2,.45,z+(rnd()-.5)*2,.42,foliage3);
-    fern.scale.set(.55,1.2,.55);
-  }
-}
-// One old marker stone stands beside the trail as a quiet environmental clue.
-box(12,1.5,-69,1.4,3,.8,chapelStone);
-box(12,3.08,-69,1.8,.28,1.05,chapelTrim);
-box(12,1.6,-69.45,.12,1.8,.1,gateTrim);
-for(const z of [-66,-73,-92,-101]){
-  const lx=z===-66?5:z===-73?9:z===-92?4:1;
-  box(lx,.95,z,.22,1.9,.22,iron);
-  sphere(lx,2,z,.32,warm);
-  point(lx,2.1,z,0xffbd78,1.15,10);
-}
-const grave=mat(0x77786c);for(let i=0;i<16;i++){const x=(rnd()-.5)*66,z=38+rnd()*30,h=1.1+rnd()*1.3;box(x,h/2,z,.8,h,.35,grave);box(x,h*.75,z,.95,.12,.4,grave)}
-// A connected gravel carriage approach from the iron gates to the circular drive.
-const approach=add(new THREE.PlaneGeometry(11,39),gravel,0,.015,47,false);approach.rotation.x=-Math.PI/2;
-const walkMat=mat(0x918b78);for(const [x,z,w,d] of [[0,8,7,18],[-21,21,5,31],[21,21,5,31],[-42,2,4,24],[42,2,4,24]]){const p=add(new THREE.PlaneGeometry(w,d),walkMat,x,.018,z,false);p.rotation.x=-Math.PI/2}
-function bed(x,z,w,d){const soil=mat(0x252d22),b=add(new THREE.BoxGeometry(w,.16,d),soil,x,.04,z);for(let i=0;i<Math.floor(w*d/2.6);i++){const fx=x+(rnd()-.5)*w*.88,fz=z+(rnd()-.5)*d*.82;const shrub=sphere(fx,.32+rnd()*.22,fz,.28+rnd()*.18,[foliage,foliage2,foliage3][i%3]);shrub.scale.set(1,.65,1);if(i%3===0){const bloom=sphere(fx,.58,fz,.12,mat(i%2?0x9a6570:0xc1a477));}}}
-for(const x of [-15,15]){bed(x,17,8,3);bed(x,39,10,4);bed(x,52,7,3)}
-// Low stone edging and clipped yew borders define the garden rooms.
-for(const side of [-1,1]){for(const z of [13,29,47]){box(side*31,.35,z,17,.7,.5,trim)}for(const x of [side*18,side*38]){for(const z of [10,18,26,34,42,50]){const yew=sphere(x,.8,z,.95,foliage);yew.scale.set(1.25,.9,1.1)}}}
-// A rain-dark reflecting pond beside the conservatory, with a small arched footbridge.
-const pond=add(new THREE.CircleGeometry(7,40),new THREE.MeshStandardMaterial({color:0x263f40,metalness:.38,roughness:.2}),55,.04,-3,false);pond.rotation.x=-Math.PI/2;
-for(let i=0;i<18;i++){const a=i*Math.PI*2/18,x=55+Math.cos(a)*7,z=-3+Math.sin(a)*7;const stone=sphere(x,.22,z,.7,limestone);stone.scale.set(1,.35,.8)}
-const bridge=box(55,.65,5,5,.35,12,wood);bridge.rotation.z=0;
-for(const x of [52.7,57.3])for(let z=-.2;z<10;z+=2){cyl(x,1.25,z,.07,.07,1.3,iron,7)}
-// A neglected garden pavilion and stone benches give the grounds landmarks beyond the front door.
-for(const [x,z] of [[-48,26],[48,42]]){cyl(x,2,z,3.1,3.1,.5,trim,20);for(let i=0;i<6;i++){const a=i*Math.PI/3;column(x+Math.cos(a)*2.35,z+Math.sin(a)*2.35,5,.22)}const cap=add(new THREE.ConeGeometry(4.2,2.2,6),roof,x,5.6,z);cap.rotation.y=.2}
-for(const [x,z,rot] of [[-20,5,0],[20,5,0],[-47,10,Math.PI/2],[47,10,Math.PI/2]]){const b=box(x,.65,z,3,.35,1,wood);b.rotation.y=rot;for(const dx of [-1,1])for(const dz of [-.3,.3])box(x+dx,.3,z+dz,.12,.6,.12,iron)}
-// Stone boundary markers and low iron fencing make the property feel enclosed.
-for(const side of [-1,1]){for(let z=-12;z<=92;z+=4){if(z> -4&&z<12)continue;box(side*78,1.05,z,.16,2.1,.16,iron);if(z%8===0) sphere(side*78,2.2,z,.16,brass)}box(side*78,.65,40,.45,1.3,104,shadow)}
-// Subtle ground cover: scattered mossy patches soften the perfectly flat lawn.
-for(let i=0;i<190;i++){const x=(rnd()-.5)*145,z=-4+rnd()*100;if(Math.abs(x)<8&&z>5&&z<62)continue;const patch=sphere(x,.015,z,.45+rnd()*.8, i%3===0?foliage3:grassMat);patch.scale.set(1.8,.025,.9)}
-
-// Architectural pass: layered stonework, roof dormers, chimneys and richer wing facades.
-for(const x of [-12,-4,4,12]){dormer(x,-10.2)}
-for(const x of [-13.5,13.5]){
-  box(x,30.5,-29,2.4,7,2.4,limestone);box(x,34,-29,2.9,.5,2.9,trim);
-  box(x,30.5,-15,2.2,6,2.2,limestone);box(x,33.5,-15,2.7,.45,2.7,trim);
-}
-for(const side of [-1,1]){
-  for(const x of [side*22,side*29,side*36]){
-    windowFront(x,8.1,-6.72,2.1,3.8,(Math.abs(x)===29));
-    box(x,10.2,-6.92,2.8,.18,.55,trim);
-  }
-  // Stone corner quoins make the long wings read as substantial masonry.
-  for(const z of [-34,-8])for(let y=1.4;y<14;y+=2.4){
-    box(side*39.55,y,z,.42,1.25,.5,trim);
-  }
-}
-// Carved entrance surround, fanlight and broad split stone staircase.
-box(0,8.65,-9.34,5.5,.42,.38,trim);
-const fan=add(new THREE.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI/2),warm,0,8.65,-9.36);fan.scale.set(1.7,.72,.08);
-for(const side of [-1,1]){
-  for(let i=0;i<8;i++){
-    const z=4.4-i*.72, y=.55+i*.28;
-    box(side*(9.8+i*.34),y,z,.42,.55,1.18,trim);
-  }
-  const rail=box(side*12.1,2.15,1.65,.22,.22,8.8,iron);rail.rotation.x=-.22;
-  for(let i=0;i<9;i++)cyl(side*(10.3+i*.2),1.3+i*.14,5.1-i*.78,.07,.07,1.2,iron,8);
-}
-// THE GRAND ENTRANCE — monumental steps, carved double doors and aged brass.
-const entranceMarble=mat(0xaaa18e),entranceEdge=mat(0x746e60),doorDeep=mat(0x211a16),doorRaised=mat(0x493326),doorRecess=mat(0x171714),agedBrass=mat(0x80643a),brassHighlight=mat(0xb08b4c);
-// Broad central staircase: each tread has a thick nosing and weather-darkened riser.
-for(let i=0;i<11;i++){
- const z=3.1-i*.88,y=.24+i*.19;
- box(0,y,z,13.8,.38,.96,entranceMarble);
- box(0,y+.2,z-.47,14,.12,.12,entranceEdge);
-}
-// Landing and paired massive plinths flanking the approach.
-box(0,2.25,-6.25,14.2,.48,4.1,entranceMarble);
-for(const side of [-1,1]){
- box(side*7.55,1.2,-5.5,1.9,2.4,2.1,entranceEdge);
- box(side*7.55,2.48,-5.5,2.35,.3,2.5,entranceMarble);
- box(side*7.55,2.68,-5.5,1.8,.12,1.95,agedBrass);
- // Tall old lanterns, glass housings and pointed caps.
- box(side*7.55,4.0,-5.5,.72,2.35,.72,iron);
- box(side*7.55,4.0,-5.91,.48,1.35,.08,warm);
- for(const dx of [-.36,.36])box(side*7.55+dx,4,-5.5,.07,1.55,.07,agedBrass);
- const cap=add(new THREE.ConeGeometry(.62,.72,4),iron,side*7.55,5.52,-5.5);cap.rotation.y=Math.PI/4;
- sphere(side*7.55,5.95,-5.5,.13,brassHighlight);
-}
-// Replace the plain visual impression of the door with two individually panelled leaves.
-for(const side of [-1,1]){
- const cx=side*1.04;
- box(cx,5.05,-9.43,2.02,7.45,.18,doorDeep);
- for(const y of [2.0,4.35,6.8]){
-  box(cx, y,-9.56,1.58,1.9,.12,doorRaised);
-  box(cx, y,-9.64,1.32,1.62,.08,doorDeep);
-  box(cx, y,-9.7,1.12,1.42,.07,doorRaised);
- }
- for(const xoff of [-.78,.78]){
-  box(cx+xoff,5.0,-9.57,.12,6.85,.15,agedBrass);
-  for(const y of [1.8,3.2,5.1,7.0,8.2])sphere(cx+xoff,y,-9.68,.075,brassHighlight);
- }
- // Raised central vertical moulding and old nail heads.
- box(cx,5.0,-9.66,.12,6.9,.12,agedBrass);
- for(let y=1.7;y<8.4;y+=.48)sphere(cx+side*.48,y,-9.68,.045,agedBrass);
- // Heavy ring pull and decorative backplate.
- box(cx-side*.63,5.05,-9.76,.38,.62,.1,agedBrass);
- sphere(cx-side*.63,5.1,-9.86,.2,brassHighlight);
- const ring=add(new THREE.TorusGeometry(.22,.045,8,20),agedBrass,cx-side*.63,4.72,-9.83);
- ring.rotation.x=Math.PI/2;
-}
-// Carved lintel, layered architrave and weathered keystone above the doors.
-box(0,9.12,-9.48,5.45,.42,.52,entranceEdge);
-box(0,9.42,-9.5,5.9,.18,.62,entranceMarble);
-box(0,9.78,-9.5,.92,.55,.66,agedBrass);
-const crest=add(new THREE.OctahedronGeometry(.34,0),brassHighlight,0,9.8,-9.88);crest.rotation.z=Math.PI/4;
-for(const side of [-1,1]){
- box(side*2.82,5.15,-9.48,.42,7.9,.58,entranceMarble);
- box(side*2.82,9.2,-9.53,.78,.42,.72,entranceEdge);
- box(side*2.82,1.2,-9.53,.78,.42,.72,entranceEdge);
- for(let y=1.8;y<8.8;y+=.7)box(side*2.82,y,-9.81,.5,.09,.08,entranceEdge);
-}
-// Raised stone window sills and shallow pediments on the principal facade.
-for(const x of [-14,-9.3,-4.65,0,4.65,9.3,14]){
-  for(const y of [7.2,15.3]){
-    box(x,y-2.18,-9.42,2.45,.22,.58,trim);
-    const hood=add(new THREE.ConeGeometry(1.35,.55,3),trim,x,y+2.28,-9.38);
-    hood.rotation.y=Math.PI/2;hood.scale.set(1,.55,.22);
-  }
-}
-// A pair of stone bay windows projects from the front corners of the main house.
-for(const x of [-13.5,13.5]){
-  box(x,6.1,-9.65,3.2,6.1,1.15,limestone);
-  for(const dx of [-1,0,1])windowFront(x+dx,6.3,-10.28,.82,3.6,dx===0);
-  box(x,9.3,-10.35,3.6,.28,1.4,trim);box(x,3.05,-10.35,3.6,.28,1.4,trim);
-}
-// Formal garden rooms: clipped parterres, rose beds and stone path markers.
-const rose=mat(0x87515a),paleRose=mat(0xb78b79),leafGreen=mat(0x536443);
-for(const side of [-1,1]){
-  for(const z of [15,34,53]){
-    const x=side*15.2;
-    box(x,.16,z,7.8,.24,5.2,shadow);
-    for(let row=0;row<3;row++)for(let col=0;col<7;col++){
-      const fx=x-3+col, fz=z-1.5+row*1.5;
-      const plant=sphere(fx,.45,fz,.42,leafGreen);plant.scale.set(1,.72,1);
-      if((row+col)%2===0)sphere(fx,.78,fz,.18,(row+col)%4===0?rose:paleRose);
-    }
-  }
-  for(const z of [4,24,44,64]){
-    const post=cyl(side*34,.85,z,.34,.42,1.7,trim,12);
-    sphere(side*34,1.85,z,.42,foliage2);
-  }
-}
-// THE NEGLECTED GARDENS — worn flagstone walks, broken edges and weeds reclaiming the estate.
-const estateWalkStone=mat(0x777568,.08,.94),estateWalkDark=mat(0x4c5147,.02,1),estateMoss=mat(0x46533d),estateWeed=mat(0x596747);
-for(const side of [-1,1]){
-  const walk=add(new THREE.PlaneGeometry(3.25,52),estateWalkDark,side*9.1,.035,35,false);walk.rotation.x=-Math.PI/2;
-  for(let i=0;i<21;i++){
-    const z=9+i*2.45+(rnd()-.5)*.32,x=side*(9.1+(rnd()-.5)*.28);
-    const slab=box(x,.095,z,2.95+(rnd()-.5)*.28,.16,2.12+(rnd()-.5)*.22,estateWalkStone);
-    slab.rotation.y=(rnd()-.5)*.045;
-    if(i%3===0){const crack=box(x+(rnd()-.5)*1.5,.181,z+(rnd()-.5)*.65,.035,.012,.72,estateWalkDark);crack.rotation.y=(rnd()-.5)*.55;}
-    if(i%2===0){const moss=sphere(x+side*1.35,.18,z,.34,estateMoss);moss.scale.set(1.8,.16,.8);}
-  }
-  for(let i=0;i<30;i++){
-    const z=8+rnd()*53,x=side*(11.1+rnd()*2.3),h=.18+rnd()*.36;
-    const weed=sphere(x,h*.55,z,.19,estateWeed);weed.scale.set(.48,1.8,.42);
-    if(i%4===0){const flower=sphere(x+side*.08,h+.06,z+.08,.095,(i%8===0)?rose:paleRose);flower.scale.set(1,.65,1);}
-  }
-}
-// Dense, untended rose thickets push into the old parterres without hiding the main route.
-for(const side of [-1,1]){
-  for(const z of [13,29,47,58]){
-    const cx=side*15.2;
-    for(let i=0;i<13;i++){
-      const a=i*2.399,rr=.45+rnd()*2.5,x=cx+Math.cos(a)*rr,fz=z+Math.sin(a)*1.65;
-      const bush=sphere(x,.48+rnd()*.22,fz,.42+rnd()*.25,i%3?leafGreen:estateMoss);bush.scale.set(1.25,.78,1.05);
-      if(i%2===0){const stem=limb(x,.55,fz,x+(rnd()-.5)*.5,1.05+rnd()*.45,fz+(rnd()-.5)*.5,.035);stem.material=estateWeed;}
-      if(i%3===0)sphere(x,.92,fz,.16,i%2?rose:paleRose);
-    }
-    for(let k=0;k<7;k++){
-      const thorn=limb(cx-3+k*.95,.18,z+(k%2?2.1:-2.1),cx-2.7+k*.95,.62,z+(k%2?2.35:-2.35),.045);thorn.material=bark;
-    }
-  }
-}
-// Old iron lanterns: warm, low pools of light along the garden walk.
-const estateLampIron=mat(0x252d29,.78,.42),estateLampGlass=new THREE.MeshStandardMaterial({color:0xffd49a,emissive:0x9a5b26,emissiveIntensity:1.25,roughness:.28});
-for(const side of [-1,1]){
-  for(const z of [57,17]){
-    const x=side*11.6;
-    cyl(x,1.55,z,.105,.14,3.1,estateLampIron,10);
-    cyl(x,.16,z,.34,.42,.32,estateLampIron,12);
-    box(x,3.12,z,.62,.12,.62,estateLampIron);
-    for(const dx of [-.23,.23])for(const dz of [-.23,.23])box(x+dx,3.48,z+dz,.045,.68,.045,estateLampIron);
-    const glass=add(new THREE.BoxGeometry(.39,.55,.39),estateLampGlass,x,3.46,z,false);
-    const cap=add(new THREE.ConeGeometry(.48,.34,4),estateLampIron,x,3.94,z);cap.rotation.y=Math.PI/4;
-    sphere(x,4.18,z,.09,estateLampIron);
-    point(x,3.45,z,0xffbd78,1.05,13);
-  }
-}
-// Two weather-worn mourning figures keep watch over the fountain approach.
-const statueStone=mat(0x77786e,.02,.96),statueShadow=mat(0x55594f,.02,1);
-for(const side of [-1,1]){
-  const x=side*13.15,z=39.5;
-  box(x,.45,z,1.9,.9,1.9,statueShadow);
-  box(x,1.02,z,1.55,.28,1.55,statueStone);
-  box(x,1.65,z,1.15,1.05,1.15,statueStone);
-  cyl(x,2.45,z,.48,.58,.72,statueStone,12);
-  const robe=sphere(x,3.45,z,.72,statueStone);robe.scale.set(.82,1.65,.72);
-  const hood=sphere(x,4.48,z-.05,.49,statueStone);hood.scale.set(.88,1.12,.82);
-  const face=sphere(x,4.43,z-.39,.29,statueShadow);face.scale.set(.72,1.05,.18);
-  const brow=box(x,4.61,z-.55,.38,.075,.055,statueStone);
-  for(const armSide of [-1,1]){
-    const shoulderX=x+armSide*.53;
-    limb(shoulderX,3.95,z,shoulderX+armSide*.25,3.05,z-.18,.19).material=statueStone;
-    sphere(shoulderX+armSide*.25,3.02,z-.18,.2,statueStone);
-  }
-  // One chipped shoulder and a broken stone hem make each figure visibly aged.
-  const chip=box(x+side*.58,2.85,z-.02,.28,.42,.3,statueShadow);chip.rotation.z=side*.24;
-  for(let k=0;k<4;k++){const stain=sphere(x+(rnd()-.5)*.9,2.7+rnd()*1.8,z-.55,.12,estateMoss);stain.scale.set(1.8,.4,.22);}
-  const plinthMark=box(x,1.18,z-.79,.62,.12,.035,statueShadow);
-}
-// ROSE PERGOLAS — a pair of sheltered garden walks beside the main approach.
-const pergolaIron=mat(0x303b32,.58,.38),pergolaStone=mat(0x827d6c),vineLeaf=mat(0x526844),vineBloom=mat(0x9a6268),pergolaPath=mat(0x666354,.98);
-for(const side of [-1,1]){
-  const cx=side*24;
-  const path=add(new THREE.PlaneGeometry(6.2,57),pergolaPath,cx,.045,36,false);path.rotation.x=-Math.PI/2;
-  for(const z of [17,35,53]){
-    for(const dx of [-2.75,2.75]){
-      box(cx+dx,2.05,z,.48,4.1,.48,pergolaStone);
-      box(cx+dx,4.18,z,.72,.22,.72,trim);
-      box(cx+dx,6.25,z,.22,.22,6.4,pergolaIron);
-      for(const dz of [-2.6,2.6])box(cx+dx,6.35,z+dz,.62,.18,.62,trim);
-    }
-    add(new THREE.TorusGeometry(2.75,.13,8,32,Math.PI),pergolaIron,cx,4.08,z);
-    for(let k=0;k<=10;k++){
-      const a=Math.PI*k/10,vx=cx+Math.cos(a)*2.78,vy=4.08+Math.sin(a)*2.78;
-      const leaf=sphere(vx,vy,z+Math.sin(k*1.7)*.18,.34,vineLeaf);leaf.scale.set(1.25,.72,.9);
-      if(k%2===0)sphere(vx,vy+.18,z+.16,.17,vineBloom);
-    }
-    for(const dx of [-2.75,2.75]){
-      sphere(cx+dx,4.55,z-2.45,.18,warm);
-      point(cx+dx,4.55,z-2.45,0xffc887,.38,5);
-    }
-  }
-  for(const dx of [-4.1,4.1])for(let z=13;z<=58;z+=3.2){
-    const hedge=sphere(cx+dx,.58,z,.72,foliage2);hedge.scale.set(1.45,.72,.82);
-  }
-}
-// More substantial old trees and low shrubs around the outer lawn.
-for(const [x,z] of [[-58,8],[58,15],[-61,48],[62,61],[-45,76],[45,82]]){
-  const h=12+rnd()*3;limb(x,0,z,x+.5,h,z,.82);
-  for(let k=0;k<5;k++){
-    const a=k*Math.PI*2/5,tx=x+Math.cos(a)*3.2,tz=z+Math.sin(a)*3.2;
-    limb(x,h*.58,z,tx,h+1,tz,.24);
-    const crown=sphere(tx,h+1.6,tz,3.4,k%2?foliage:foliage2);crown.scale.set(1,.82,1);
-  }
-}
-
-// ESTATE REDESIGN — a larger country-house silhouette.
-box(0,33.1,-22,10,5.4,10,limestone);
-for(const x of [-4.2,-2.1,0,2.1,4.2])for(const z of [-26,-18])box(x,33.2,z,.16,4.5,.18,trim);
-for(const z of [-27,-17])box(0,35.7,z,10.8,.38,.45,trim);
-for(const x of [-5.1,5.1])box(x,35.7,-22,.4,.38,10,trim);
-const lanternRoof=add(new THREE.ConeGeometry(7.8,4.8,4),roof,0,39,-22);lanternRoof.rotation.y=Math.PI/4;
-box(0,41.5,-22,2.8,.45,2.8,trim);sphere(0,42.4,-22,.72,brass);
-for(const side of [-1,1]){
- const cx=side*27.5,cz=-7.2;
- box(cx,8.2,cz,12.5,16.4,11,limestone);box(cx,16.6,cz,13,.45,11.5,trim);
- roofSlab(cx-3.2,21,cz,7,13,-.62,roof);roofSlab(cx+3.2,21,cz,7,13,.62,roof);
- box(cx,23.2,cz,3.2,3.8,3.4,limestone);
- const cap=add(new THREE.ConeGeometry(2.8,2.4,4),roof,cx,26.2,cz);cap.rotation.y=Math.PI/4;
- for(const dx of [-3.7,0,3.7]){windowFront(cx+dx,8.1,cz-5.62,1.9,4.2,dx===0);box(cx+dx,10.35,cz-5.88,2.35,.2,.48,trim)}
- for(const dx of [-2.8,2.8])column(cx+dx,cz-7.3,6,.36);
- box(cx,6.2,cz-7.3,7,.5,1.5,trim);
-}
-box(0,8.9,-11.5,17,.7,7,trim);roofSlab(0,10.2,-11.5,19,9,0,roof);
-for(const x of [-7.2,-3.6,3.6,7.2])column(x,-14.5,8,.42);
-box(0,12.7,-14.5,19,.55,1.2,trim);
-const avenue=add(new THREE.PlaneGeometry(17,64),gravel,0,.025,37,false);avenue.rotation.x=-Math.PI/2;
-for(const side of [-1,1]){
- for(const z of [7,20,33,46,58]){
-  const x=side*13.2;add(new THREE.CylinderGeometry(2.1,2.4,.3,20),trim,x,.13,z);
-  for(let k=0;k<9;k++){const a=k*Math.PI*2/9;const shrub=sphere(x+Math.cos(a)*1.25,.68,z+Math.sin(a)*1.25,.48,foliage2);shrub.scale.set(1,.8,1)}
-  sphere(x,.85,z,.42,rose);
- }
- box(side*54,.7,38,1.1,1.4,55,limestone);
- for(const z of [12,27,42,57,68]){box(side*54,2.1,z,1.8,4.2,1.8,limestone);box(side*54,4.3,z,2.2,.35,2.2,trim);sphere(side*54,5,z,.48,trim)}
-}
-for(const side of [-1,1]){
- const x=side*14.3;box(x,.9,2.6,2.1,1.8,3,limestone);
- const lion=sphere(x,2.05,2.2,.92,trim);lion.scale.set(1.2,.8,1.6);sphere(x,2.8,1.2,.4,trim);
- cyl(side*18,1.1,17,.85,1.1,2.2,trim,12);sphere(side*18,2.35,17,.85,foliage3);
-}
-for(let i=0;i<26;i++){const side=i%2?1:-1,x=side*(66+rnd()*26),z=-28+rnd()*125;const mound=sphere(x,-.9,z,9+rnd()*10,mat(i%3?0x344333:0x3c4937));mound.scale.set(1.8,.28,1.25)}
-
-// THE OLD SERVICE YARD — carriage house and gardener's cottage beyond the formal lawn.
-const outbuildingWall=mat(0x68695e),outbuildingRoof=mat(0x303a35),doorWood=mat(0x30251d),pathStone=mat(0x777366);
-function estateOutbuilding(cx,cz,w,d,label){
-  box(cx,3.3,cz,w,6.6,d,outbuildingWall);
-  roofSlab(cx-w*.25,6.85,cz,w*.58,d+1.5,-.42,outbuildingRoof);
-  roofSlab(cx+w*.25,6.85,cz,w*.58,d+1.5,.42,outbuildingRoof);
-  box(cx,2.15,cz-d/2-.2,2.5,4.3,.25,doorWood);
-  box(cx,4.45,cz-d/2-.36,3.1,.25,.35,trim);
-  for(const dx of [-w*.32,w*.32]){
-    box(cx+dx,3.1,cz-d/2-.22,1.35,2.2,.18,shadow);
-    box(cx+dx,3.1,cz-d/2-.34,1.08,1.9,.08,cold);
-    box(cx+dx,3.1,cz-d/2-.42,.08,2,.08,trim);
-  }
-  box(cx,6.45,cz-d/2-.18,w*.7,.28,.3,trim);
-  for(const dx of [-w*.36,w*.36])box(cx+dx,.5,cz-d/2-.5,.18,1,.18,trim);
-}
-estateOutbuilding(-59,-18,18,13);
-estateOutbuilding(59,-14,15,12);
-const servicePath=add(new THREE.PlaneGeometry(9,66),pathStone,-59,.055,25,false);servicePath.rotation.x=-Math.PI/2;
-const cottagePath=add(new THREE.PlaneGeometry(8,55),pathStone,59,.06,26,false);cottagePath.rotation.x=-Math.PI/2;
-for(const x of [-68,-50,50,68])for(const z of [-23,1,25]){
-  const shrub=sphere(x,.62,z,.85,foliage2);shrub.scale.set(1.3,.72,1);
-}
-// THE FAMILY BURIAL GARDEN — a secluded walled memorial plot.
-const graveWall=mat(0x66675e),graveShadow=mat(0x4a4a43);
-box(59,.75,70,26,1.5,.55,graveWall);box(59,.75,94,26,1.5,.55,graveWall);
-box(46,.75,82,.55,1.5,24,graveWall);box(72,.75,82,.55,1.5,24,graveWall);
-for(const x of [46,59,72])for(const z of [70,94]){
-  box(x,1.65,z,.95,.45,.95,trim);sphere(x,2.15,z,.48,trim);
-}
-for(let row=0;row<3;row++)for(let col=0;col<4;col++){
-  const x=50+col*6,z=75+row*7;
-  box(x,.34,z,2.6,.5,1.2,graveShadow);
-  box(x,1.05,z,1.15,1.9,.38,graveStone);
-  box(x,2.12,z,1.4,.22,.55,graveStone);
-  box(x,1.2,z-.23,.09,1.05,.08,trim);
-}
-const memorial=sphere(59,2.2,68.8,1.15,trim);memorial.scale.set(1.25,1.7,.55);
-const cemeteryWalk=add(new THREE.PlaneGeometry(5,26),pathStone,59,.07,57,false);cemeteryWalk.rotation.x=-Math.PI/2;
-// THE HEDGE MAZE — deliberately open corridors, not a solid hedge block.
-const mazeX=-61,mazeZ=47,hedgeMat=mat(0x354a35);
-const mazeSegments=[
-  [mazeX-11,mazeZ-10,22,.95],[mazeX-11,mazeZ+1,22,.95],
-  [mazeX+11,mazeZ-4,22,.95],[mazeX+11,mazeZ+10,22,.95],
-  [mazeX,mazeZ-10,1,20],[mazeX-5,mazeZ-2,12,1],
-  [mazeX+5,mazeZ+5,12,1],[mazeX-4,mazeZ+10,14,1],
-  [mazeX-5,mazeZ+5,1,10],[mazeX+5,mazeZ-5,1,10]
-];
-for(const [x,z,w,d] of mazeSegments){
-  const hedge=box(x,1.65,z,w,3.3,d,hedgeMat);
-  hedge.castShadow=true;
-}
-for(const [x,z] of [[mazeX-11,mazeZ-10],[mazeX+11,mazeZ-10],[mazeX-11,mazeZ+10],[mazeX+11,mazeZ+10]]){
-  sphere(x,3.55,z,.8,foliage3);
-}
-const mazeApproach=add(new THREE.PlaneGeometry(5,22),pathStone,mazeX,.055,28,false);mazeApproach.rotation.x=-Math.PI/2;
-// THE WEEPING THRESHOLD — a broken, overgrown passage framed by dead trees and fractured grave-stones.
-const deadStone=mat(0x55564f),deadEdge=mat(0x292e2a,.18,.86),deadBark=mat(0x252923),deadMetal=mat(0x39342c,.62,.72);
-for(const side of [-1,1]){
- const x=side*8.1;const plinth=box(x,.72,51,2.9,1.35,3.1,deadStone);plinth.rotation.y=side*.08;
- const monolith=box(x,4.05,51.1,1.75,6.6,1.95,deadStone);monolith.rotation.z=-side*.055;
- box(x-side*.16,6.95,51.1,1.55,.34,1.72,deadEdge).rotation.z=side*.18;
- box(x+side*.22,2.45,50.06,.16,2.3,.08,deadEdge);
- for(let k=0;k<3;k++){const slash=box(x+side*(.48-k*.31),3.1+k*1.12,50.08,.07,1.05,.08,deadEdge);slash.rotation.z=side*(.22+k*.12);}
- const trunkCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(x,.8,52.5),new THREE.Vector3(x-side*.45,2.8,52.1),new THREE.Vector3(x+side*.18,4.6,51.7),new THREE.Vector3(x-side*1.2,6.25,51.2),new THREE.Vector3(x-side*2.35,7.05,50.8)]);
- add(new THREE.TubeGeometry(trunkCurve,18,.34,7,false),deadBark,0,0,0);
- const branches=[
- [[x+side*.08,4.4,51.8],[x+side*1.25,5.2,51.6],[x+side*2.05,5.35,50.8],[x+side*2.8,6.2,50.6]],
- [[x-side*.48,5.3,51.5],[x-side*1.35,5.95,51.1],[x-side*1.65,6.75,50.6]],
- [[x-side*.85,6.0,51.3],[x-side*1.05,7.15,50.9],[x-side*1.55,7.75,50.7]]
- ];
- for(const pts of branches){const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));add(new THREE.TubeGeometry(curve,12,.12,6,false),deadBark,0,0,0);}
- for(let j=0;j<3;j++){add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(x,.2,52.4+j*.25),new THREE.Vector3(x+side*(1.2+j*.3),.18,52.1+j*.5),new THREE.Vector3(x+side*(2.1+j*.35),.12,51.7+j*.7)]),10,.075,5,false),deadBark,0,0,0);}
-}
-add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,6.25,50.8),new THREE.Vector3(.12,5.8,50.8),new THREE.Vector3(-.08,5.35,50.8)]),10,.045,6,false),deadMetal,0,0,0);
-const thresholdBell=add(new THREE.ConeGeometry(.48,.8,9),deadMetal,0,4.95,50.8);thresholdBell.rotation.x=Math.PI;
-// THE IRON WIDOW GATE — a half-open wrought-iron barrier beneath the dead trees.
-const widowIron=mat(0x171b19,.78,.48),widowRust=mat(0x594536,.55,.82),widowStone=mat(0x45483f,.12,.9);
-for(const side of [-1,1]){
- const leaf=new THREE.Group();leaf.position.set(side*3.55,0,48.65);leaf.rotation.y=side*.16;
- const rail=(y,h,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(5.9,h,d),widowIron);m.position.set(0,y,0);m.castShadow=true;leaf.add(m)};
- rail(.55,.22,.28);rail(4.35,.25,.3);rail(2.45,.14,.22);
- for(let j=0;j<13;j++){
-  const x=-2.72+j*.453;
-  const bar=new THREE.Mesh(new THREE.BoxGeometry(.105,3.95,.12),widowIron);bar.position.set(x,2.48,0);bar.castShadow=true;leaf.add(bar);
-  const tip=new THREE.Mesh(new THREE.ConeGeometry(.115,.48,5),widowRust);tip.position.set(x,4.63,0);tip.castShadow=true;leaf.add(tip);
-  if(j%3===0){const collar=new THREE.Mesh(new THREE.BoxGeometry(.2,.16,.18),widowRust);collar.position.set(x,1.55,0);leaf.add(collar)}
- }
- const medallion=new THREE.Mesh(new THREE.TorusGeometry(.48,.075,7,20),widowRust);medallion.position.set(0,3.35,.04);leaf.add(medallion);
- const hingeX=-side*2.82;
- for(const y of [1.05,2.35,3.75]){const hinge=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.62,8),widowRust);hinge.position.set(hingeX,y,.02);leaf.add(hinge)}
- scene.add(leaf);
-}
-for(const side of [-1,1]){
- const post=box(side*7.15,2.35,48.65,.42,4.8,.5,widowStone);post.castShadow=true;
- box(side*7.15,4.82,48.65,.8,.34,.85,deadEdge);
-}
-
-cyl(0,5.38,50.8,.11,.11,.18,deadMetal,8);point(0,4.9,50.8,0x9aa88b,.85,12);
-for(const side of [-1,1])for(let j=0;j<4;j++){const marker=box(side*(11.4+j*.35),.42,43+j*5.2,1.1,.78,.8,deadStone);marker.rotation.y=side*.22;}
-// THE FORGOTTEN CHAPEL — a small stone chapel tucked into the eastern garden.
-const chapelX=76,chapelZ=2;
-box(chapelX,3.45,chapelZ,16,6.9,25,chapelStone);
-for(const side of [-1,1]){
-  roofSlab(chapelX+side*4.15,7.45,chapelZ,10.4,27,side*.62,chapelRoof);
-  for(const z of [-7,-1,5,11]){
-    box(chapelX+side*8.25,3.4,chapelZ+z,.85,7.2,.9,chapelTrim);
-    box(chapelX+side*8.25,7.1,chapelZ+z,1.1,.35,1.15,chapelStone);
-    box(chapelX+side*8.12,3.6,chapelZ+z,1.1,3.1,.18,chapelGlass);
-    box(chapelX+side*8.02,3.6,chapelZ+z,.12,3.3,.12,chapelTrim);
-  }
-}
-function chapelGable(z){
-  const shape=new THREE.Shape();shape.moveTo(-8,0);shape.lineTo(8,0);shape.lineTo(0,5.6);shape.closePath();
-  const geo=new THREE.ExtrudeGeometry(shape,{depth:.55,bevelEnabled:false});
-  const face=add(geo,chapelStone,chapelX,6.85,z,false);face.rotation.x=Math.PI/2;
-}
-chapelGable(chapelZ-12.55);chapelGable(chapelZ+12.55);
-box(chapelX,2.55,chapelZ-12.8,3.2,5.1,.5,doorWood);
-box(chapelX,5.25,chapelZ-13.12,3.7,.35,.25,chapelTrim);
-for(const dx of [-5.2,5.2]){
-  const glass=add(new THREE.TorusGeometry(1.45,.18,8,28),chapelTrim,chapelX+dx,4.55,chapelZ-12.9);
-  sphere(chapelX+dx,4.55,chapelZ-12.72,1.05,chapelGlass).scale.set(1,1.35,.16);
-  box(chapelX+dx,4.55,chapelZ-13.02,.12,2.5,.12,chapelTrim);
-}
-const chapelRose=sphere(chapelX,8.55,chapelZ-12.95,1.25,chapelGlass);chapelRose.scale.set(1.1,1.1,.16);
-box(chapelX,8.55,chapelZ-13.16,.12,2,.1,chapelTrim);box(chapelX,8.55,chapelZ-13.16,1.8,.12,.1,chapelTrim);
-// Bell tower and weathered stone cross.
-box(chapelX,10.1,chapelZ-7,4.2,5.6,4.2,chapelStone);
-for(const dx of [-1.35,1.35])box(chapelX+dx,10.15,chapelZ-9.15,.24,2.7,.25,chapelTrim);
-box(chapelX,10.2,chapelZ-9.2,.16,2.5,.16,chapelTrim);
-roofSlab(chapelX,13.05,chapelZ-7,5.6,5.6,0,chapelRoof);
-const chapelSpire=add(new THREE.ConeGeometry(2.6,5.2,4),chapelRoof,chapelX,16.1,chapelZ-7);chapelSpire.rotation.y=Math.PI/4;
-box(chapelX,19,chapelZ-7,.18,2.8,.18,chapelTrim);box(chapelX,19.25,chapelZ-7,1.35,.16,.16,chapelTrim);
-for(const side of [-1,1])for(const z of [-9,13]){
-  const buttress=box(chapelX+side*9,3.7,chapelZ+z,1.35,7.5,1.6,chapelTrim);
-  buttress.rotation.z=side*.08;
-}
-const chapelWalk=add(new THREE.PlaneGeometry(6,62),pathStone,chapelX,.065,26,false);chapelWalk.rotation.x=-Math.PI/2;
-for(const z of [-5,9,23,37,51]){
-  for(const side of [-1,1]){
-    const lx=chapelX+side*5.3;
-    box(lx,1.4,z,.28,2.8,.28,iron);
-    sphere(lx,2.95,z,.35,warm);
-    point(lx,3,z,0xffbd78,1.3,12);
-  }
-}
-// Warm lamps illuminate the approach.
-for(const [x,z] of [[-12,8],[12,8],[-24,34],[24,34],[-40,4],[40,4],[-12,57],[12,57]]){box(x,1.5,z,.35,3,.35,iron);sphere(x,3.2,z,.28,warm);point(x,3.3,z,0xffb76c,2.0,17)}
-
-
-
-const flashlight=new THREE.SpotLight(0xe8f2df,0,46,Math.PI/7,.55,1),target=new THREE.Object3D();target.position.set(0,0,-1);camera.add(flashlight,target);flashlight.target=target;
-const beam=add(new THREE.ConeGeometry(2.2,23,18,1,true),new THREE.MeshBasicMaterial({color:0xe4f0d8,transparent:true,opacity:.07,depthWrite:false,side:THREE.DoubleSide}),0,0,0,false);beam.rotation.x=-Math.PI/2;beam.position.set(0,-.1,-11.5);beam.visible=false;camera.add(beam);
-let lightOn=false;function toggleLight(){lightOn=!lightOn;flashlight.intensity=lightOn?155*flashlightPower:0;beam.visible=lightOn;document.getElementById('light').classList.toggle('active',lightOn)}
-let px=0,pz=83,yaw=0,pitch=0,joyX=0,joyY=0,run=false,started=false,paused=false,settingsReturnToPause=false,drag=false,lastX=0,lastY=0,lookSensitivity=.004,invertLook=false,showHints=true,walkSpeed=3.8,runSpeed=7,verticalSensitivity=.75,showCoordinates=false,cameraBob=false,reduceMotion=false,sprintToggle=false,locationLabel=true,flashlightPower=1,bobTime=0,joystickDeadzone=.12,frameLimit=60,lastFrame=0,showPerformance=false,fpsFrames=0,fpsStart=0;
-function stairElevation(z){
- if(z>3.58||z< -8.35)return 0;
- return THREE.MathUtils.clamp(.43+(3.58-z)*.216,0,2.32);
-}
-function blocked(x,z){if(x< -92||x>92||z< -105||z>112)return true;
-const playerRadius=.48;
-const onEntranceApproach=Math.abs(x)<6.75&&z>=-8.4&&z<=3.8;
-const inside=(x>=-17.2-playerRadius&&x<=17.2+playerRadius&&z>=-36-playerRadius&&z<=-8.7+playerRadius)||(x>=-40-playerRadius&&x<=-16.2+playerRadius&&z>=-35.5-playerRadius&&z<=-7.2+playerRadius)||(x>=16.2-playerRadius&&x<=40+playerRadius&&z>=-35.5-playerRadius&&z<=-7.2+playerRadius)||(x>=37.5-playerRadius&&x<=51+playerRadius&&z>=-34-playerRadius&&z<=-10+playerRadius)||(x>=-14-playerRadius&&x<=14+playerRadius&&z>=-7.2-playerRadius&&z<=-5.2+playerRadius)||(x>=-13-playerRadius&&x<=13+playerRadius&&z>=-56-playerRadius&&z<=-44+playerRadius);if(inside&&!onEntranceApproach)return true;
-if(Math.abs(x)<3.35+playerRadius&&z>=-6.85-playerRadius&&z<=-4.95+playerRadius)return true;
-for(const cx of [-6.2,-4.4,4.4,6.2])if(Math.hypot(x-cx,z+5.9)<.95)return true;
-// Estate landmarks, statues, benches, pavilions, cemetery markers and the gate posts.
-const solidCircles=[[0,28,4.1],[55,-3,6.3],[-13.15,39.5,1.45],[13.15,39.5,1.45],[-48,26,3.8],[48,42,3.8],[-20,5,1.25],[20,5,1.25],[-47,10,1.2],[47,10,1.2],[-7.15,48.65,1.35],[7.15,48.65,1.35],[1,-84,4.2],[-12,-91,2.4],[59,68.8,1.8]];
-for(const [cx,cz,r] of solidCircles)if(Math.hypot(x-cx,z-cz)<r+playerRadius)return true;
-for(const [tx,tz] of treeTrunks){if(Math.hypot(x-tx,z-tz)<1.55+playerRadius)return true}
-if(Math.abs(x-chapelX)<9.4+playerRadius&&Math.abs(z-chapelZ)<13.6+playerRadius)return true;
-if(Math.abs(x-1)<4.0+playerRadius&&Math.abs(z+84)<3.7+playerRadius)return true;
-if(((Math.abs(x-8.1)<1.1+playerRadius||Math.abs(x+8.1)<1.1+playerRadius)&&Math.abs(z-51)<4.1+playerRadius))return true;
-if((Math.abs(x+59)<10.2+playerRadius&&Math.abs(z+18)<7.8+playerRadius)||(Math.abs(x-59)<8.7+playerRadius&&Math.abs(z+14)<7.2+playerRadius))return true;
-if((x>45&&x<73&&z>69&&z<95)&&(x<46.8||x>71.2||z<71.5||z>92.5))return true;
-for(const [hx,hz,hw,hd] of mazeSegments){if(Math.abs(x-hx)<hw/2+playerRadius&&Math.abs(z-hz)<hd/2+playerRadius)return true}
-for(const side of [-1,1]){if(Math.abs(x-side*24)<1.3+playerRadius&&z> -10&&z<57)return true;if(Math.abs(x-side*78)<.8+playerRadius&&z> -12&&z<92)return true}
-return false}
+const loading=document.getElementById('loading');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87918a);scene.fog=new THREE.FogExp2(0x89918a,.0031);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,440);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.insertBefore(renderer.domElement,document.getElementById('hud'));
+scene.add(new THREE.HemisphereLight(0xcbd7d7,0x30382d,2.0));
+const moon=new THREE.DirectionalLight(0xc7d3d0,2.1);moon.position.set(-35,65,30);scene.add(moon);
+const warm=new THREE.PointLight(0xffbd72,22,34);warm.position.set(0,7,-7);scene.add(warm);
+function mat(color,rough=.88,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
+const stone=mat(0x77766c),stoneLight=mat(0xaaa28e),stoneDark=mat(0x4a4b43),roof=mat(0x303936),roofEdge=mat(0x202a28),wood=mat(0x30231b),woodLight=mat(0x60452d),iron=mat(0x252c29,.56,.72),rust=mat(0x594435,.7,.65),glass=new THREE.MeshStandardMaterial({color:0x526d72,roughness:.24,metalness:.22,transparent:true,opacity:.48}),grass=mat(0x344332),pathMat=mat(0x777467),gold=mat(0xa58a55,.42,.68),leaf=mat(0x293a2b),leaf2=mat(0x3e4a35),water=new THREE.MeshStandardMaterial({color:0x405c5b,roughness:.16,metalness:.32,transparent:true,opacity:.83});
+const boxGeo=new THREE.BoxGeometry(1,1,1);
+function box(x,y,z,w,h,d,m,rot=0){const o=new THREE.Mesh(boxGeo,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.y=rot;scene.add(o);return o}
+function cyl(x,y,z,r1,r2,h,m,n=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),m);o.position.set(x,y,z);scene.add(o);return o}
+function sphere(x,y,z,r,m){const o=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),m);o.position.set(x,y,z);scene.add(o);return o}
+function roofSlab(x,y,z,w,h,d,rot=0){return box(x,y,z,w,h,d,roof,rot)}
+// Estate grounds: one continuous, fixed world surface.
+box(0,-.34,0,220,.55,260,grass);
+for(let i=0;i<18;i++){const x=(i%2?1:-1)*(10+(i%4)*3),z=88-i*7;box(x,-.045,z,2.4,.09,3.1,pathMat,(i%3-.8)*.12)}
+box(0,-.02,36,8,.12,110,pathMat);
+for(let i=0;i<28;i++){const x=(i%2?1:-1)*(5.5+(i%3)*1.1),z=72-i*3.8;box(x,.015,z,1.3,.1,2.3,i%3?stoneDark:stoneLight,(i%4-.8)*.08)}
+// Outer boundary and the unmistakable open iron gate.
+for(const x of [-8,8]){box(x,3.1,79,1.15,6.2,1.25,stoneLight);box(x,6.35,79,1.55,.45,1.6,stoneDark);cyl(x,6.8,79,.35,.05,.65,stoneLight);box(x,1.7,79,.25,3.4,.28,iron)}
+for(const side of [-1,1]){const x=side*5.3;for(let i=0;i<13;i++){const xx=x+side*(i*.12);box(xx,2.25,79, .105,4.2,.14,iron,side*.12);cyl(xx,4.45,79,.09,.015,.3,gold,6)}box(side*5.15,3.7,79,3.5,.18,.22,iron,side*.12);box(side*5.15,.65,79,3.5,.2,.22,iron,side*.12);for(let i=0;i<3;i++)cyl(side*5.15,1.4+i*.65,79,.11,.11,.1,rust,10)}
+// Main house, broad wings and layered roofline.
+box(0,7.2,-27,35,14.4,27,stone);box(0,14.7,-27,36,.7,28,stoneLight);
+for(const x of [-17.4,17.4]){for(const z of [-38.8,-15.2])box(x,7.3,z,1.2,14.6,1.2,stoneLight);box(x,14.8,-27,1.55,.65,27,stoneDark)}
+// Side wings project toward the front but remain part of one building mass.
+for(const side of [-1,1]){box(side*24,4.6,-24,14,9.2,22,stone);box(side*24,9.4,-24,14.5,.55,22.5,stoneLight);box(side*24,9.9,-24,14.2,.55,22,roofEdge);roofSlab(side*24,12.2,-24,15,5,23,side*.06);}
+// Main mansard silhouette and slate roof tiers.
+roofSlab(0,16.4,-27,38,4.4,29,0);roofSlab(0,18.4,-27,31,2.1,25,0);box(0,19.5,-27,24,.7,18,roofEdge);
+for(const x of [-12,-6,0,6,12]){box(x,20.4,-27,2.8,2.8,2.8,stoneDark);roofSlab(x,22,-27,3.3,.6,3.3)}
+for(const x of [-15,15]){box(x,20,-27,2.1,4,2.1,stoneDark);roofSlab(x,22.1,-27,2.8,.5,2.8)}
+// Stone courses and tall mullioned windows.
+for(let y=2.2;y<14;y+=3.1)box(0,y,-13.35,34.5,.17,.22,stoneLight);
+for(const side of [-1,1])for(const x of [4.5,10.5,15])for(const y of [4.2,9.1]){box(side*x,y,-13.43,2.35,3.3,.16,stoneDark);box(side*x,y,-13.53,1.72,2.65,.09,glass);box(side*x,y,-13.6,.12,2.65,.07,stoneLight);box(side*x,y, -13.6,1.72,.12,.07,stoneLight);box(side*x,y,-13.61,.09,2.65,.06,stoneLight)}
+// Grand portico, carved columns, pediment and double front door.
+box(0,9.2,-10.8,12,1.2,5,stoneLight);box(0,12.7,-12.6,13,1.0,2.5,stone);box(0,14,-12.6,11,.35,2.2,stoneLight);
+for(const x of [-5.2,-2.7,2.7,5.2]){cyl(x,6.4,-9.2,.58,.72,11.5,stoneLight,16);cyl(x,12.25,-9.2,.9,.9,.55,stoneDark,16);cyl(x,.75,-9.2,.9,.9,.55,stoneDark,16)}
+box(0,14.9,-9.2,12,.65,2.3,stoneLight);roofSlab(0,16.1,-9.2,13,2.2,3.1);
+box(0,4.2,-13.72,3.7,6.2,.55,wood);for(const x of [-.83,.83]){box(x,4.2,-14.04,1.42,5.5,.12,woodLight);for(const y of [2.6,4.1,5.6])box(x,y,-14.12,1.18,1.12,.1,wood);cyl(x*1.55,4,-14.2,.12,.12,.15,gold,10)}
+box(0,7.4,-14.05,4.2,.4,.2,stoneLight);box(0,7.9,-14.05,2.8,.22,.2,gold);
+// Staircase: visible individual treads over a walkable rising approach.
+for(let i=0;i<12;i++){const z=-4.1-i*.73,y=.13+i*.205;box(0,y,z,10.8,.32,.95,i%2?stoneLight:stone);box(0,y+.16,z-.39,11,.07,.12,stoneLight)}
+box(0,2.55,-13.2,12,.35,3.1,stoneLight);
+// Roof details, chimneys, aged lanterns.
+for(const x of [-11,11]){box(x,22,-29,1.8,5,2,stoneDark);box(x,24.7,-29,2.3,.35,2.4,stoneLight)}
+for(const x of [-7,7]){box(x,3.2,-5.4,.38,5,.38,iron);sphere(x,5.9,-5.4,.28,gold);const lamp=new THREE.PointLight(0xffb56b,8,13);lamp.position.set(x,4.7,-5.4);scene.add(lamp)}
+// Conservatory on the right garden wing.
+box(31,3.3,-19,10,6.6,15,iron);for(const x of [26,31,36])box(x,3.4,-19,.22,6.5,.3,stoneLight);for(const z of [-26,-19,-12])box(31,3.4,z,10,6.5,.18,stoneLight);box(31,6.8,-19,11,.35,16,stoneDark);roofSlab(31,8,-19,11,2,16);
+// Formal garden, fountain, statues and benches.
+cyl(0,.15,30,5.2,5.2,.3,stoneDark,32);cyl(0,.38,30,4.7,4.4,.35,stoneLight,32);cyl(0,.62,30,3.8,3.8,.18,water,32);cyl(0,1.1,30,.8,1.05,1.1,stoneLight,16);cyl(0,1.85,30,1.25,.45,.55,stoneLight,16);cyl(0,2.3,30,.42,.18,.55,stoneDark,12);
+for(const a of [0,Math.PI/2,Math.PI,Math.PI*1.5]){const x=Math.cos(a)*3.5,z=30+Math.sin(a)*3.5;box(x,.85,z,.35,.35,.35,gold,a)}
+for(const side of [-1,1]){const x=side*13;box(x,1.6,17,1.3,3.2,1.3,stoneLight);sphere(x,3.6,17,.75,stoneDark);box(x,1.2,37,4,.4,1.1,woodLight);box(x,1.7,37,4,.25,.25,wood)}
+// Garden beds and fixed lanterns.
+for(const side of [-1,1])for(let i=0;i<6;i++){const x=side*(10+i%2*3),z=8+i*7;cyl(x,.25,z,1.8,1.8,.45,stoneDark,12);for(let j=0;j<5;j++)sphere(x+(Math.random()-.5)*2,.8+Math.random()*.5,z+(Math.random()-.5)*2,.35,j%2?leaf:leaf2);box(side*8,2.2,z, .16,4.4,.16,iron);sphere(side*8,4.5,z,.3,gold)}
+// Trees with substantial trunks and fixed collision footprints.
+const treeSites=[];for(let i=0;i<30;i++){const side=i%2?1:-1,x=side*(19+(i%5)*4.1),z=70-i*4.5;treeSites.push([x,z]);cyl(x,4.2,z,.62,.9,8.4,mat(0x49392b),9);for(let j=0;j<5;j++){const a=j*2.4,rr=1.3+(j%3)*.8;sphere(x+Math.cos(a)*rr,8.2+(j%3)*1.1,z+Math.sin(a)*rr,2.5+(j%2)*.5,j%2?leaf:leaf2)}}
+// Ground fog is a set of fixed world-space wisps. It is never attached to or repositioned with the camera.
+const fogCanvas=document.createElement('canvas');fogCanvas.width=fogCanvas.height=128;const ctx=fogCanvas.getContext('2d'),grad=ctx.createRadialGradient(64,64,4,64,64,62);grad.addColorStop(0,'rgba(220,230,225,.38)');grad.addColorStop(.5,'rgba(200,215,210,.17)');grad.addColorStop(1,'rgba(190,205,200,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);const fogTex=new THREE.CanvasTexture(fogCanvas);const fogMat=new THREE.MeshBasicMaterial({map:fogTex,transparent:true,opacity:.72,depthWrite:false,side:THREE.DoubleSide});for(let i=0;i<22;i++){const f=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fogMat);f.rotation.x=-Math.PI/2;f.position.set(Math.sin(i*17.1)*29,.16+(i%3)*.025,4+Math.cos(i*9.2)*58);f.scale.set(12+(i%4)*3,7+(i%3)*2,1);scene.add(f)}
+// World-space collision volumes: solid rectangles and circles, tested for every movement step.
+const rects=[[-18,18,-40,-13.2],[-31,-17,-35,-13], [17,38,-35,-13],[-5.9,-5.1,-12,-6],[5.1,5.9,-12,-6],[25.2,36.8,-27,-11]];
+const circles=[[0,30,5.1],[-13,17,1.1],[13,17,1.1],[-13,37,2.1],[13,37,2.1]];
+for(const [x,z] of treeSites)circles.push([x,z,1.15]);
+for(const x of [-8,8])circles.push([x,79,1.0]);
+for(const side of [-1,1])for(let i=0;i<6;i++)circles.push([side*(10+i%2*3),8+i*7,1.8]);
+function blocked(x,z){const r=.48;if(x< -105||x>105||z< -125||z>112)return true;for(const [x1,x2,z1,z2] of rects)if(x>x1-r&&x<x2+r&&z>z1-r&&z<z2+r)return true;for(const [cx,cz,cr] of circles)if(Math.hypot(x-cx,z-cz)<cr+r)return true;return false}
+function stairHeight(z){if(z< -13.4||z> -3.8)return 0;return THREE.MathUtils.clamp((-3.8-z)/9.6*2.45,0,2.45)}
+// Player and controls.
+let px=0,pz=96,yaw=0,pitch=0,joyX=0,joyY=0,run=false,started=false,paused=false,drag=false,lastX=0,lastY=0,lightOn=false;
+camera.position.set(px,1.72,pz);camera.rotation.order='YXZ';
+const flashlight=new THREE.SpotLight(0xffe8c3,0,45,Math.PI/6,.35,1.1);camera.add(flashlight);flashlight.position.set(0,0,0);flashlight.target.position.set(0,0,-1);camera.add(flashlight.target);scene.add(camera);
 function move(dx,dz){const nx=px+dx,nz=pz+dz;if(!blocked(nx,pz))px=nx;if(!blocked(px,nz))pz=nz}
-const keys={};addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='escape'||k==='p'){if(started){e.preventDefault();togglePause()}return}if(k==='e'&&started&&!paused){e.preventDefault();examineNearby();return}if(k==='f'&&started&&!paused){toggleLight();return}if(!paused)keys[k]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 const stick=document.getElementById('stick'),nub=document.getElementById('nub');let pointer=null;
-stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);stickMove(e)});stick.addEventListener('pointermove',e=>{if(pointer===e.pointerId)stickMove(e)});
-function stickMove(e){const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=r.width*.34,dist=Math.hypot(dx,dy),k=Math.min(1,max/Math.max(1,dist));joyX=dist<max*joystickDeadzone?0:dx*k/max;joyY=dist<max*joystickDeadzone?0:-dy*k/max;nub.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}
-function stickEnd(e){if(e.pointerId!==pointer)return;pointer=null;joyX=joyY=0;nub.style.transform=''}['pointerup','pointercancel','lostpointercapture'].forEach(v=>stick.addEventListener(v,stickEnd));
-renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-lastX)*lookSensitivity;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-lastY)*lookSensitivity*verticalSensitivity*(invertLook?-1:1),-.8,.65);lastX=e.clientX;lastY=e.clientY});renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointercancel',()=>drag=false);
-document.getElementById('run').addEventListener('pointerdown',()=>{if(sprintToggle){run=!run;document.getElementById('run').classList.toggle('active',run)}else run=true});['pointerup','pointercancel','pointerleave'].forEach(v=>document.getElementById('run').addEventListener(v,()=>{if(!sprintToggle)run=false}));
-document.getElementById('light').addEventListener('click',toggleLight);
-// Audio and atmospheric effects intentionally disabled for this clean baseline build.
-const intro=document.getElementById('intro'),hud=document.getElementById('hud');
-function showMenuView(id){document.querySelectorAll('.menu-view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active')}
-function beginChapter(){started=true;paused=false;intro.style.display='none';pauseOverlay.style.display='none';inspectOverlay.style.display='none';hud.style.display='flex';startWeatherAudio();document.getElementById('hint').textContent='Explore the estate. Approach a landmark and tap EXAMINE. Press E to examine or P to pause.'}
-
-const pauseOverlay=document.getElementById('pauseOverlay'),inspectOverlay=document.getElementById('inspectOverlay'),interactButton=document.getElementById('interactButton');
-const examinePoints=[
-{name:'THE FOUNTAIN',x:0,z:28,radius:5,text:'A stone fountain stands at the heart of the formal gardens. The water is still. A carved crest on its rim has been worn almost smooth by years of weather.'},
-{name:'THE FRONT ENTRANCE',x:0,z:-4.2,radius:4.8,text:'The manor doors rise above the broad entrance steps. Dark wood, aged brass and deep scratches frame a doorway that seems to swallow the light. The doors are not open yet.'},
-{name:'THE CONSERVATORY',x:53,z:-20,radius:5.5,text:'The glass conservatory sits against the manor wing. Several panes are clouded with age, and the garden beyond the glass is difficult to make out.'},
-{name:'THE GARDEN STATUE',x:61,z:-3,radius:5.5,text:'A weathered stone figure watches the garden path. Its face is softened by moss, but its gaze seems fixed on the manor entrance.'},
-{name:'THE WEEPING THRESHOLD',x:0,z:51,radius:5,text:'Two dead trees twist above fractured grave-stones. An iron bell hangs over the path. There is no gate here, yet the air feels as though something is deciding whether to let you pass.'}
-];
-function nearestExamine(){let best=null,bestDistance=Infinity;for(const p of examinePoints){const d=Math.hypot(px-p.x,pz-p.z);if(d<p.radius&&d<bestDistance){best=p;bestDistance=d}}return best}
-function examineNearby(){const p=nearestExamine();if(!p)return;document.getElementById('inspectTitle').textContent=p.name;document.getElementById('inspectText').textContent=p.text;inspectOverlay.style.display='grid';joyX=joyY=0;run=false}
-function togglePause(force){if(!started)return;paused=typeof force==='boolean'?force:!paused;pauseOverlay.style.display=paused?'grid':'none';if(paused){inspectOverlay.style.display='none';joyX=joyY=0;run=false;keys.w=keys.a=keys.s=keys.d=false;document.getElementById('run').classList.remove('active')}else inspectOverlay.style.display='none'}
-document.getElementById('pauseButton').addEventListener('click',()=>togglePause());
-document.getElementById('resumeGame').addEventListener('click',()=>togglePause(false));
-document.getElementById('pauseSettings').addEventListener('click',()=>{settingsReturnToPause=true;pauseOverlay.style.display='none';intro.style.display='grid';showMenuView('settingsView')});
-document.getElementById('restartChapter').addEventListener('click',()=>{px=0;pz=83;yaw=0;pitch=0;joyX=joyY=0;run=false;lightOn=false;flashlight.intensity=0;beam.visible=false;document.getElementById('light').classList.remove('active');togglePause(false);document.getElementById('hint').textContent='Chapter restarted. Explore the estate and examine nearby landmarks.'});
-document.getElementById('returnMainMenu').addEventListener('click',()=>{started=false;paused=false;pauseOverlay.style.display='none';inspectOverlay.style.display='none';hud.style.display='none';intro.style.display='grid';showMenuView('mainView');px=0;pz=83;yaw=0;pitch=0;joyX=joyY=0;run=false});
-document.getElementById('closeInspect').addEventListener('click',()=>{inspectOverlay.style.display='none'});
-interactButton.addEventListener('click',examineNearby);
-document.getElementById('playGame').addEventListener('click',beginChapter);
-document.getElementById('startChapter').addEventListener('click',beginChapter);
-document.getElementById('openChapters').addEventListener('click',()=>showMenuView('chaptersView'));
-document.getElementById('openSettings').addEventListener('click',()=>showMenuView('settingsView'));
-document.getElementById('openCredits').addEventListener('click',()=>showMenuView('creditsView'));
-document.getElementById('backChapters').addEventListener('click',()=>showMenuView('mainView'));
-document.getElementById('backSettings').addEventListener('click',()=>{if(settingsReturnToPause){settingsReturnToPause=false;intro.style.display='none';pauseOverlay.style.display='grid';paused=true}else showMenuView('mainView')});
-document.getElementById('backCredits').addEventListener('click',()=>showMenuView('mainView'));
-const sensitivityInput=document.getElementById('menuSensitivity'),fovInput=document.getElementById('cameraFov'),qualityInput=document.getElementById('graphicsQuality'),shadowInput=document.getElementById('shadowToggle'),brightnessInput=document.getElementById('brightnessControl'),hintsInput=document.getElementById('hintsToggle');
-sensitivityInput.addEventListener('input',e=>{lookSensitivity=Number(e.target.value);document.getElementById('sensitivityValue').textContent=lookSensitivity.toFixed(4)});
-fovInput.addEventListener('input',e=>{camera.fov=Number(e.target.value);camera.updateProjectionMatrix();document.getElementById('fovValue').textContent=e.target.value+'°'});
-document.getElementById('invertLook').addEventListener('change',e=>{invertLook=e.target.checked});
-qualityInput.addEventListener('change',e=>{const q=e.target.value;renderer.setPixelRatio(Math.min(devicePixelRatio,q==='low'?.8:q==='high'?1.7:1.2));renderer.shadowMap.enabled=shadowInput.checked});
-shadowInput.addEventListener('change',e=>{renderer.shadowMap.enabled=e.target.checked});
-brightnessInput.addEventListener('input',e=>{renderer.toneMappingExposure=1.18*Number(e.target.value)/100;document.getElementById('brightnessValue').textContent=e.target.value+'%'});
-hintsInput.addEventListener('change',e=>{showHints=e.target.checked;document.getElementById('hint').style.display=showHints?'block':'none'});
-const viewDistanceInput=document.getElementById('viewDistance'),walkSpeedInput=document.getElementById('walkSpeed'),runSpeedInput=document.getElementById('runSpeed'),joystickSizeInput=document.getElementById('joystickSize'),rightHandedInput=document.getElementById('rightHanded'),uiScaleInput=document.getElementById('uiScale'),highContrastInput=document.getElementById('highContrast'),coordinatesInput=document.getElementById('showCoordinates');
-viewDistanceInput.addEventListener('input',e=>{camera.far=Number(e.target.value);camera.updateProjectionMatrix();document.getElementById('viewDistanceValue').textContent=e.target.value+' m'});
-walkSpeedInput.addEventListener('input',e=>{walkSpeed=Number(e.target.value);document.getElementById('walkSpeedValue').textContent=walkSpeed.toFixed(1)});
-runSpeedInput.addEventListener('input',e=>{runSpeed=Number(e.target.value);document.getElementById('runSpeedValue').textContent=runSpeed.toFixed(1)});
-joystickSizeInput.addEventListener('input',e=>{const n=Number(e.target.value);stick.style.width=n*.92+'px';stick.style.height=n*.92+'px';nub.style.left=(n*.92-38)/2+'px';nub.style.top=(n*.92-38)/2+'px';document.getElementById('joystickSizeValue').textContent=n+'%'});
-rightHandedInput.addEventListener('change',e=>{document.querySelector('.bottom').style.flexDirection=e.target.checked?'row-reverse':'row'});
-uiScaleInput.addEventListener('input',e=>{const n=Number(e.target.value)/100;document.querySelectorAll('#hud .panel,#hud .hint,#hud .act').forEach(el=>el.style.fontSize=(10*n)+'px');stick.style.transform='scale('+n+')';document.getElementById('uiScaleValue').textContent=e.target.value+'%'});
-highContrastInput.addEventListener('change',e=>{document.body.classList.toggle('contrast-mode',e.target.checked)});
-coordinatesInput.addEventListener('change',e=>{showCoordinates=e.target.checked});
-const verticalInput=document.getElementById('verticalSensitivity'),bobInput=document.getElementById('cameraBob'),reduceMotionInput=document.getElementById('reduceMotion'),flashPowerInput=document.getElementById('flashlightPower'),rememberLightInput=document.getElementById('rememberLight'),hazeInput=document.getElementById('hazeAmount'),sprintInput=document.getElementById('sprintToggle'),locationInput=document.getElementById('locationLabelToggle');
-verticalInput.addEventListener('input',e=>{verticalSensitivity=Number(e.target.value)/100;document.getElementById('verticalSensitivityValue').textContent=e.target.value+'%'});
-bobInput.addEventListener('change',e=>cameraBob=e.target.checked);
-reduceMotionInput.addEventListener('change',e=>{reduceMotion=e.target.checked;if(reduceMotion)cameraBob=false;bobInput.checked=cameraBob});
-flashPowerInput.addEventListener('input',e=>{flashlightPower=Number(e.target.value)/100;if(lightOn)flashlight.intensity=155*flashlightPower;document.getElementById('flashlightPowerValue').textContent=e.target.value+'%'});
-rememberLightInput.addEventListener('change',e=>{if(!e.target.checked&&lightOn)toggleLight()});
-hazeInput.addEventListener('input',e=>{const v=Number(e.target.value);scene.fog=v===0?null:new THREE.FogExp2(0x18221e,v/10000);document.getElementById('hazeAmountValue').textContent=v===0?'OFF':v+' / 18'});
- const groundFogInput=document.getElementById('groundFogToggle'),rainInput=document.getElementById('rainToggle'),windInput=document.getElementById('windToggle'),weatherIntensityInput=document.getElementById('weatherIntensity'),weatherAudioInput=document.getElementById('weatherAudioToggle'),weatherVolumeInput=document.getElementById('weatherVolume');
- groundFogInput.addEventListener('change',e=>{groundFogEnabled=e.target.checked;updateWeatherVisuals()});rainInput.addEventListener('change',e=>{rainEnabled=e.target.checked;updateWeatherVisuals();updateWeatherAudio()});windInput.addEventListener('change',e=>{windEnabled=e.target.checked;updateWeatherAudio()});
- weatherIntensityInput.addEventListener('input',e=>{weatherIntensity=Number(e.target.value)/100;document.getElementById('weatherIntensityValue').textContent=e.target.value+'%';updateWeatherVisuals()});
- weatherAudioInput.addEventListener('change',e=>{weatherAudioEnabled=e.target.checked;if(started&&weatherAudioEnabled)startWeatherAudio();updateWeatherAudio()});weatherVolumeInput.addEventListener('input',e=>{weatherVolume=Number(e.target.value)/100;document.getElementById('weatherVolumeValue').textContent=e.target.value+'%';updateWeatherAudio()});updateWeatherVisuals();
-sprintInput.addEventListener('change',e=>{sprintToggle=e.target.checked;run=false;document.getElementById('run').classList.remove('active')});
-locationInput.addEventListener('change',e=>locationLabel=e.target.checked);
-const deadzoneInput=document.getElementById('joystickDeadzone'),stickOpacityInput=document.getElementById('joystickOpacity'),buttonOpacityInput=document.getElementById('buttonOpacity'),perfInput=document.getElementById('showPerformance'),frameLimitInput=document.getElementById('frameLimit'),batteryInput=document.getElementById('batterySaver'),hudOpacityInput=document.getElementById('hudOpacity');
-deadzoneInput.addEventListener('input',e=>{joystickDeadzone=Number(e.target.value)/100;document.getElementById('joystickDeadzoneValue').textContent=e.target.value+'%'});
-stickOpacityInput.addEventListener('input',e=>{const v=Number(e.target.value);stick.style.opacity=v/100;nub.style.opacity=v/100;document.getElementById('joystickOpacityValue').textContent=v+'%'});
-buttonOpacityInput.addEventListener('input',e=>{const v=Number(e.target.value);document.querySelectorAll('.act').forEach(el=>el.style.opacity=v/100);document.getElementById('buttonOpacityValue').textContent=v+'%'});
-perfInput.addEventListener('change',e=>{showPerformance=e.target.checked;document.getElementById('performance').style.display=showPerformance?'block':'none'});
-frameLimitInput.addEventListener('change',e=>{frameLimit=Number(e.target.value)});
-batteryInput.addEventListener('change',e=>{if(e.target.checked){frameLimit=30;frameLimitInput.value='30';renderer.setPixelRatio(Math.min(devicePixelRatio,.8));renderer.shadowMap.enabled=false;qualityInput.value='low'}else{frameLimit=Number(frameLimitInput.value);renderer.setPixelRatio(Math.min(devicePixelRatio,1.2));renderer.shadowMap.enabled=shadowInput.checked;qualityInput.value='standard'}});
-hudOpacityInput.addEventListener('input',e=>{const v=Number(e.target.value);document.querySelectorAll('#hud .panel,#hud .hint').forEach(el=>el.style.opacity=v/100);document.getElementById('hudOpacityValue').textContent=v+'%'});
-
-document.getElementById('resetSettings').addEventListener('click',()=>{sensitivityInput.value='0.004';lookSensitivity=.004;document.getElementById('sensitivityValue').textContent='0.004';fovInput.value='70';camera.fov=70;camera.updateProjectionMatrix();document.getElementById('fovValue').textContent='70°';document.getElementById('invertLook').checked=false;invertLook=false;qualityInput.value='standard';renderer.setPixelRatio(Math.min(devicePixelRatio,1.2));shadowInput.checked=true;renderer.shadowMap.enabled=true;brightnessInput.value='100';renderer.toneMappingExposure=1.18;document.getElementById('brightnessValue').textContent='100%';hintsInput.checked=true;showHints=true;document.getElementById('hint').style.display='block';viewDistanceInput.value='420';camera.far=420;camera.updateProjectionMatrix();document.getElementById('viewDistanceValue').textContent='420 m';walkSpeedInput.value='3.8';walkSpeed=3.8;document.getElementById('walkSpeedValue').textContent='3.8';runSpeedInput.value='7';runSpeed=7;document.getElementById('runSpeedValue').textContent='7.0';joystickSizeInput.value='100';stick.style.width='92px';stick.style.height='92px';nub.style.left='26px';nub.style.top='26px';document.getElementById('joystickSizeValue').textContent='100%';rightHandedInput.checked=false;document.querySelector('.bottom').style.flexDirection='row';uiScaleInput.value='100';document.querySelectorAll('#hud .panel,#hud .hint,#hud .act').forEach(el=>el.style.fontSize='10px');stick.style.transform='';document.getElementById('uiScaleValue').textContent='100%';highContrastInput.checked=false;document.body.classList.remove('contrast-mode');coordinatesInput.checked=false;showCoordinates=false;document.getElementById('viewDistanceValue').textContent='420 m';verticalInput.value='75';verticalSensitivity=.75;document.getElementById('verticalSensitivityValue').textContent='75%';bobInput.checked=false;cameraBob=false;reduceMotionInput.checked=false;reduceMotion=false;flashPowerInput.value='100';flashlightPower=1;document.getElementById('flashlightPowerValue').textContent='100%';rememberLightInput.checked=false;hazeInput.value='0';scene.fog=null;document.getElementById('hazeAmountValue').textContent='OFF';groundFogInput.checked=true;groundFogEnabled=true;rainInput.checked=true;rainEnabled=true;windInput.checked=true;windEnabled=true;weatherIntensityInput.value='45';weatherIntensity=.45;document.getElementById('weatherIntensityValue').textContent='45%';weatherAudioInput.checked=true;weatherAudioEnabled=true;weatherVolumeInput.value='55';weatherVolume=.55;document.getElementById('weatherVolumeValue').textContent='55%';updateWeatherVisuals();updateWeatherAudio();sprintInput.checked=false;sprintToggle=false;run=false;document.getElementById('run').classList.remove('active');locationInput.checked=true;locationLabel=true;deadzoneInput.value='12';joystickDeadzone=.12;document.getElementById('joystickDeadzoneValue').textContent='12%';stickOpacityInput.value='85';stick.style.opacity='.85';nub.style.opacity='.85';document.getElementById('joystickOpacityValue').textContent='85%';buttonOpacityInput.value='95';document.querySelectorAll('.act').forEach(el=>el.style.opacity='.95');document.getElementById('buttonOpacityValue').textContent='95%';perfInput.checked=false;showPerformance=false;document.getElementById('performance').style.display='none';frameLimitInput.value='60';frameLimit=60;batteryInput.checked=false;hudOpacityInput.value='90';document.querySelectorAll('#hud .panel,#hud .hint').forEach(el=>el.style.opacity='.9');document.getElementById('hudOpacityValue').textContent='90%';saveLocalSettings()});
-// Load settings saved locally on this device and save changes automatically.
-const settingsKey='morrowglass-settings-v2';
-try{const saved=JSON.parse(localStorage.getItem(settingsKey)||'{}');for(const el of document.querySelectorAll('#settingsView input,#settingsView select')){if(Object.prototype.hasOwnProperty.call(saved,el.id)){if(el.type==='checkbox')el.checked=!!saved[el.id];else el.value=String(saved[el.id]);el.dispatchEvent(new Event(el.type==='checkbox'||el.tagName==='SELECT'?'change':'input'));}}}catch(err){console.warn('Could not restore local settings',err)}
-function saveLocalSettings(){try{const values={};for(const el of document.querySelectorAll('#settingsView input,#settingsView select'))values[el.id]=el.type==='checkbox'?el.checked:el.value;localStorage.setItem(settingsKey,JSON.stringify(values));}catch(err){console.warn('Could not save local settings',err)}}
-document.querySelectorAll('#settingsView input,#settingsView select').forEach(el=>{el.addEventListener('input',saveLocalSettings);el.addEventListener('change',saveLocalSettings)});
-
-const settingsSearch=document.getElementById('settingsSearch'),settingsCategory=document.getElementById('settingsCategory'),settingsProfile=document.getElementById('settingsProfile'),settingsResultCount=document.getElementById('settingsResultCount');
-const settingGroups=[...document.querySelectorAll('#settingsView .setting-group')];
-function groupCategory(group){const t=(group.querySelector('.setting-title')?.textContent||'').toLowerCase();if(t.includes('camera')||t.includes('flashlight'))return 'camera';if(t.includes('visual')||t.includes('device')||t.includes('performance'))return 'visuals';if(t.includes('movement')||t.includes('touch control'))return 'movement';if(t.includes('accessibility')||t.includes('hud'))return 'accessibility';if(t.includes('gameplay'))return 'gameplay';if(t.includes('atmosphere')||t.includes('environment'))return 'atmosphere';if(t.includes('audio'))return 'audio';if(t.includes('horror'))return 'horror';if(t.includes('player'))return 'progress';if(t.includes('system'))return 'system';return 'all'}
-const settingsTabs=document.getElementById('settingsTabs');const categoryLabels={all:'OVERVIEW',camera:'CAMERA',visuals:'VISUALS',movement:'MOVEMENT',accessibility:'ACCESSIBILITY',gameplay:'GAMEPLAY',atmosphere:'WORLD',audio:'AUDIO',horror:'HORROR',progress:'PROGRESS',system:'SYSTEM'};[...settingsCategory.options].forEach(o=>{const b=document.createElement('button');b.type='button';b.className='settings-tab';b.dataset.category=o.value;b.textContent=categoryLabels[o.value]||o.textContent;b.addEventListener('click',()=>{settingsCategory.value=o.value;settingsSearch.value='';filterSettings()});settingsTabs.appendChild(b)});
-function filterSettings(){const q=settingsSearch.value.trim().toLowerCase(),cat=settingsCategory.value;let shown=0;for(const g of settingGroups){const matchText=!q||g.textContent.toLowerCase().includes(q),matchCat=cat==='all'||groupCategory(g)===cat;g.hidden=!(matchText&&matchCat);if(!g.hidden)shown++}settingsTabs.querySelectorAll('.settings-tab').forEach(b=>{b.classList.toggle('active',b.dataset.category===cat);b.setAttribute('aria-pressed',String(b.dataset.category===cat))});settingsResultCount.textContent=q?shown+' matching section'+(shown===1?'':'s')+' · Search results across all categories.':shown+' section'+(shown===1?'':'s')+' in '+(categoryLabels[cat]||'this category')+'. Changes save on this device.'}
-settingsSearch.addEventListener('input',()=>{if(settingsSearch.value.trim())settingsCategory.value='all';filterSettings()});settingsCategory.addEventListener('change',filterSettings);
-const profileValues={
-standard:{menuSensitivity:'0.004',cameraFov:'70',graphicsQuality:'standard',shadowToggle:true,brightnessControl:'105',viewDistance:'420',walkSpeed:'3.8',runSpeed:'7',verticalSensitivity:'75',cameraBob:false,reduceMotion:false,flashlightPower:'100',hazeAmount:'0',joystickSize:'100',uiScale:'100',highContrast:false,joystickDeadzone:'12',joystickOpacity:'85',buttonOpacity:'95',frameLimit:'60',batterySaver:false,hudOpacity:'90'},
-cinematic:{menuSensitivity:'0.0035',cameraFov:'68',graphicsQuality:'high',shadowToggle:true,brightnessControl:'110',viewDistance:'600',walkSpeed:'3.4',runSpeed:'6.5',verticalSensitivity:'65',cameraBob:false,reduceMotion:true,flashlightPower:'115',hazeAmount:'5',joystickSize:'100',uiScale:'105',highContrast:false,joystickDeadzone:'10',joystickOpacity:'80',buttonOpacity:'90',frameLimit:'45',batterySaver:false,hudOpacity:'75'},
-performance:{menuSensitivity:'0.004',cameraFov:'75',graphicsQuality:'low',shadowToggle:false,brightnessControl:'110',viewDistance:'240',walkSpeed:'4',runSpeed:'7',verticalSensitivity:'80',cameraBob:false,reduceMotion:true,flashlightPower:'100',hazeAmount:'0',joystickSize:'95',uiScale:'100',highContrast:false,joystickDeadzone:'15',joystickOpacity:'80',buttonOpacity:'90',frameLimit:'30',batterySaver:true,hudOpacity:'90'},
-accessibility:{menuSensitivity:'0.003',cameraFov:'75',graphicsQuality:'low',shadowToggle:false,brightnessControl:'115',viewDistance:'300',walkSpeed:'3.2',runSpeed:'6',verticalSensitivity:'60',cameraBob:false,reduceMotion:true,flashlightPower:'125',hazeAmount:'0',joystickSize:'120',uiScale:'120',highContrast:true,joystickDeadzone:'8',joystickOpacity:'100',buttonOpacity:'100',frameLimit:'30',batterySaver:false,hudOpacity:'100'}
-};
-settingsProfile.addEventListener('change',()=>{const values=profileValues[settingsProfile.value];if(!values)return;for(const [id,value] of Object.entries(values)){const el=document.getElementById(id);if(!el)continue;if(el.type==='checkbox')el.checked=value;else el.value=value;el.dispatchEvent(new Event(el.type==='checkbox'||el.tagName==='SELECT'?'change':'input',{bubbles:true}));}settingsResultCount.textContent=settingsProfile.options[settingsProfile.selectedIndex].text+' applied · You can adjust any setting below.';});
-document.querySelectorAll('#settingsView input,#settingsView select').forEach(el=>{if(el.id!=='settingsProfile'&&el.id!=='settingsCategory'&&el.id!=='settingsSearch'){el.addEventListener('input',()=>{if(settingsProfile.value!=='custom')settingsProfile.value='custom'});el.addEventListener('change',()=>{if(settingsProfile.value!=='custom')settingsProfile.value='custom'})}});
-filterSettings();
-const clock=new THREE.Clock();
-function animate(now=0){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);weatherTime+=dt;
-for(let i=0;i<fountainWaterSurfaces.length;i++){const w=fountainWaterSurfaces[i];w.material.opacity=.76+Math.sin(weatherTime*1.7+i)*.08;w.rotation.z=weatherTime*(i%2?.12:-.09);}
-for(const item of fountainStreams){item.mesh.scale.y=.94+Math.sin(weatherTime*2.1+item.phase)*.08;}
-for(let i=0;i<fountainDroplets.length;i++){const d=fountainDroplets[i],t=(weatherTime*.8+d.phase)%(Math.PI*2),h=Math.sin(t);d.mesh.position.set(Math.cos(t)*d.radius,4.58+Math.max(0,h)*.48,28+Math.sin(t)*d.radius);d.mesh.visible=h>-.15;}
-fountainJet.scale.y=.88+Math.sin(weatherTime*2.4)*.12;fountainJet.position.y=4.69+Math.sin(weatherTime*2.4)*.025;
-for(const r of fountainRipples){const t=(weatherTime*.22+r.phase)%(Math.PI*2);r.mesh.scale.setScalar(.75+t*.18);r.mesh.material.opacity=.42*(1-t/(Math.PI*2));}
-const gust=windEnabled?Math.sin(weatherTime*.42)*.8+Math.sin(weatherTime*.19)*.45:0;for(const p of fogPatches){p.mesh.position.x=p.baseX+Math.sin(weatherTime*p.speed+p.phase)*2.6+(windEnabled?gust*.42:0);p.mesh.position.z=p.baseZ+Math.cos(weatherTime*p.speed*.7+p.phase)*1.8;}for(const b of fogBanks){b.mesh.position.x=b.baseX+Math.sin(weatherTime*.055+b.phase)*3.2+(windEnabled?gust*.5:0);b.mesh.position.z=b.baseZ+Math.cos(weatherTime*.04+b.phase)*2.4;}if(rainEnabled){for(let i=0;i<rainDrops.length;i++){const d=rainDrops[i];d.y-=d.speed*dt;d.x+=(windEnabled?1.9+gust:0)*dt;if(d.y<0){d.y=17+Math.random()*5;d.x=(Math.random()-.5)*46;d.z=(Math.random()-.5)*46;}const k=i*6;rainPositions[k]=camera.position.x+d.x;rainPositions[k+1]=d.y;rainPositions[k+2]=camera.position.z+d.z;rainPositions[k+3]=camera.position.x+d.x+(windEnabled?.16:.05);rainPositions[k+4]=d.y-.58;rainPositions[k+5]=camera.position.z+d.z;}rainGeometry.attributes.position.needsUpdate=true;}let moving=false;if(started&&!paused&&inspectOverlay.style.display!=='grid'){let f=joyY+(keys.w?1:0)-(keys.s?1:0),s=joyX+(keys.d?1:0)-(keys.a?1:0),l=Math.hypot(f,s);if(l>1){f/=l;s/=l}moving=l>.08;const v=(run?runSpeed:walkSpeed)*dt;move((-Math.sin(yaw)*f+Math.cos(yaw)*s)*v,(-Math.cos(yaw)*f-Math.sin(yaw)*s)*v)}if(cameraBob&&!reduceMotion&&moving){bobTime+=dt*(run?13:8);camera.position.set(px,1.72+stairElevation(pz)+Math.sin(bobTime)*.045,pz)}else camera.position.set(px,1.72+stairElevation(pz),pz);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);
-
-const nearby=started&&!paused?nearestExamine():null;interactButton.disabled=!nearby;document.getElementById('room').style.display=locationLabel?'block':'none';document.getElementById('room').textContent=(pz< -3?'THE MANOR · FRONT TERRACE':pz<45?'THE MANOR · FORMAL GARDENS':'THE MANOR · THE DEAD THRESHOLD')+(showCoordinates?' · '+px.toFixed(1)+', '+pz.toFixed(1):'');
-if(now-lastFrame>=1000/frameLimit){lastFrame=now;renderer.render(scene,camera);fpsFrames++;if(now-fpsStart>=500){document.getElementById('performance').textContent='FPS: '+Math.round(fpsFrames*1000/Math.max(1,now-fpsStart));fpsFrames=0;fpsStart=now}}}
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.3))});
+stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);stickMove(e)});stick.addEventListener('pointermove',e=>{if(pointer===e.pointerId)stickMove(e)});function stickMove(e){const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=r.width*.34,d=Math.hypot(dx,dy),k=Math.min(1,max/Math.max(1,d));joyX=d<max*.12?0:dx*k/max;joyY=d<max*.12?0:-dy*k/max;nub.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}function endStick(e){if(e.pointerId!==pointer)return;pointer=null;joyX=joyY=0;nub.style.transform=''}['pointerup','pointercancel','lostpointercapture'].forEach(v=>stick.addEventListener(v,endStick));
+renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-lastX)*.004;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-lastY)*.003,-.75,.58);lastX=e.clientX;lastY=e.clientY});renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointercancel',()=>drag=false);
+const keys={};addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='escape'||k==='p'){togglePause();return}if(!paused)keys[k]=true});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.getElementById('run').addEventListener('pointerdown',()=>{run=true;document.getElementById('run').classList.add('active')});['pointerup','pointercancel','pointerleave'].forEach(v=>document.getElementById('run').addEventListener(v,()=>{run=false;document.getElementById('run').classList.remove('active')}));
+document.getElementById('light').addEventListener('click',()=>{lightOn=!lightOn;flashlight.intensity=lightOn?95:0;document.getElementById('light').classList.toggle('active',lightOn)});
+const intro=document.getElementById('intro'),hud=document.getElementById('hud'),pausePanel=document.getElementById('pausePanel');
+function begin(){started=true;paused=false;intro.style.display='none';pausePanel.style.display='none';hud.style.display='flex';}
+function togglePause(){if(!started)return;paused=!paused;pausePanel.style.display=paused?'grid':'none';}
+document.getElementById('begin').addEventListener('click',begin);document.getElementById('pause').addEventListener('click',togglePause);document.getElementById('resume').addEventListener('click',togglePause);document.getElementById('restart').addEventListener('click',()=>{px=0;pz=96;yaw=0;pitch=0;joyX=joyY=0;lightOn=false;flashlight.intensity=0;document.getElementById('light').classList.remove('active');togglePause()});
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(started&&!paused){let f=joyY+(keys.w?1:0)-(keys.s?1:0),s=joyX+(keys.d?1:0)-(keys.a?1:0),l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const speed=(run?7:3.6)*dt;move((-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed,(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed)}camera.position.set(px,1.72+stairHeight(pz),pz);camera.rotation.set(pitch,yaw,0);document.getElementById('room').textContent=pz>79?'THE OPEN GATES':pz>45?'THE FRONT LAWN':pz>5?'THE FORMAL GARDENS':pz>-4?'THE GRAND STAIRCASE':'THE MANOR TERRACE';renderer.render(scene,camera)}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25))});
 renderer.render(scene,camera);loading.remove();animate();
-}catch(e){console.error(e);loading.textContent='THE MANOR COULD NOT START: '+(e.message||e)}
+}catch(e){console.error(e);document.getElementById('loading').textContent='THE MANOR COULD NOT START: '+(e.message||e)}
 </script>
 </body></html>
