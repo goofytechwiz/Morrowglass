@@ -242,6 +242,21 @@ box(28,7,-21,23,14,28,limestone);box(28,14.2,-21,24,.5,29,trim);
 roofSlab(22,20,-21,13,30,-.65);roofSlab(34,20,-21,13,30,.65);
 for(const z of [-31,-22,-13])windowFront(16.45,8,z,1.8,3.6,z===-22);
 for(const z of [-30,-19,-8]){box(34,17,z,2.2,8,2.2,limestone);box(34,21.2,z,2.5,.4,2.5,trim)}
+// WEATHERED MANOR ARCHITECTURE — deeper stonework, age and a damaged roofline.
+const facadeStone=mat(0x827f72),facadeLight=mat(0xa49d8b),facadeShadow=mat(0x343b37),ivyMat=mat(0x263a2b),ivyLight=mat(0x40513a),roofWeather=mat(0x343b3b);
+for(const x of [-16.9,16.9]){
+ for(let y=1.1;y<=19;y+=2.25){box(x,y,-9.02,1.05,1.75,.48,facadeLight);box(x+(x<0?.58:-.58),y+.08,-9.04,.18,1.9,.5,facadeStone);}
+ box(x*.78,10.1,-9.08,.62,18.4,.52,facadeStone);box(x*.78,19.35,-9.1,1.25,.48,.72,facadeLight);box(x*.78,1.05,-9.1,1.25,.58,.72,facadeLight);
+}
+for(const y of [1.8,5.1,11.1,18.4])box(0,y,-9.04,33.6,.13,.42,facadeLight);
+for(let x=-15.2;x<=15.2;x+=2.15){if(Math.abs(x%4.65)>.9){box(x,1.18,-9.13,.82,.42,.24,facadeStone);box(x+.55,19.65,-9.13,.68,.3,.22,facadeLight);}}
+for(let x=-14;x<=14;x+=4.65){for(const y of [7.2,15.3]){box(x,y,-9.18,2.42,.16,.42,facadeLight);box(x-1.12,y,-9.17,.13,4.45,.4,facadeStone);box(x+1.12,y,-9.17,.13,4.45,.4,facadeStone);}}
+const roofBreak=box(-12.1,26.8,-20.2,4.2,.22,7.4,facadeShadow);roofBreak.rotation.z=-.67;
+for(let i=0;i<5;i++){const beam=box(-13.4+i*.72,27.2,-20.4,.18,.2,8.2,roofWeather);beam.rotation.z=-.67;}
+for(let i=0;i<8;i++){const shard=box(-14.2+(i%4)*.72,27.35,-23.1+Math.floor(i/4)*1.35,.62,.16,.92,roofWeather);shard.rotation.z=-.67;shard.rotation.y=(i%2?.12:-.1);}
+function ivyRun(points){for(let i=0;i<points.length-1;i++){const a=new THREE.Vector3(...points[i]),b=new THREE.Vector3(...points[i+1]),d=b.clone().sub(a);const stem=add(new THREE.CylinderGeometry(.055,.085,d.length(),6),ivyMat,...a.clone().add(b).multiplyScalar(.5).toArray());stem.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());const mid=a.clone().lerp(b,.5);for(let j=0;j<3;j++){const leaf=sphere(mid.x+(rnd()-.5)*.8,mid.y+(rnd()-.5)*.7,mid.z-.18,.22,j%2?ivyLight:ivyMat);leaf.scale.set(1.35,.48,.72);}}}
+ivyRun([[-16.3,.4,-9.2],[-15.8,3.2,-9.35],[-16.1,5.7,-9.3],[-15.2,8.3,-9.35],[-15.7,10.5,-9.3],[-14.9,13.5,-9.3],[-15.4,16.8,-9.25],[-14.2,19.8,-9.2]]);
+ivyRun([[16.4,.4,-9.2],[15.8,3,-9.35],[16.2,5.8,-9.3],[15.2,8.2,-9.35],[15.7,11,-9.3],[14.8,13.7,-9.3],[15.3,16.6,-9.25],[14.1,19.5,-9.2]]);
 // Conservatory attached to the east wing: iron framework and glass roof.
 box(44,5,-22,12,10,23,shadow);
 for(let x=39;x<=49;x+=2.5){box(x,5,-10.35,.12,10,.16,brass);box(x,5,-33.6,.12,10,.16,brass)}
