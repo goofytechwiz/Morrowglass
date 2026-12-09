@@ -460,6 +460,75 @@ for(const side of [-1,1]){
     sphere(side*34,1.85,z,.42,foliage2);
   }
 }
+// THE NEGLECTED GARDENS — worn flagstone walks, broken edges and weeds reclaiming the estate.
+const estateWalkStone=mat(0x777568,.08,.94),estateWalkDark=mat(0x4c5147,.02,1),estateMoss=mat(0x46533d),estateWeed=mat(0x596747);
+for(const side of [-1,1]){
+  const walk=add(new THREE.PlaneGeometry(3.25,52),estateWalkDark,side*9.1,.035,35,false);walk.rotation.x=-Math.PI/2;
+  for(let i=0;i<21;i++){
+    const z=9+i*2.45+(rnd()-.5)*.32,x=side*(9.1+(rnd()-.5)*.28);
+    const slab=box(x,.095,z,2.95+(rnd()-.5)*.28,.16,2.12+(rnd()-.5)*.22,estateWalkStone);
+    slab.rotation.y=(rnd()-.5)*.045;
+    if(i%3===0){const crack=box(x+(rnd()-.5)*1.5,.181,z+(rnd()-.5)*.65,.035,.012,.72,estateWalkDark);crack.rotation.y=(rnd()-.5)*.55;}
+    if(i%2===0){const moss=sphere(x+side*1.35,.18,z,.34,estateMoss);moss.scale.set(1.8,.16,.8);}
+  }
+  for(let i=0;i<30;i++){
+    const z=8+rnd()*53,x=side*(11.1+rnd()*2.3),h=.18+rnd()*.36;
+    const weed=sphere(x,h*.55,z,.19,estateWeed);weed.scale.set(.48,1.8,.42);
+    if(i%4===0){const flower=sphere(x+side*.08,h+.06,z+.08,.095,(i%8===0)?rose:paleRose);flower.scale.set(1,.65,1);}
+  }
+}
+// Dense, untended rose thickets push into the old parterres without hiding the main route.
+for(const side of [-1,1]){
+  for(const z of [13,29,47,58]){
+    const cx=side*15.2;
+    for(let i=0;i<13;i++){
+      const a=i*2.399,rr=.45+rnd()*2.5,x=cx+Math.cos(a)*rr,fz=z+Math.sin(a)*1.65;
+      const bush=sphere(x,.48+rnd()*.22,fz,.42+rnd()*.25,i%3?leafGreen:estateMoss);bush.scale.set(1.25,.78,1.05);
+      if(i%2===0){const stem=limb(x,.55,fz,x+(rnd()-.5)*.5,1.05+rnd()*.45,fz+(rnd()-.5)*.5,.035);stem.material=estateWeed;}
+      if(i%3===0)sphere(x,.92,fz,.16,i%2?rose:paleRose);
+    }
+    for(let k=0;k<7;k++){
+      const thorn=limb(cx-3+k*.95,.18,z+(k%2?2.1:-2.1),cx-2.7+k*.95,.62,z+(k%2?2.35:-2.35),.045);thorn.material=bark;
+    }
+  }
+}
+// Old iron lanterns: warm, low pools of light along the garden walk.
+const estateLampIron=mat(0x252d29,.78,.42),estateLampGlass=new THREE.MeshStandardMaterial({color:0xffd49a,emissive:0x9a5b26,emissiveIntensity:1.25,roughness:.28});
+for(const side of [-1,1]){
+  for(const z of [57,17]){
+    const x=side*11.6;
+    cyl(x,1.55,z,.105,.14,3.1,estateLampIron,10);
+    cyl(x,.16,z,.34,.42,.32,estateLampIron,12);
+    box(x,3.12,z,.62,.12,.62,estateLampIron);
+    for(const dx of [-.23,.23])for(const dz of [-.23,.23])box(x+dx,3.48,z+dz,.045,.68,.045,estateLampIron);
+    const glass=add(new THREE.BoxGeometry(.39,.55,.39),estateLampGlass,x,3.46,z,false);
+    const cap=add(new THREE.ConeGeometry(.48,.34,4),estateLampIron,x,3.94,z);cap.rotation.y=Math.PI/4;
+    sphere(x,4.18,z,.09,estateLampIron);
+    point(x,3.45,z,0xffbd78,1.05,13);
+  }
+}
+// Two weather-worn mourning figures keep watch over the fountain approach.
+const statueStone=mat(0x77786e,.02,.96),statueShadow=mat(0x55594f,.02,1);
+for(const side of [-1,1]){
+  const x=side*13.15,z=39.5;
+  box(x,.45,z,1.9,.9,1.9,statueShadow);
+  box(x,1.02,z,1.55,.28,1.55,statueStone);
+  box(x,1.65,z,1.15,1.05,1.15,statueStone);
+  cyl(x,2.45,z,.48,.58,.72,statueStone,12);
+  const robe=sphere(x,3.45,z,.72,statueStone);robe.scale.set(.82,1.65,.72);
+  const hood=sphere(x,4.48,z-.05,.49,statueStone);hood.scale.set(.88,1.12,.82);
+  const face=sphere(x,4.43,z-.39,.29,statueShadow);face.scale.set(.72,1.05,.18);
+  const brow=box(x,4.61,z-.55,.38,.075,.055,statueStone);
+  for(const armSide of [-1,1]){
+    const shoulderX=x+armSide*.53;
+    limb(shoulderX,3.95,z,shoulderX+armSide*.25,3.05,z-.18,.19).material=statueStone;
+    sphere(shoulderX+armSide*.25,3.02,z-.18,.2,statueStone);
+  }
+  // One chipped shoulder and a broken stone hem make each figure visibly aged.
+  const chip=box(x+side*.58,2.85,z-.02,.28,.42,.3,statueShadow);chip.rotation.z=side*.24;
+  for(let k=0;k<4;k++){const stain=sphere(x+(rnd()-.5)*.9,2.7+rnd()*1.8,z-.55,.12,estateMoss);stain.scale.set(1.8,.4,.22);}
+  const plinthMark=box(x,1.18,z-.79,.62,.12,.035,statueShadow);
+}
 // ROSE PERGOLAS — a pair of sheltered garden walks beside the main approach.
 const pergolaIron=mat(0x303b32,.58,.38),pergolaStone=mat(0x827d6c),vineLeaf=mat(0x526844),vineBloom=mat(0x9a6268),pergolaPath=mat(0x666354,.98);
 for(const side of [-1,1]){
