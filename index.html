@@ -83,7 +83,7 @@ const treeSites=[];for(let i=0;i<30;i++){const side=i%2?1:-1,x=side*(19+(i%5)*4.
 const fogCanvas=document.createElement('canvas');fogCanvas.width=fogCanvas.height=128;const ctx=fogCanvas.getContext('2d'),grad=ctx.createRadialGradient(64,64,4,64,64,62);grad.addColorStop(0,'rgba(220,230,225,.38)');grad.addColorStop(.5,'rgba(200,215,210,.17)');grad.addColorStop(1,'rgba(190,205,200,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);const fogTex=new THREE.CanvasTexture(fogCanvas);const fogMat=new THREE.MeshBasicMaterial({map:fogTex,transparent:true,opacity:.72,depthWrite:false,side:THREE.DoubleSide});for(let i=0;i<22;i++){const f=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fogMat);f.rotation.x=-Math.PI/2;f.position.set(Math.sin(i*17.1)*29,.16+(i%3)*.025,4+Math.cos(i*9.2)*58);f.scale.set(12+(i%4)*3,7+(i%3)*2,1);scene.add(f)}
 // World-space collision volumes: solid rectangles and circles, tested for every movement step.
 const rects=[[-18,18,-40,-13.2],[-31,-17,-35,-13], [17,38,-35,-13],[-5.9,-5.1,-12,-6],[5.1,5.9,-12,-6],[25.2,36.8,-27,-11]];
-const circles=[[0,30,5.1],[-13,17,1.1],[13,17,1.1],[-13,37,2.1],[13,37,2.1]];
+const circles=[[0,30,5.1],[-13,17,1.1],[13,17,1.1],[-13,37,2.1],[13,37,2.1],[-5.2,-9.2,.86],[-2.7,-9.2,.78],[2.7,-9.2,.78],[5.2,-9.2,.86]];
 for(const [x,z] of treeSites)circles.push([x,z,1.15]);
 for(const x of [-8,8])circles.push([x,79,1.0]);
 for(const side of [-1,1])for(let i=0;i<6;i++)circles.push([side*(10+i%2*3),8+i*7,1.8]);
