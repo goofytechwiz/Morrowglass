@@ -389,7 +389,7 @@ const examinePoints=[
 ];
 function nearestExamine(){let best=null,bestDistance=Infinity;for(const p of examinePoints){const d=Math.hypot(px-p.x,pz-p.z);if(d<p.radius&&d<bestDistance){best=p;bestDistance=d}}return best}
 function examineNearby(){const p=nearestExamine();if(!p)return;document.getElementById('inspectTitle').textContent=p.name;document.getElementById('inspectText').textContent=p.text;inspectOverlay.style.display='grid';joyX=joyY=0;run=false}
-function togglePause(force){if(!started)return;paused=typeof force==='boolean'?force:!paused;pauseOverlay.style.display=paused?'grid':'none';if(paused){joyX=joyY=0;run=false;keys.w=keys.a=keys.s=keys.d=false;document.getElementById('run').classList.remove('active')}else inspectOverlay.style.display='none'}
+function togglePause(force){if(!started)return;paused=typeof force==='boolean'?force:!paused;pauseOverlay.style.display=paused?'grid':'none';if(paused){inspectOverlay.style.display='none';joyX=joyY=0;run=false;keys.w=keys.a=keys.s=keys.d=false;document.getElementById('run').classList.remove('active')}else inspectOverlay.style.display='none'}
 document.getElementById('pauseButton').addEventListener('click',()=>togglePause());
 document.getElementById('resumeGame').addEventListener('click',()=>togglePause(false));
 document.getElementById('pauseSettings').addEventListener('click',()=>{settingsReturnToPause=true;pauseOverlay.style.display='none';intro.style.display='grid';showMenuView('settingsView')});
