@@ -255,12 +255,45 @@ for(const x of [-8,0,8])windowFront(x,5,-44.4,2.1,3,false);
 box(0,.3,-2,64,.6,22,trim);box(0,1,-12,58,.5,2,trim);
 for(let x=-28;x<=28;x+=2){cyl(x,1.7,-12,.12,.12,1.6,trim,8)}
 for(let i=0;i<14;i++){const z=5-i*.78;box(0,.25+i*.3,z,19+i*.18,.34,1.25,i%2?limestone:trim)}
-// Circular carriage drive and central fountain.
+// Circular carriage drive and a monumental three-tier Victorian fountain.
 const drive=add(new THREE.RingGeometry(13,19,64),gravel,0,-.02,28,false);drive.rotation.x=-Math.PI/2;
-const island=add(new THREE.CylinderGeometry(7.5,8,.22,48),trim,0,.04,28);
-cyl(0,1.1,28,2.1,2.7,2.1,limestone,24);cyl(0,2.3,28,2.8,2.8,.35,trim,24);cyl(0,3.2,28,.65,.85,1.5,limestone,16);sphere(0,4.15,28,.85,trim);
-const water=add(new THREE.CircleGeometry(2.3,32),new THREE.MeshStandardMaterial({color:0x415e5d,metalness:.45,roughness:.18}),0,2.53,28,false);water.rotation.x=-Math.PI/2;
+const island=add(new THREE.CylinderGeometry(7.5,8,.22,64),trim,0,.04,28);
 for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*7,z=28+Math.sin(a)*7;box(x,.1,z,1.6,.18,1.6,trim)}
+const fountainStone=new THREE.MeshStandardMaterial({color:0x66685f,roughness:.94,metalness:.04});
+const fountainEdge=new THREE.MeshStandardMaterial({color:0x969181,roughness:.88,metalness:.06});
+const fountainDark=new THREE.MeshStandardMaterial({color:0x343c37,roughness:.9});
+const fountainWater=new THREE.MeshStandardMaterial({color:0x42666a,roughness:.16,metalness:.32,transparent:true,opacity:.84});
+const fountainGlint=new THREE.MeshBasicMaterial({color:0xa9d1cc,transparent:true,opacity:.5});
+function fountainBowl(radius,height,y){
+ const profile=[new THREE.Vector2(0,0),new THREE.Vector2(radius*.48,.05*height),new THREE.Vector2(radius*.72,.13*height),new THREE.Vector2(radius*.9,.38*height),new THREE.Vector2(radius, .78*height),new THREE.Vector2(radius*1.045,.9*height),new THREE.Vector2(radius*1.01,.98*height),new THREE.Vector2(radius*.91,.88*height),new THREE.Vector2(radius*.82,.55*height),new THREE.Vector2(radius*.68,.28*height),new THREE.Vector2(0,.25*height)];
+ const bowl=add(new THREE.LatheGeometry(profile,40),fountainStone,0,y,28);bowl.castShadow=true;
+ const lip=cyl(0,y+height*.91,28,radius*1.045,radius*1.045,.13,fountainEdge,48);
+ const pool=add(new THREE.CircleGeometry(radius*.78,48),fountainWater,0,y+height*.48,28,false);pool.rotation.x=-Math.PI/2;
+ return {y,height,radius,pool,lip};
+}
+// Broad lower basin, raised middle basin and a smaller upper bowl.
+cyl(0,.42,28,1.25,1.55,.72,fountainStone,32);
+cyl(0,.86,28,1.65,1.65,.2,fountainEdge,40);
+const lowerBowl=fountainBowl(3.05,1.18,1.02);
+cyl(0,2.25,28,.48,.72,1.12,fountainStone,24);
+for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*.72,z=28+Math.sin(a)*.72;const wing=box(x,2.45,z,.22,.88,.2,fountainEdge);wing.rotation.y=-a;}
+const middleBowl=fountainBowl(1.95,.92,2.95);
+cyl(0,3.85,28,.34,.52,.92,fountainStone,24);
+const upperBowl=fountainBowl(1.12,.72,4.18);
+cyl(0,4.95,28,.23,.34,.72,fountainEdge,20);
+const finial=add(new THREE.SphereGeometry(.42,20,14),fountainEdge,0,5.48,28);finial.scale.set(.72,1.2,.72);
+const finialTip=add(new THREE.ConeGeometry(.19,.52,12),fountainStone,0,5.91,28);
+// Carved grotesque masks and short spouts around the lower bowl.
+for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*2.83,z=28+Math.sin(a)*2.83;const mask=sphere(x,2.08,z,.29,fountainEdge);mask.scale.set(1,.82,.72);const snout=sphere(x+Math.cos(a)*.2,1.98,z+Math.sin(a)*.2,.13,fountainDark);snout.scale.set(1,.8,1);}
+const fountainWaterSurfaces=[lowerBowl.pool,middleBowl.pool,upperBowl.pool];
+const fountainStreams=[];
+function fountainCascade(radius,topY,bottomY,count,phase=0){for(let i=0;i<count;i++){const a=i*Math.PI*2/count+phase,topR=radius*.72,bottomR=radius*1.0;const pts=[new THREE.Vector3(Math.cos(a)*topR,topY,28+Math.sin(a)*topR),new THREE.Vector3(Math.cos(a)*radius*.88,topY-.25,28+Math.sin(a)*radius*.88),new THREE.Vector3(Math.cos(a)*bottomR,bottomY,28+Math.sin(a)*bottomR)];const curve=new THREE.CatmullRomCurve3(pts);const stream=add(new THREE.TubeGeometry(curve,12,.035,5,false),fountainGlint,0,0,0,false);fountainStreams.push({mesh:stream,phase:i*.8});}}
+fountainCascade(1.95,3.77,3.35,12,.1);
+fountainCascade(3.05,2.12,1.66,16,.22);
+// Fine vertical jet and droplets above the finial.
+const fountainJet=add(new THREE.CylinderGeometry(.035,.065,.9,8),fountainGlint,0,6.28,28,false);
+const fountainDroplets=[];for(let i=0;i<9;i++){const drop=add(new THREE.SphereGeometry(.055+(i%3)*.018,8,6),fountainGlint,0,6.1,28,false);fountainDroplets.push({mesh:drop,phase:i*.69,radius:.12+(i%3)*.07});}
+const fountainRipples=[];for(let i=0;i<3;i++){const ring=add(new THREE.TorusGeometry(.35+i*.22,.012,5,48),fountainGlint,0,1.62+i*.005,28,false);ring.rotation.x=Math.PI/2;fountainRipples.push({mesh:ring,phase:i*2.1});}
 // Garden paths, hedges, clipped shrubs and old stone urns.
 function hedge(x,z,w,d){const h=box(x,.8,z,w,1.6,d,mat(0x293c2d));return h}
 for(const side of [-1,1]){hedge(side*24,8,2,32);hedge(side*24,44,2,25);hedge(side*13,47,18,2);hedge(side*39,5,2,22)}
@@ -764,7 +797,13 @@ settingsProfile.addEventListener('change',()=>{const values=profileValues[settin
 document.querySelectorAll('#settingsView input,#settingsView select').forEach(el=>{if(el.id!=='settingsProfile'&&el.id!=='settingsCategory'&&el.id!=='settingsSearch'){el.addEventListener('input',()=>{if(settingsProfile.value!=='custom')settingsProfile.value='custom'});el.addEventListener('change',()=>{if(settingsProfile.value!=='custom')settingsProfile.value='custom'})}});
 filterSettings();
 const clock=new THREE.Clock();
-function animate(now=0){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);weatherTime+=dt;const gust=windEnabled?Math.sin(weatherTime*.42)*.8+Math.sin(weatherTime*.19)*.45:0;for(const p of fogPatches){p.mesh.position.x=camera.position.x+p.offsetX+Math.sin(weatherTime*p.speed+p.phase)*2.2+(windEnabled?gust*.65:0);p.mesh.position.z=camera.position.z+p.offsetZ+Math.cos(weatherTime*p.speed*.7+p.phase)*1.25;}for(const b of fogBanks){b.mesh.position.x=camera.position.x-Math.sin(yaw)*(8+b.offset*8);b.mesh.position.y=.72+b.offset*.13;b.mesh.position.z=camera.position.z-Math.cos(yaw)*(8+b.offset*8);b.mesh.rotation.y=yaw;}if(rainEnabled){for(let i=0;i<rainDrops.length;i++){const d=rainDrops[i];d.y-=d.speed*dt;d.x+=(windEnabled?1.9+gust:0)*dt;if(d.y<0){d.y=17+Math.random()*5;d.x=(Math.random()-.5)*46;d.z=(Math.random()-.5)*46;}const k=i*6;rainPositions[k]=camera.position.x+d.x;rainPositions[k+1]=d.y;rainPositions[k+2]=camera.position.z+d.z;rainPositions[k+3]=camera.position.x+d.x+(windEnabled?.16:.05);rainPositions[k+4]=d.y-.58;rainPositions[k+5]=camera.position.z+d.z;}rainGeometry.attributes.position.needsUpdate=true;}let moving=false;if(started&&!paused&&inspectOverlay.style.display!=='grid'){let f=joyY+(keys.w?1:0)-(keys.s?1:0),s=joyX+(keys.d?1:0)-(keys.a?1:0),l=Math.hypot(f,s);if(l>1){f/=l;s/=l}moving=l>.08;const v=(run?runSpeed:walkSpeed)*dt;move((-Math.sin(yaw)*f+Math.cos(yaw)*s)*v,(-Math.cos(yaw)*f-Math.sin(yaw)*s)*v)}if(cameraBob&&!reduceMotion&&moving){bobTime+=dt*(run?13:8);camera.position.set(px,1.72+Math.sin(bobTime)*.045,pz)}else camera.position.set(px,1.72,pz);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);
+function animate(now=0){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);weatherTime+=dt;
+for(let i=0;i<fountainWaterSurfaces.length;i++){const w=fountainWaterSurfaces[i];w.material.opacity=.76+Math.sin(weatherTime*1.7+i)*.08;w.rotation.z=weatherTime*(i%2?.12:-.09);}
+for(const item of fountainStreams){item.mesh.scale.y=.94+Math.sin(weatherTime*2.1+item.phase)*.08;}
+for(let i=0;i<fountainDroplets.length;i++){const d=fountainDroplets[i],t=(weatherTime*.8+d.phase)%(Math.PI*2),h=Math.sin(t);d.mesh.position.set(Math.cos(t)*d.radius,6.05+Math.max(0,h)*.55,28+Math.sin(t)*d.radius);d.mesh.visible=h>-.15;}
+fountainJet.scale.y=.88+Math.sin(weatherTime*2.4)*.12;fountainJet.position.y=6.23+Math.sin(weatherTime*2.4)*.035;
+for(const r of fountainRipples){const t=(weatherTime*.22+r.phase)%(Math.PI*2);r.mesh.scale.setScalar(.75+t*.18);r.mesh.material.opacity=.42*(1-t/(Math.PI*2));}
+const gust=windEnabled?Math.sin(weatherTime*.42)*.8+Math.sin(weatherTime*.19)*.45:0;for(const p of fogPatches){p.mesh.position.x=camera.position.x+p.offsetX+Math.sin(weatherTime*p.speed+p.phase)*2.2+(windEnabled?gust*.65:0);p.mesh.position.z=camera.position.z+p.offsetZ+Math.cos(weatherTime*p.speed*.7+p.phase)*1.25;}for(const b of fogBanks){b.mesh.position.x=camera.position.x-Math.sin(yaw)*(8+b.offset*8);b.mesh.position.y=.72+b.offset*.13;b.mesh.position.z=camera.position.z-Math.cos(yaw)*(8+b.offset*8);b.mesh.rotation.y=yaw;}if(rainEnabled){for(let i=0;i<rainDrops.length;i++){const d=rainDrops[i];d.y-=d.speed*dt;d.x+=(windEnabled?1.9+gust:0)*dt;if(d.y<0){d.y=17+Math.random()*5;d.x=(Math.random()-.5)*46;d.z=(Math.random()-.5)*46;}const k=i*6;rainPositions[k]=camera.position.x+d.x;rainPositions[k+1]=d.y;rainPositions[k+2]=camera.position.z+d.z;rainPositions[k+3]=camera.position.x+d.x+(windEnabled?.16:.05);rainPositions[k+4]=d.y-.58;rainPositions[k+5]=camera.position.z+d.z;}rainGeometry.attributes.position.needsUpdate=true;}let moving=false;if(started&&!paused&&inspectOverlay.style.display!=='grid'){let f=joyY+(keys.w?1:0)-(keys.s?1:0),s=joyX+(keys.d?1:0)-(keys.a?1:0),l=Math.hypot(f,s);if(l>1){f/=l;s/=l}moving=l>.08;const v=(run?runSpeed:walkSpeed)*dt;move((-Math.sin(yaw)*f+Math.cos(yaw)*s)*v,(-Math.cos(yaw)*f-Math.sin(yaw)*s)*v)}if(cameraBob&&!reduceMotion&&moving){bobTime+=dt*(run?13:8);camera.position.set(px,1.72+Math.sin(bobTime)*.045,pz)}else camera.position.set(px,1.72,pz);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);
 
 const nearby=started&&!paused?nearestExamine():null;interactButton.disabled=!nearby;document.getElementById('room').style.display=locationLabel?'block':'none';document.getElementById('room').textContent=(pz< -3?'THE MANOR · FRONT TERRACE':pz<45?'THE MANOR · FORMAL GARDENS':'THE MANOR · THE DEAD THRESHOLD')+(showCoordinates?' · '+px.toFixed(1)+', '+pz.toFixed(1):'');
 if(now-lastFrame>=1000/frameLimit){lastFrame=now;renderer.render(scene,camera);fpsFrames++;if(now-fpsStart>=500){document.getElementById('performance').textContent='FPS: '+Math.round(fpsFrames*1000/Math.max(1,now-fpsStart));fpsFrames=0;fpsStart=now}}}
