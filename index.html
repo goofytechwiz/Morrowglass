@@ -22,6 +22,23 @@ body.contrast-mode .panel,body.contrast-mode .hint{background:#000!important;col
 .setting-group{scroll-margin:10px}
 .setting-group[hidden]{display:none!important}
 @media(max-width:430px){.setting-tools{grid-template-columns:1fr}.setting-tool:first-child{grid-column:auto}.settings-scroll{max-height:52vh}}
+
+#card{width:min(560px,100%);max-height:calc(100dvh - 30px);overflow-y:auto;overscroll-behavior:contain}
+.menu-chapter-card{max-width:390px;margin:18px auto 19px;padding:15px;background:linear-gradient(135deg,#25291f,#111814);border:1px solid #9c835a;text-align:left;box-shadow:inset 0 0 28px #0005}
+.menu-chapter-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#c7a875;font:9px system-ui;letter-spacing:.18em}
+.menu-chapter-status{padding:5px 7px;border:1px solid #9c835a88;color:#e4d3b2}
+.menu-chapter-name{margin-top:13px;color:#f0e3ca;font:600 16px Georgia,serif;letter-spacing:.08em}
+.menu-chapter-card p{margin:6px 0 14px;color:#bdb5a5;font:11px/1.5 system-ui}
+.menu-primary{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;min-height:54px;padding:14px 16px}
+.menu-primary span{font:24px Georgia,serif}
+.menu-section-label{max-width:390px;margin:0 auto 9px;text-align:left;color:#a99a7d;font:9px system-ui;letter-spacing:.22em}
+.menu-grid{width:min(390px,100%);margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.menu-tile{min-height:76px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:7px;text-align:left;padding:12px;letter-spacing:.08em}
+.menu-tile:last-child{grid-column:1/-1;min-height:58px}
+.tile-title{font:600 10px system-ui;letter-spacing:.14em;color:#e9dcc3}
+.tile-copy{font:10px/1.35 system-ui;letter-spacing:0;color:#aaa996}
+.menu-foot{max-width:390px;margin:18px auto 0;line-height:1.7}
+@media(max-height:720px){#card{padding:20px 18px}.menu-title{font-size:clamp(26px,7vw,39px);margin:12px 0 7px}.menu-tag{margin-bottom:14px}.menu-chapter-card{margin:12px auto;padding:12px}.menu-foot{margin-top:12px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js"}}</script>
 </head>
@@ -29,8 +46,19 @@ body.contrast-mode .panel,body.contrast-mode .hint{background:#000!important;col
 <div id="loading">OPENING THE MANOR GROUNDS…</div>
 <div id="performance">FPS: --</div><div id="hud"><div class="top"><div class="panel"><div class="brand">EXCAPE FROM THE NIGHTMARE FORGE</div><div class="sub">RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</div></div><div class="panel"><div id="room">THE MANOR · FRONT LAWN</div></div></div><div class="bottom"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="hint" id="hint">Drag to look. Use the joystick to explore the manor grounds.</div><div class="actions"><button class="act" id="run">RUN</button><button class="act" id="light">LIGHT</button></div></div></div>
 <div id="intro"><div id="card">
-<div class="menu-mark">AN EXCAPE FROM THE NIGHTMARE FORGE</div>
-<div id="mainView" class="menu-view active"><div class="menu-title">THE HOUSE<br>BEYOND THE GARDENS</div><div class="menu-tag">Some doors remember who left.</div><div class="menu-actions"><button class="menu-btn" id="playGame">BEGIN CHAPTER ONE</button><button class="menu-btn secondary" id="openChapters">CHAPTER SELECT</button><button class="menu-btn secondary" id="openSettings">SETTINGS</button><button class="menu-btn secondary" id="openCredits">CREDITS</button></div><div class="menu-foot">RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</div></div>
+<div class="menu-mark">EXCAPE FROM THE NIGHTMARE FORGE</div>
+<div id="mainView" class="menu-view active">
+<div class="menu-title">THE HOUSE<br>BEYOND THE GARDENS</div>
+<div class="menu-tag">Some doors remember who left.</div>
+<div class="menu-chapter-card"><div class="menu-chapter-top"><span>YOUR STORY</span><span class="menu-chapter-status">CHAPTER ONE</span></div><div class="menu-chapter-name">THE MANOR GROUNDS</div><p>The gates are open. The house is waiting.</p><button class="menu-btn menu-primary" id="playGame">BEGIN CHAPTER ONE <span aria-hidden="true">›</span></button></div>
+<div class="menu-section-label">GAME MENU</div>
+<div class="menu-grid">
+<button class="menu-btn secondary menu-tile" id="openChapters"><span class="tile-title">CHAPTER SELECT</span><span class="tile-copy">Explore the story chapters</span></button>
+<button class="menu-btn secondary menu-tile" id="openSettings"><span class="tile-title">SETTINGS</span><span class="tile-copy">Controls, visuals & accessibility</span></button>
+<button class="menu-btn secondary menu-tile" id="openCredits"><span class="tile-title">CREDITS</span><span class="tile-copy">About this experience</span></button>
+</div>
+<div class="menu-foot">RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</div>
+</div>
 <div id="chaptersView" class="menu-view"><div class="menu-heading">CHAPTER SELECT</div><div class="menu-title" style="font-size:clamp(23px,6vw,34px)">THE HOUSE<br>BEYOND THE GARDENS</div><p class="menu-copy">Chapter One · The estate is waiting. Your story begins at the gates.</p><div class="menu-actions"><button class="menu-btn" id="startChapter">ENTER CHAPTER ONE</button><button class="menu-btn secondary" id="backChapters">BACK TO MAIN MENU</button></div></div>
 <div id="settingsView" class="menu-view"><div class="menu-heading">GAME SETTINGS</div>
 <div class="settings-organizer">
