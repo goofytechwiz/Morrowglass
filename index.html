@@ -177,7 +177,7 @@ function startAudio(){
    mid.type='bandpass';mid.frequency.value=520;mid.Q.value=.55;
    midGain.gain.setValueAtTime(.0001,now);midGain.gain.exponentialRampToValueAtTime(.20,now+.035);midGain.gain.exponentialRampToValueAtTime(.0001,now+2.2);
    crack.connect(mid);mid.connect(midGain);midGain.connect(masterGain);crack.start(now);crack.stop(now+2.3);
-   const sub=audio.createOscillator(),subGain=audio.createGain();sub.type='sine';sub.frequency.setValueAtTime(58,now);sub.frequency.exponentialRampToValueAtTime( thirty=34,now+5.5);
+   const sub=audio.createOscillator(),subGain=audio.createGain();sub.type='sine';sub.frequency.setValueAtTime(58,now);sub.frequency.exponentialRampToValueAtTime(34,now+5.5);
    subGain.gain.setValueAtTime(.0001,now);subGain.gain.exponentialRampToValueAtTime(.16,now+.12);subGain.gain.exponentialRampToValueAtTime(.0001,now+6);
    sub.connect(subGain);subGain.connect(masterGain);sub.start(now);sub.stop(now+6.1);
   };
