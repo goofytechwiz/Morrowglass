@@ -103,8 +103,27 @@ for(const x of [-8,-6.8,-5.6,-4.4,-3.2,-2,0,2,3.2,4.4,5.6,6.8,8]){box(x,1.7,62,.
 box(0,1.2,62,17,.18,.2,iron);for(const x of [-10,10]){box(x,2.3,62,1.3,4.6,1.3,limestone);cyl(x,4.8,62,.95,.95,.45,trim);sphere(x,5.5,62,.58,trim)}
 // Old trees frame the property; trunks and branching limbs remain sparse enough to see the manor.
 const bark=mat(0x34332b);function limb(ax,ay,az,bx,by,bz,r){const a=new THREE.Vector3(ax,ay,az),b=new THREE.Vector3(bx,by,bz),d=b.clone().sub(a);const o=add(new THREE.CylinderGeometry(r*.58,r,d.length(),7),bark,(ax+bx)/2,(ay+by)/2,(az+bz)/2);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())}
-for(let i=0;i<34;i++){const side=i%2?1:-1,x=side*(31+rnd()*38),z=-8+rnd()*105,h=9+rnd()*10;limb(x,0,z,x+(rnd()-.5)*3,h,z,.62);for(let j=0;j<4;j++){const bx=x+(rnd()-.5)*7,by=h*.5+rnd()*h*.48,bz=z+(rnd()-.5)*6;limb(x,h*.58,z,bx,by,bz,.2);limb(bx,by,bz,bx+(rnd()-.5)*5,by+2,bz+(rnd()-.5)*5,.1)}}
+const treeTrunks=[];const foliage=mat(0x26382a),foliage2=mat(0x35452f),foliage3=mat(0x40503a);for(let i=0;i<34;i++){const side=i%2?1:-1,x=side*(31+rnd()*38),z=-8+rnd()*105,h=9+rnd()*10;treeTrunks.push([x,z]);limb(x,0,z,x+(rnd()-.5)*3,h,z,.62);for(let j=0;j<4;j++){const bx=x+(rnd()-.5)*7,by=h*.5+rnd()*h*.48,bz=z+(rnd()-.5)*6;limb(x,h*.58,z,bx,by,bz,.2);limb(bx,by,bz,bx+(rnd()-.5)*5,by+2,bz+(rnd()-.5)*5,.1)}for(let j=0;j<7;j++){const a=rnd()*Math.PI*2,rr=rnd()*3.8,cy=h-1+rnd()*4,leaf=sphere(x+Math.cos(a)*rr,cy,z+Math.sin(a)*rr,2.5+rnd()*2.3,j%3===0?foliage3:j%2?foliage:foliage2);leaf.scale.set(.9+rnd()*.7,.65+rnd()*.55,.9+rnd()*.7)}}
 const grave=mat(0x77786c);for(let i=0;i<16;i++){const x=(rnd()-.5)*66,z=38+rnd()*30,h=1.1+rnd()*1.3;box(x,h/2,z,.8,h,.35,grave);box(x,h*.75,z,.95,.12,.4,grave)}
+// A connected gravel carriage approach from the iron gates to the circular drive.
+const approach=add(new THREE.PlaneGeometry(11,39),gravel,0,.015,47,false);approach.rotation.x=-Math.PI/2;
+const walkMat=mat(0x918b78);for(const [x,z,w,d] of [[0,8,7,18],[-21,21,5,31],[21,21,5,31],[-42,2,4,24],[42,2,4,24]]){const p=add(new THREE.PlaneGeometry(w,d),walkMat,x,.018,z,false);p.rotation.x=-Math.PI/2}
+function bed(x,z,w,d){const soil=mat(0x252d22),b=add(new THREE.BoxGeometry(w,.16,d),soil,x,.04,z);for(let i=0;i<Math.floor(w*d/2.6);i++){const fx=x+(rnd()-.5)*w*.88,fz=z+(rnd()-.5)*d*.82;const shrub=sphere(fx,.32+rnd()*.22,fz,.28+rnd()*.18,[foliage,foliage2,foliage3][i%3]);shrub.scale.set(1,.65,1);if(i%3===0){const bloom=sphere(fx,.58,fz,.12,mat(i%2?0x9a6570:0xc1a477));}}}
+for(const x of [-15,15]){bed(x,17,8,3);bed(x,39,10,4);bed(x,52,7,3)}
+// Low stone edging and clipped yew borders define the garden rooms.
+for(const side of [-1,1]){for(const z of [13,29,47]){box(side*31,.35,z,17,.7,.5,trim)}for(const x of [side*18,side*38]){for(const z of [10,18,26,34,42,50]){const yew=sphere(x,.8,z,.95,foliage);yew.scale.set(1.25,.9,1.1)}}}
+// A rain-dark reflecting pond beside the conservatory, with a small arched footbridge.
+const pond=add(new THREE.CircleGeometry(7,40),new THREE.MeshStandardMaterial({color:0x263f40,metalness:.38,roughness:.2}),55,.04,-3,false);pond.rotation.x=-Math.PI/2;
+for(let i=0;i<18;i++){const a=i*Math.PI*2/18,x=55+Math.cos(a)*7,z=-3+Math.sin(a)*7;const stone=sphere(x,.22,z,.7,limestone);stone.scale.set(1,.35,.8)}
+const bridge=box(55,.65,5,5,.35,12,wood);bridge.rotation.z=0;
+for(const x of [52.7,57.3])for(let z=-.2;z<10;z+=2){cyl(x,1.25,z,.07,.07,1.3,iron,7)}
+// A neglected garden pavilion and stone benches give the grounds landmarks beyond the front door.
+for(const [x,z] of [[-48,26],[48,42]]){cyl(x,2,z,3.1,3.1,.5,trim,20);for(let i=0;i<6;i++){const a=i*Math.PI/3;column(x+Math.cos(a)*2.35,z+Math.sin(a)*2.35,5,.22)}const cap=add(new THREE.ConeGeometry(4.2,2.2,6),roof,x,5.6,z);cap.rotation.y=.2}
+for(const [x,z,rot] of [[-20,5,0],[20,5,0],[-47,10,Math.PI/2],[47,10,Math.PI/2]]){const b=box(x,.65,z,3,.35,1,wood);b.rotation.y=rot;for(const dx of [-1,1])for(const dz of [-.3,.3])box(x+dx,.3,z+dz,.12,.6,.12,iron)}
+// Stone boundary markers and low iron fencing make the property feel enclosed.
+for(const side of [-1,1]){for(let z=-12;z<=92;z+=4){if(z> -4&&z<12)continue;box(side*78,1.05,z,.16,2.1,.16,iron);if(z%8===0) sphere(side*78,2.2,z,.16,brass)}box(side*78,.65,40,.45,1.3,104,shadow)}
+// Subtle ground cover: scattered mossy patches soften the perfectly flat lawn.
+for(let i=0;i<190;i++){const x=(rnd()-.5)*145,z=-4+rnd()*100;if(Math.abs(x)<8&&z>5&&z<62)continue;const patch=sphere(x,.015,z,.45+rnd()*.8, i%3===0?foliage3:grassMat);patch.scale.set(1.8,.025,.9)}
 // Warm lamps on the approach and subtle drifting ground mist.
 for(const [x,z] of [[-12,8],[12,8],[-24,34],[24,34],[-40,4],[40,4],[-12,57],[12,57]]){box(x,1.5,z,.35,3,.35,iron);sphere(x,3.2,z,.28,warm);point(x,3.3,z,0xffb76c,2.0,17)}
 const mistMat=new THREE.MeshBasicMaterial({color:0xb7c4b4,transparent:true,opacity:.055,depthWrite:false});const mist=[];for(let i=0;i<22;i++){const m=add(new THREE.SphereGeometry(1,10,7),mistMat,(rnd()-.5)*100,.7+rnd()*1.4,8+rnd()*80,false);m.scale.set(5+rnd()*6,.28,2+rnd()*3);mist.push(m)}
@@ -114,7 +133,12 @@ const flashlight=new THREE.SpotLight(0xe8f2df,0,46,Math.PI/7,.55,1),target=new T
 const beam=add(new THREE.ConeGeometry(2.2,23,18,1,true),new THREE.MeshBasicMaterial({color:0xe4f0d8,transparent:true,opacity:.07,depthWrite:false,side:THREE.DoubleSide}),0,0,0,false);beam.rotation.x=-Math.PI/2;beam.position.set(0,-.1,-11.5);beam.visible=false;camera.add(beam);
 let lightOn=false;function toggleLight(){lightOn=!lightOn;flashlight.intensity=lightOn?155:0;beam.visible=lightOn;document.getElementById('light').classList.toggle('active',lightOn)}
 let px=0,pz=83,yaw=0,pitch=0,joyX=0,joyY=0,run=false,started=false,magic=false,drag=false,lastX=0,lastY=0;
-function blocked(x,z){return x< -92||x>92||z< -105||z>112}
+function blocked(x,z){if(x< -92||x>92||z< -105||z>112)return true;
+const inside=(x>=-17.2&&x<=17.2&&z>=-36&&z<=-8.7)||(x>=-40&&x<=-16.2&&z>=-35.5&&z<=-7.2)||(x>=16.2&&x<=40&&z>=-35.5&&z<=-7.2)||(x>=37.5&&x<=51&&z>=-34&&z<=-10)||(x>=-14&&x<=14&&z>=-7.2&&z<=-5.2)||(x>=-13&&x<=13&&z>=-56&&z<=-44);if(inside)return true;
+if(Math.hypot(x,z-28)<3.4)return true;if(Math.hypot(x-55,z+3)<5.8)return true;
+for(const [tx,tz] of treeTrunks){if(Math.hypot(x-tx,z-tz)<1.25)return true}
+for(const side of [-1,1]){if(Math.abs(x-side*24)<1.3&&z> -10&&z<57)return true;if(Math.abs(x-side*78)<.8&&z> -12&&z<92)return true}
+return false}
 function move(dx,dz){const nx=px+dx,nz=pz+dz;if(!blocked(nx,pz))px=nx;if(!blocked(px,nz))pz=nz}
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='f')toggleLight()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 const stick=document.getElementById('stick'),nub=document.getElementById('nub');let pointer=null;
