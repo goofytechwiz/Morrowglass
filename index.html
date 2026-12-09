@@ -570,6 +570,28 @@ for(const side of [-1,1]){
 }
 add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,6.25,50.8),new THREE.Vector3(.12,5.8,50.8),new THREE.Vector3(-.08,5.35,50.8)]),10,.045,6,false),deadMetal,0,0,0);
 const thresholdBell=add(new THREE.ConeGeometry(.48,.8,9),deadMetal,0,4.95,50.8);thresholdBell.rotation.x=Math.PI;
+// THE IRON WIDOW GATE — a half-open wrought-iron barrier beneath the dead trees.
+const widowIron=mat(0x171b19,.78,.48),widowRust=mat(0x594536,.55,.82),widowStone=mat(0x45483f,.12,.9);
+for(const side of [-1,1]){
+ const leaf=new THREE.Group();leaf.position.set(side*3.55,0,48.65);leaf.rotation.y=side*.16;
+ const rail=(y,h,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(5.9,h,d),widowIron);m.position.set(0,y,0);m.castShadow=true;leaf.add(m)};
+ rail(.55,.22,.28);rail(4.35,.25,.3);rail(2.45,.14,.22);
+ for(let j=0;j<13;j++){
+  const x=-2.72+j*.453;
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(.105,3.95,.12),widowIron);bar.position.set(x,2.48,0);bar.castShadow=true;leaf.add(bar);
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(.115,.48,5),widowRust);tip.position.set(x,4.63,0);tip.castShadow=true;leaf.add(tip);
+  if(j%3===0){const collar=new THREE.Mesh(new THREE.BoxGeometry(.2,.16,.18),widowRust);collar.position.set(x,1.55,0);leaf.add(collar)}
+ }
+ const medallion=new THREE.Mesh(new THREE.TorusGeometry(.48,.075,7,20),widowRust);medallion.position.set(0,3.35,.04);leaf.add(medallion);
+ const hingeX=-side*2.82;
+ for(const y of [1.05,2.35,3.75]){const hinge=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.62,8),widowRust);hinge.position.set(hingeX,y,.02);leaf.add(hinge)}
+ scene.add(leaf);
+}
+for(const side of [-1,1]){
+ const post=box(side*7.15,2.35,48.65,.42,4.8,.5,widowStone);post.castShadow=true;
+ box(side*7.15,4.82,48.65,.8,.34,.85,deadEdge);
+}
+
 cyl(0,5.38,50.8,.11,.11,.18,deadMetal,8);point(0,4.9,50.8,0x9aa88b,.85,12);
 for(const side of [-1,1])for(let j=0;j<4;j++){const marker=box(side*(11.4+j*.35),.42,43+j*5.2,1.1,.78,.8,deadStone);marker.rotation.y=side*.22;}
 // THE FORGOTTEN CHAPEL — a small stone chapel tucked into the eastern garden.
