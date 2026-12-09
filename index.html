@@ -255,45 +255,52 @@ for(const x of [-8,0,8])windowFront(x,5,-44.4,2.1,3,false);
 box(0,.3,-2,64,.6,22,trim);box(0,1,-12,58,.5,2,trim);
 for(let x=-28;x<=28;x+=2){cyl(x,1.7,-12,.12,.12,1.6,trim,8)}
 for(let i=0;i<14;i++){const z=5-i*.78;box(0,.25+i*.3,z,19+i*.18,.34,1.25,i%2?limestone:trim)}
-// Circular carriage drive and a monumental three-tier Victorian fountain.
+// Circular carriage drive and a newly rebuilt natural-stone estate spring fountain.
 const drive=add(new THREE.RingGeometry(13,19,64),gravel,0,-.02,28,false);drive.rotation.x=-Math.PI/2;
 const island=add(new THREE.CylinderGeometry(7.5,8,.22,64),trim,0,.04,28);
 for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*7,z=28+Math.sin(a)*7;box(x,.1,z,1.6,.18,1.6,trim)}
-const fountainStone=new THREE.MeshStandardMaterial({color:0x66685f,roughness:.94,metalness:.04});
-const fountainEdge=new THREE.MeshStandardMaterial({color:0x969181,roughness:.88,metalness:.06});
-const fountainDark=new THREE.MeshStandardMaterial({color:0x343c37,roughness:.9});
-const fountainWater=new THREE.MeshStandardMaterial({color:0x42666a,roughness:.16,metalness:.32,transparent:true,opacity:.84});
-const fountainGlint=new THREE.MeshBasicMaterial({color:0xa9d1cc,transparent:true,opacity:.5});
+const fountainStone=new THREE.MeshStandardMaterial({color:0x77776d,roughness:.96,metalness:.015});
+const fountainEdge=new THREE.MeshStandardMaterial({color:0xa49d8c,roughness:.88,metalness:.025});
+const fountainDark=new THREE.MeshStandardMaterial({color:0x343b37,roughness:.86});
+const fountainBronze=new THREE.MeshStandardMaterial({color:0x514b38,roughness:.62,metalness:.58});
+const fountainWater=new THREE.MeshStandardMaterial({color:0x527579,roughness:.13,metalness:.22,transparent:true,opacity:.82,side:THREE.DoubleSide});
+const fountainGlint=new THREE.MeshBasicMaterial({color:0xc2ded8,transparent:true,opacity:.46});
 function fountainBowl(radius,height,y){
- const profile=[new THREE.Vector2(0,0),new THREE.Vector2(radius*.48,.05*height),new THREE.Vector2(radius*.72,.13*height),new THREE.Vector2(radius*.9,.38*height),new THREE.Vector2(radius, .78*height),new THREE.Vector2(radius*1.045,.9*height),new THREE.Vector2(radius*1.01,.98*height),new THREE.Vector2(radius*.91,.88*height),new THREE.Vector2(radius*.82,.55*height),new THREE.Vector2(radius*.68,.28*height),new THREE.Vector2(0,.25*height)];
- const bowl=add(new THREE.LatheGeometry(profile,40),fountainStone,0,y,28);bowl.castShadow=true;
- const lip=cyl(0,y+height*.91,28,radius*1.045,radius*1.045,.13,fountainEdge,48);
- const pool=add(new THREE.CircleGeometry(radius*.78,48),fountainWater,0,y+height*.48,28,false);pool.rotation.x=-Math.PI/2;
+ const profile=[new THREE.Vector2(0,0),new THREE.Vector2(radius*.46,.07*height),new THREE.Vector2(radius*.72,.18*height),new THREE.Vector2(radius*.9,.48*height),new THREE.Vector2(radius,.78*height),new THREE.Vector2(radius*1.035,.91*height),new THREE.Vector2(radius,.99*height),new THREE.Vector2(radius*.9,.88*height),new THREE.Vector2(radius*.78,.56*height),new THREE.Vector2(radius*.58,.3*height),new THREE.Vector2(0,.28*height)];
+ const bowl=add(new THREE.LatheGeometry(profile,64),fountainStone,0,y,28);bowl.castShadow=true;
+ const lip=cyl(0,y+height*.91,28,radius*1.035,radius*1.035,.12,fountainEdge,64);
+ const pool=add(new THREE.CircleGeometry(radius*.78,64),fountainWater,0,y+height*.48,28,false);pool.rotation.x=-Math.PI/2;
  return {y,height,radius,pool,lip};
 }
-// Broad lower basin, raised middle basin and a smaller upper bowl.
-cyl(0,.42,28,1.25,1.55,.72,fountainStone,32);
-cyl(0,.86,28,1.65,1.65,.2,fountainEdge,40);
-const lowerBowl=fountainBowl(3.05,1.18,1.02);
-cyl(0,2.25,28,.48,.72,1.12,fountainStone,24);
-for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*.72,z=28+Math.sin(a)*.72;const wing=box(x,2.45,z,.22,.88,.2,fountainEdge);wing.rotation.y=-a;}
-const middleBowl=fountainBowl(1.95,.92,2.95);
-cyl(0,3.85,28,.34,.52,.92,fountainStone,24);
-const upperBowl=fountainBowl(1.12,.72,4.18);
-cyl(0,4.95,28,.23,.34,.72,fountainEdge,20);
-const finial=add(new THREE.SphereGeometry(.42,20,14),fountainEdge,0,5.48,28);finial.scale.set(.72,1.2,.72);
-const finialTip=add(new THREE.ConeGeometry(.19,.52,12),fountainStone,0,5.91,28);
-// Carved grotesque masks and short spouts around the lower bowl.
-for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*2.83,z=28+Math.sin(a)*2.83;const mask=sphere(x,2.08,z,.29,fountainEdge);mask.scale.set(1,.82,.72);const snout=sphere(x+Math.cos(a)*.2,1.98,z+Math.sin(a)*.2,.13,fountainDark);snout.scale.set(1,.8,1);}
+// A broad, shallow reflecting basin replaces the old stacked fountain.
+const basinBase=cyl(0,.28,28,5.15,5.45,.52,fountainStone,80);
+const basinOuter=cyl(0,.56,28,5.48,5.48,.18,fountainEdge,80);
+const basinInner=add(new THREE.RingGeometry(4.78,5.18,80),fountainDark,0,.665,28,false);basinInner.rotation.x=-Math.PI/2;
+const basinWater=add(new THREE.CircleGeometry(4.72,80),fountainWater,0,.57,28,false);basinWater.rotation.x=-Math.PI/2;
+const lowerBowl={pool:basinWater};
+for(let i=0;i<24;i++){const a=i*Math.PI*2/24,x=Math.cos(a)*5.28,z=28+Math.sin(a)*5.28;const coping=box(x,.7,z,.42,.22,.42,fountainEdge);coping.rotation.y=-a;}
+// One generous scalloped stone shell bowl on a carved, fluted pedestal.
+cyl(0,1.02,28,.92,1.16,.72,fountainStone,40);
+cyl(0,1.43,28,1.18,1.18,.16,fountainEdge,48);
+const pedestal=cyl(0,2.05,28,.54,.78,1.18,fountainStone,40);
+for(let i=0;i<16;i++){const a=i*Math.PI/8,x=Math.cos(a)*.73,z=28+Math.sin(a)*.73;const rib=box(x,2.05,z,.095,1.05,.095,fountainEdge);rib.rotation.y=-a;}
+cyl(0,2.72,28,.95,.95,.2,fountainEdge,48);
+const middleBowl=fountainBowl(2.28,.94,2.72);
+cyl(0,3.52,28,.3,.42,.68,fountainStone,32);
+const upperBowl={pool:add(new THREE.CircleGeometry(.34,32),fountainWater,0,3.91,28,false)};
+upperBowl.pool.rotation.x=-Math.PI/2;
+const crown=add(new THREE.SphereGeometry(.34,20,14),fountainEdge,0,4.06,28);crown.scale.set(.8,1.12,.8);
+const crownTip=add(new THREE.ConeGeometry(.13,.36,16),fountainStone,0,4.38,28);
+// Four aged bronze lion-mask outlets set into the basin's inner rim.
+for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4,x=Math.cos(a)*4.25,z=28+Math.sin(a)*4.25;const head=sphere(x,1.05,z,.34,fountainBronze);head.scale.set(1,.92,.72);const muzzle=sphere(x+Math.cos(a)*.22,.98,z+Math.sin(a)*.22,.16,fountainEdge);muzzle.scale.set(1,.8,1);const spout=add(new THREE.TorusGeometry(.14,.045,8,18),fountainBronze,x+Math.cos(a)*.38,.92,z+Math.sin(a)*.38,false);spout.rotation.x=Math.PI/2;spout.rotation.z=-a;}
 const fountainWaterSurfaces=[lowerBowl.pool,middleBowl.pool,upperBowl.pool];
 const fountainStreams=[];
-function fountainCascade(radius,topY,bottomY,count,phase=0){for(let i=0;i<count;i++){const a=i*Math.PI*2/count+phase,topR=radius*.72,bottomR=radius*1.0;const pts=[new THREE.Vector3(Math.cos(a)*topR,topY,28+Math.sin(a)*topR),new THREE.Vector3(Math.cos(a)*radius*.88,topY-.25,28+Math.sin(a)*radius*.88),new THREE.Vector3(Math.cos(a)*bottomR,bottomY,28+Math.sin(a)*bottomR)];const curve=new THREE.CatmullRomCurve3(pts);const stream=add(new THREE.TubeGeometry(curve,12,.035,5,false),fountainGlint,0,0,0,false);fountainStreams.push({mesh:stream,phase:i*.8});}}
-fountainCascade(1.95,3.77,3.35,12,.1);
-fountainCascade(3.05,2.12,1.66,16,.22);
-// Fine vertical jet and droplets above the finial.
-const fountainJet=add(new THREE.CylinderGeometry(.035,.065,.9,8),fountainGlint,0,6.28,28,false);
-const fountainDroplets=[];for(let i=0;i<9;i++){const drop=add(new THREE.SphereGeometry(.055+(i%3)*.018,8,6),fountainGlint,0,6.1,28,false);fountainDroplets.push({mesh:drop,phase:i*.69,radius:.12+(i%3)*.07});}
-const fountainRipples=[];for(let i=0;i<3;i++){const ring=add(new THREE.TorusGeometry(.35+i*.22,.012,5,48),fountainGlint,0,1.62+i*.005,28,false);ring.rotation.x=Math.PI/2;fountainRipples.push({mesh:ring,phase:i*2.1});}
+function fountainCascade(radius,topY,bottomY,count,phase=0){for(let i=0;i<count;i++){const a=i*Math.PI*2/count+phase,topR=radius*.74,bottomR=radius*.98;const pts=[new THREE.Vector3(Math.cos(a)*topR,topY,28+Math.sin(a)*topR),new THREE.Vector3(Math.cos(a)*radius*.9,topY-.22,28+Math.sin(a)*radius*.9),new THREE.Vector3(Math.cos(a)*bottomR,bottomY,28+Math.sin(a)*bottomR)];const curve=new THREE.CatmullRomCurve3(pts);const stream=add(new THREE.TubeGeometry(curve,14,.026,5,false),fountainGlint,0,0,0,false);fountainStreams.push({mesh:stream,phase:i*.8});}}
+fountainCascade(2.28,3.56,.66,20,.1);
+// A modest central plume and droplets fall back into the shell bowl.
+const fountainJet=add(new THREE.CylinderGeometry(.025,.052,.58,10),fountainGlint,0,4.72,28,false);
+const fountainDroplets=[];for(let i=0;i<8;i++){const drop=add(new THREE.SphereGeometry(.045+(i%3)*.012,8,6),fountainGlint,0,4.65,28,false);fountainDroplets.push({mesh:drop,phase:i*.79,radius:.1+(i%3)*.055});}
+const fountainRipples=[];for(let i=0;i<4;i++){const ring=add(new THREE.TorusGeometry(.38+i*.2,.012,5,48),fountainGlint,0,.585+i*.003,28,false);ring.rotation.x=Math.PI/2;fountainRipples.push({mesh:ring,phase:i*1.7});}
 // Garden paths, hedges, clipped shrubs and old stone urns.
 function hedge(x,z,w,d){const h=box(x,.8,z,w,1.6,d,mat(0x293c2d));return h}
 for(const side of [-1,1]){hedge(side*24,8,2,32);hedge(side*24,44,2,25);hedge(side*13,47,18,2);hedge(side*39,5,2,22)}
@@ -800,8 +807,8 @@ const clock=new THREE.Clock();
 function animate(now=0){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);weatherTime+=dt;
 for(let i=0;i<fountainWaterSurfaces.length;i++){const w=fountainWaterSurfaces[i];w.material.opacity=.76+Math.sin(weatherTime*1.7+i)*.08;w.rotation.z=weatherTime*(i%2?.12:-.09);}
 for(const item of fountainStreams){item.mesh.scale.y=.94+Math.sin(weatherTime*2.1+item.phase)*.08;}
-for(let i=0;i<fountainDroplets.length;i++){const d=fountainDroplets[i],t=(weatherTime*.8+d.phase)%(Math.PI*2),h=Math.sin(t);d.mesh.position.set(Math.cos(t)*d.radius,6.05+Math.max(0,h)*.55,28+Math.sin(t)*d.radius);d.mesh.visible=h>-.15;}
-fountainJet.scale.y=.88+Math.sin(weatherTime*2.4)*.12;fountainJet.position.y=6.23+Math.sin(weatherTime*2.4)*.035;
+for(let i=0;i<fountainDroplets.length;i++){const d=fountainDroplets[i],t=(weatherTime*.8+d.phase)%(Math.PI*2),h=Math.sin(t);d.mesh.position.set(Math.cos(t)*d.radius,4.58+Math.max(0,h)*.48,28+Math.sin(t)*d.radius);d.mesh.visible=h>-.15;}
+fountainJet.scale.y=.88+Math.sin(weatherTime*2.4)*.12;fountainJet.position.y=4.69+Math.sin(weatherTime*2.4)*.025;
 for(const r of fountainRipples){const t=(weatherTime*.22+r.phase)%(Math.PI*2);r.mesh.scale.setScalar(.75+t*.18);r.mesh.material.opacity=.42*(1-t/(Math.PI*2));}
 const gust=windEnabled?Math.sin(weatherTime*.42)*.8+Math.sin(weatherTime*.19)*.45:0;for(const p of fogPatches){p.mesh.position.x=camera.position.x+p.offsetX+Math.sin(weatherTime*p.speed+p.phase)*2.2+(windEnabled?gust*.65:0);p.mesh.position.z=camera.position.z+p.offsetZ+Math.cos(weatherTime*p.speed*.7+p.phase)*1.25;}for(const b of fogBanks){b.mesh.position.x=camera.position.x-Math.sin(yaw)*(8+b.offset*8);b.mesh.position.y=.72+b.offset*.13;b.mesh.position.z=camera.position.z-Math.cos(yaw)*(8+b.offset*8);b.mesh.rotation.y=yaw;}if(rainEnabled){for(let i=0;i<rainDrops.length;i++){const d=rainDrops[i];d.y-=d.speed*dt;d.x+=(windEnabled?1.9+gust:0)*dt;if(d.y<0){d.y=17+Math.random()*5;d.x=(Math.random()-.5)*46;d.z=(Math.random()-.5)*46;}const k=i*6;rainPositions[k]=camera.position.x+d.x;rainPositions[k+1]=d.y;rainPositions[k+2]=camera.position.z+d.z;rainPositions[k+3]=camera.position.x+d.x+(windEnabled?.16:.05);rainPositions[k+4]=d.y-.58;rainPositions[k+5]=camera.position.z+d.z;}rainGeometry.attributes.position.needsUpdate=true;}let moving=false;if(started&&!paused&&inspectOverlay.style.display!=='grid'){let f=joyY+(keys.w?1:0)-(keys.s?1:0),s=joyX+(keys.d?1:0)-(keys.a?1:0),l=Math.hypot(f,s);if(l>1){f/=l;s/=l}moving=l>.08;const v=(run?runSpeed:walkSpeed)*dt;move((-Math.sin(yaw)*f+Math.cos(yaw)*s)*v,(-Math.cos(yaw)*f-Math.sin(yaw)*s)*v)}if(cameraBob&&!reduceMotion&&moving){bobTime+=dt*(run?13:8);camera.position.set(px,1.72+Math.sin(bobTime)*.045,pz)}else camera.position.set(px,1.72,pz);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);
 
