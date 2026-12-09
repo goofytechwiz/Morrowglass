@@ -444,6 +444,60 @@ for(const side of [-1,1]){
   const rail=box(side*12.1,2.15,1.65,.22,.22,8.8,iron);rail.rotation.x=-.22;
   for(let i=0;i<9;i++)cyl(side*(10.3+i*.2),1.3+i*.14,5.1-i*.78,.07,.07,1.2,iron,8);
 }
+// THE GRAND ENTRANCE — monumental steps, carved double doors and aged brass.
+const entranceMarble=mat(0xaaa18e),entranceEdge=mat(0x746e60),doorDeep=mat(0x211a16),doorRaised=mat(0x493326),doorRecess=mat(0x171714),agedBrass=mat(0x80643a),brassHighlight=mat(0xb08b4c);
+// Broad central staircase: each tread has a thick nosing and weather-darkened riser.
+for(let i=0;i<11;i++){
+ const z=3.1-i*.88,y=.24+i*.19;
+ box(0,y,z,13.8,.38,.96,entranceMarble);
+ box(0,y+.2,z-.47,14,.12,.12,entranceEdge);
+}
+// Landing and paired massive plinths flanking the approach.
+box(0,2.25,-6.25,14.2,.48,4.1,entranceMarble);
+for(const side of [-1,1]){
+ box(side*7.55,1.2,-5.5,1.9,2.4,2.1,entranceEdge);
+ box(side*7.55,2.48,-5.5,2.35,.3,2.5,entranceMarble);
+ box(side*7.55,2.68,-5.5,1.8,.12,1.95,agedBrass);
+ // Tall old lanterns, glass housings and pointed caps.
+ box(side*7.55,4.0,-5.5,.72,2.35,.72,iron);
+ box(side*7.55,4.0,-5.91,.48,1.35,.08,warm);
+ for(const dx of [-.36,.36])box(side*7.55+dx,4,-5.5,.07,1.55,.07,agedBrass);
+ const cap=add(new THREE.ConeGeometry(.62,.72,4),iron,side*7.55,5.52,-5.5);cap.rotation.y=Math.PI/4;
+ sphere(side*7.55,5.95,-5.5,.13,brassHighlight);
+}
+// Replace the plain visual impression of the door with two individually panelled leaves.
+for(const side of [-1,1]){
+ const cx=side*1.04;
+ box(cx,5.05,-9.43,2.02,7.45,.18,doorDeep);
+ for(const y of [2.0,4.35,6.8]){
+  box(cx, y,-9.56,1.58,1.9,.12,doorRaised);
+  box(cx, y,-9.64,1.32,1.62,.08,doorDeep);
+  box(cx, y,-9.7,1.12,1.42,.07,doorRaised);
+ }
+ for(const xoff of [-.78,.78]){
+  box(cx+xoff,5.0,-9.57,.12,6.85,.15,agedBrass);
+  for(const y of [1.8,3.2,5.1,7.0,8.2])sphere(cx+xoff,y,-9.68,.075,brassHighlight);
+ }
+ // Raised central vertical moulding and old nail heads.
+ box(cx,5.0,-9.66,.12,6.9,.12,agedBrass);
+ for(let y=1.7;y<8.4;y+=.48)sphere(cx+side*.48,y,-9.68,.045,agedBrass);
+ // Heavy ring pull and decorative backplate.
+ box(cx-side*.63,5.05,-9.76,.38,.62,.1,agedBrass);
+ sphere(cx-side*.63,5.1,-9.86,.2,brassHighlight);
+ const ring=add(new THREE.TorusGeometry(.22,.045,8,20),agedBrass,cx-side*.63,4.72,-9.83);
+ ring.rotation.x=Math.PI/2;
+}
+// Carved lintel, layered architrave and weathered keystone above the doors.
+box(0,9.12,-9.48,5.45,.42,.52,entranceEdge);
+box(0,9.42,-9.5,5.9,.18,.62,entranceMarble);
+box(0,9.78,-9.5,.92,.55,.66,agedBrass);
+const crest=add(new THREE.OctahedronGeometry(.34,0),brassHighlight,0,9.8,-9.88);crest.rotation.z=Math.PI/4;
+for(const side of [-1,1]){
+ box(side*2.82,5.15,-9.48,.42,7.9,.58,entranceMarble);
+ box(side*2.82,9.2,-9.53,.78,.42,.72,entranceEdge);
+ box(side*2.82,1.2,-9.53,.78,.42,.72,entranceEdge);
+ for(let y=1.8;y<8.8;y+=.7)box(side*2.82,y,-9.81,.5,.09,.08,entranceEdge);
+}
 // Raised stone window sills and shallow pediments on the principal facade.
 for(const x of [-14,-9.3,-4.65,0,4.65,9.3,14]){
   for(const y of [7.2,15.3]){
