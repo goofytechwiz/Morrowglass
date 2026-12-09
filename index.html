@@ -154,47 +154,53 @@ renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX
 document.getElementById('run').addEventListener('pointerdown',()=>run=true);['pointerup','pointercancel','pointerleave'].forEach(v=>document.getElementById('run').addEventListener(v,()=>run=false));
 document.getElementById('light').addEventListener('click',toggleLight);document.getElementById('spell').addEventListener('click',()=>{magic=!magic;document.getElementById('spell').classList.toggle('active',magic);scene.fog.density=magic?.0062:.0082;moon.intensity=magic?2.8:2.0});
 let audio=null,audioOn=true,windGain=null,rainGain=null,masterGain=null;
-function noiseSource(ctx){const b=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const src=ctx.createBufferSource();src.buffer=b;src.loop=true;return src}
+function noiseSource(ctx){const b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const src=ctx.createBufferSource();src.buffer=b;src.loop=true;return src}
+function playThunder(){
+ if(!audio||!audioOn)return;
+ const now=audio.currentTime;
+ const boom=noiseSource(audio),lp=audio.createBiquadFilter(),bg=audio.createGain();
+ lp.type='lowpass';lp.frequency.setValueAtTime(260,now);lp.frequency.exponentialRampToValueAtTime(38,now+4.8);
+ bg.gain.setValueAtTime(.0001,now);bg.gain.exponentialRampToValueAtTime(.95,now+.06);bg.gain.exponentialRampToValueAtTime(.0001,now+8);
+ boom.connect(lp);lp.connect(bg);bg.connect(masterGain);boom.start(now);boom.stop(now+8.1);
+ const crack=noiseSource(audio),bp=audio.createBiquadFilter(),cg=audio.createGain();
+ bp.type='bandpass';bp.frequency.value=850;bp.Q.value=.45;
+ cg.gain.setValueAtTime(.0001,now);cg.gain.exponentialRampToValueAtTime(.32,now+.025);cg.gain.exponentialRampToValueAtTime(.0001,now+1.8);
+ crack.connect(bp);bp.connect(cg);cg.connect(masterGain);crack.start(now);crack.stop(now+1.9);
+ const sub=audio.createOscillator(),sg=audio.createGain();sub.type='sine';sub.frequency.setValueAtTime(62,now);sub.frequency.exponentialRampToValueAtTime(31,now+5.8);
+ sg.gain.setValueAtTime(.0001,now);sg.gain.exponentialRampToValueAtTime(.24,now+.1);sg.gain.exponentialRampToValueAtTime(.0001,now+6.5);
+ sub.connect(sg);sg.connect(masterGain);sub.start(now);sub.stop(now+6.6);
+}
 function startAudio(){
  try{
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-  if(audio){if(audio.state!=='running')audio.resume().catch(()=>{});return}
-  audio=new AC();
-  masterGain=audio.createGain();masterGain.gain.value=audioOn?.9:0;masterGain.connect(audio.destination);
-  const compressor=audio.createDynamicsCompressor();compressor.threshold.value=-22;compressor.knee.value=18;compressor.ratio.value=4;compressor.attack.value=.012;compressor.release.value=.35;
-  masterGain.disconnect();masterGain.connect(compressor);compressor.connect(audio.destination);
-  const wind=noiseSource(audio),wf=audio.createBiquadFilter();wf.type='lowpass';wf.frequency.value=420;windGain=audio.createGain();windGain.gain.value=.30;wind.connect(wf);wf.connect(windGain);windGain.connect(masterGain);wind.start();
-  const rainSrc=noiseSource(audio),rf=audio.createBiquadFilter(),rl=audio.createBiquadFilter();rf.type='highpass';rf.frequency.value=850;rl.type='lowpass';rl.frequency.value=6800;rainGain=audio.createGain();rainGain.gain.value=.24;rainSrc.connect(rf);rf.connect(rl);rl.connect(rainGain);rainGain.connect(masterGain);rainSrc.start();
-  const drone=audio.createOscillator(),dg=audio.createGain(),df=audio.createBiquadFilter();drone.type='sine';drone.frequency.value=42;dg.gain.value=.025;df.type='lowpass';df.frequency.value=95;drone.connect(df);df.connect(dg);dg.connect(masterGain);drone.start();
-  window.playThunder=()=>{
-   if(!audio||!audioOn||audio.state!=='running')return;
-   const now=audio.currentTime;
-   const rumble=noiseSource(audio),low=audio.createBiquadFilter(),lowGain=audio.createGain();
-   low.type='lowpass';low.frequency.setValueAtTime(210,now);low.frequency.exponentialRampToValueAtTime(48,now+4.2);
-   lowGain.gain.setValueAtTime(.0001,now);lowGain.gain.exponentialRampToValueAtTime(.72,now+.08);lowGain.gain.exponentialRampToValueAtTime(.0001,now+7.5);
-   rumble.connect(low);low.connect(lowGain);lowGain.connect(masterGain);rumble.start(now);rumble.stop(now+7.7);
-   const crack=noiseSource(audio),mid=audio.createBiquadFilter(),midGain=audio.createGain();
-   mid.type='bandpass';mid.frequency.value=520;mid.Q.value=.55;
-   midGain.gain.setValueAtTime(.0001,now);midGain.gain.exponentialRampToValueAtTime(.20,now+.035);midGain.gain.exponentialRampToValueAtTime(.0001,now+2.2);
-   crack.connect(mid);mid.connect(midGain);midGain.connect(masterGain);crack.start(now);crack.stop(now+2.3);
-   const sub=audio.createOscillator(),subGain=audio.createGain();sub.type='sine';sub.frequency.setValueAtTime(58,now);sub.frequency.exponentialRampToValueAtTime(34,now+5.5);
-   subGain.gain.setValueAtTime(.0001,now);subGain.gain.exponentialRampToValueAtTime(.16,now+.12);subGain.gain.exponentialRampToValueAtTime(.0001,now+6);
-   sub.connect(subGain);subGain.connect(masterGain);sub.start(now);sub.stop(now+6.1);
-  };
-  audio.resume().catch(()=>{});
+  if(!audio){
+   audio=new AC();
+   const compressor=audio.createDynamicsCompressor();compressor.threshold.value=-18;compressor.knee.value=20;compressor.ratio.value=3;compressor.attack.value=.008;compressor.release.value=.4;compressor.connect(audio.destination);
+   masterGain=audio.createGain();masterGain.gain.value=.9;masterGain.connect(compressor);
+   const wind=noiseSource(audio),wf=audio.createBiquadFilter();wf.type='lowpass';wf.frequency.value=520;windGain=audio.createGain();windGain.gain.value=.62;wind.connect(wf);wf.connect(windGain);windGain.connect(masterGain);wind.start();
+   const rain=noiseSource(audio),rh=audio.createBiquadFilter(),rl=audio.createBiquadFilter(),rg=audio.createGain();rh.type='highpass';rh.frequency.value=500;rl.type='lowpass';rl.frequency.value=8500;rg.gain.value=.48;rain.connect(rh);rh.connect(rl);rl.connect(rg);rg.connect(masterGain);rain.start();
+   const gust=audio.createOscillator(),lfo=audio.createGain();gust.frequency.value=.16;lfo.gain.value=.18;gust.connect(lfo);lfo.connect(windGain.gain);gust.start();
+   window.playThunder=playThunder;
+  }
+  if(audio.state!=='running')audio.resume().then(()=>{if(masterGain)masterGain.gain.setTargetAtTime(audioOn?.9:0,audio.currentTime,.08)}).catch(e=>console.warn('Audio resume blocked',e));
  }catch(e){console.warn('Audio unavailable',e)}
 }
 const soundButton=document.getElementById('sound');
 soundButton.textContent='SOUND ON';soundButton.classList.add('active');
+soundButton.addEventListener('pointerdown',()=>{startAudio()});
 soundButton.addEventListener('click',()=>{
- audioOn=!audioOn;soundButton.textContent=audioOn?'SOUND ON':'SOUND OFF';soundButton.classList.toggle('active',audioOn);
- if(audio){if(audioOn)audio.resume().then(()=>{if(masterGain)masterGain.gain.setTargetAtTime(.9,audio.currentTime,.15)}).catch(()=>{});else if(masterGain)masterGain.gain.setTargetAtTime(0,audio.currentTime,.15)}
- else if(audioOn)startAudio();
+ audioOn=!audioOn;soundButton.textContent=audioOn?'SOUND ON · TEST THUNDER':'SOUND OFF';soundButton.classList.toggle('active',audioOn);
+ if(audioOn){startAudio();if(audio&&audio.state==='running')playThunder();else if(audio)audio.resume().then(()=>playThunder()).catch(()=>{})}
+ else if(masterGain&&audio)masterGain.gain.setTargetAtTime(0,audio.currentTime,.08);
 });
-document.getElementById('enter').addEventListener('click',()=>{
+const enterButton=document.getElementById('enter');
+enterButton.addEventListener('pointerdown',()=>startAudio());
+enterButton.addEventListener('click',()=>{
  started=true;document.getElementById('intro').style.display='none';
  document.getElementById('hint').textContent='Follow the gravel drive to the manor entrance. Drag to look around.';
- startAudio();if(audio&&audio.state!=='running')audio.resume().catch(()=>{});
+ startAudio();
+ if(audio&&audio.state==='running')playThunder();
+ else if(audio)audio.resume().then(()=>playThunder()).catch(()=>{});
 });
 const clock=new THREE.Clock(),bolt=new THREE.DirectionalLight(0xe4f0ed,0);bolt.position.set(-25,45,30);scene.add(bolt);let nextBolt=7,flash=0,nextThunder=4,ghostClock=0;
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(started){let f=joyY+(keys.w?1:0)-(keys.s?1:0),s=joyX+(keys.d?1:0)-(keys.a?1:0),l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const v=(run?7:3.8)*dt;move((-Math.sin(yaw)*f+Math.cos(yaw)*s)*v,(-Math.cos(yaw)*f-Math.sin(yaw)*s)*v)}camera.position.set(px,1.72,pz);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);
