@@ -124,6 +124,75 @@ for(const [x,z,rot] of [[-20,5,0],[20,5,0],[-47,10,Math.PI/2],[47,10,Math.PI/2]]
 for(const side of [-1,1]){for(let z=-12;z<=92;z+=4){if(z> -4&&z<12)continue;box(side*78,1.05,z,.16,2.1,.16,iron);if(z%8===0) sphere(side*78,2.2,z,.16,brass)}box(side*78,.65,40,.45,1.3,104,shadow)}
 // Subtle ground cover: scattered mossy patches soften the perfectly flat lawn.
 for(let i=0;i<190;i++){const x=(rnd()-.5)*145,z=-4+rnd()*100;if(Math.abs(x)<8&&z>5&&z<62)continue;const patch=sphere(x,.015,z,.45+rnd()*.8, i%3===0?foliage3:grassMat);patch.scale.set(1.8,.025,.9)}
+
+// Architectural pass: layered stonework, roof dormers, chimneys and richer wing facades.
+for(const x of [-12,-4,4,12]){dormer(x,-10.2)}
+for(const x of [-13.5,13.5]){
+  box(x,30.5,-29,2.4,7,2.4,limestone);box(x,34,-29,2.9,.5,2.9,trim);
+  box(x,30.5,-15,2.2,6,2.2,limestone);box(x,33.5,-15,2.7,.45,2.7,trim);
+}
+for(const side of [-1,1]){
+  for(const x of [side*22,side*29,side*36]){
+    windowFront(x,8.1,-6.72,2.1,3.8,(Math.abs(x)===29));
+    box(x,10.2,-6.92,2.8,.18,.55,trim);
+  }
+  // Stone corner quoins make the long wings read as substantial masonry.
+  for(const z of [-34,-8])for(let y=1.4;y<14;y+=2.4){
+    box(side*39.55,y,z,.42,1.25,.5,trim);
+  }
+}
+// Carved entrance surround, fanlight and broad split stone staircase.
+box(0,8.65,-9.34,5.5,.42,.38,trim);
+const fan=add(new THREE.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI/2),warm,0,8.65,-9.36);fan.scale.set(1.7,.72,.08);
+for(const side of [-1,1]){
+  for(let i=0;i<8;i++){
+    const z=4.4-i*.72, y=.55+i*.28;
+    box(side*(9.8+i*.34),y,z,.42,.55,1.18,trim);
+  }
+  const rail=box(side*12.1,2.15,1.65,.22,.22,8.8,iron);rail.rotation.x=-.22;
+  for(let i=0;i<9;i++)cyl(side*(10.3+i*.2),1.3+i*.14,5.1-i*.78,.07,.07,1.2,iron,8);
+}
+// Raised stone window sills and shallow pediments on the principal facade.
+for(const x of [-14,-9.3,-4.65,0,4.65,9.3,14]){
+  for(const y of [7.2,15.3]){
+    box(x,y-2.18,-9.42,2.45,.22,.58,trim);
+    const hood=add(new THREE.ConeGeometry(1.35,.55,3),trim,x,y+2.28,-9.38);
+    hood.rotation.y=Math.PI/2;hood.scale.set(1,.55,.22);
+  }
+}
+// A pair of stone bay windows projects from the front corners of the main house.
+for(const x of [-13.5,13.5]){
+  box(x,6.1,-9.65,3.2,6.1,1.15,limestone);
+  for(const dx of [-1,0,1])windowFront(x+dx,6.3,-10.28,.82,3.6,dx===0);
+  box(x,9.3,-10.35,3.6,.28,1.4,trim);box(x,3.05,-10.35,3.6,.28,1.4,trim);
+}
+// Formal garden rooms: clipped parterres, rose beds and stone path markers.
+const rose=mat(0x87515a),paleRose=mat(0xb78b79),leafGreen=mat(0x536443);
+for(const side of [-1,1]){
+  for(const z of [15,34,53]){
+    const x=side*15.2;
+    box(x,.16,z,7.8,.24,5.2,shadow);
+    for(let row=0;row<3;row++)for(let col=0;col<7;col++){
+      const fx=x-3+col, fz=z-1.5+row*1.5;
+      const plant=sphere(fx,.45,fz,.42,leafGreen);plant.scale.set(1,.72,1);
+      if((row+col)%2===0)sphere(fx,.78,fz,.18,(row+col)%4===0?rose:paleRose);
+    }
+  }
+  for(const z of [4,24,44,64]){
+    const post=cyl(side*34,.85,z,.34,.42,1.7,trim,12);
+    sphere(side*34,1.85,z,.42,foliage2);
+  }
+}
+// More substantial old trees and low shrubs around the outer lawn.
+for(const [x,z] of [[-58,8],[58,15],[-61,48],[62,61],[-45,76],[45,82]]){
+  const h=12+rnd()*3;limb(x,0,z,x+.5,h,z,.82);
+  for(let k=0;k<5;k++){
+    const a=k*Math.PI*2/5,tx=x+Math.cos(a)*3.2,tz=z+Math.sin(a)*3.2;
+    limb(x,h*.58,z,tx,h+1,tz,.24);
+    const crown=sphere(tx,h+1.6,tz,3.4,k%2?foliage:foliage2);crown.scale.set(1,.82,1);
+  }
+}
+
 // Warm lamps illuminate the approach.
 for(const [x,z] of [[-12,8],[12,8],[-24,34],[24,34],[-40,4],[40,4],[-12,57],[12,57]]){box(x,1.5,z,.35,3,.35,iron);sphere(x,3.2,z,.28,warm);point(x,3.3,z,0xffb76c,2.0,17)}
 
