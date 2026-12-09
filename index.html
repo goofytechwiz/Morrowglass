@@ -400,6 +400,62 @@ for(const side of [-1,1]){
 }
 for(let i=0;i<26;i++){const side=i%2?1:-1,x=side*(66+rnd()*26),z=-28+rnd()*125;const mound=sphere(x,-.9,z,9+rnd()*10,mat(i%3?0x344333:0x3c4937));mound.scale.set(1.8,.28,1.25)}
 
+// THE OLD SERVICE YARD — carriage house and gardener's cottage beyond the formal lawn.
+const outbuildingWall=mat(0x68695e),outbuildingRoof=mat(0x303a35),doorWood=mat(0x30251d),pathStone=mat(0x777366);
+function estateOutbuilding(cx,cz,w,d,label){
+  box(cx,3.3,cz,w,6.6,d,outbuildingWall);
+  roofSlab(cx-w*.25,6.85,cz,w*.58,d+1.5,-.42,outbuildingRoof);
+  roofSlab(cx+w*.25,6.85,cz,w*.58,d+1.5,.42,outbuildingRoof);
+  box(cx,2.15,cz-d/2-.2,2.5,4.3,.25,doorWood);
+  box(cx,4.45,cz-d/2-.36,3.1,.25,.35,trim);
+  for(const dx of [-w*.32,w*.32]){
+    box(cx+dx,3.1,cz-d/2-.22,1.35,2.2,.18,shadow);
+    box(cx+dx,3.1,cz-d/2-.34,1.08,1.9,.08,cold);
+    box(cx+dx,3.1,cz-d/2-.42,.08,2,.08,trim);
+  }
+  box(cx,6.45,cz-d/2-.18,w*.7,.28,.3,trim);
+  for(const dx of [-w*.36,w*.36])box(cx+dx,.5,cz-d/2-.5,.18,1,.18,trim);
+}
+estateOutbuilding(-59,-18,18,13);
+estateOutbuilding(59,-14,15,12);
+const servicePath=add(new THREE.PlaneGeometry(9,66),pathStone,-59,.055,25,false);servicePath.rotation.x=-Math.PI/2;
+const cottagePath=add(new THREE.PlaneGeometry(8,55),pathStone,59,.06,26,false);cottagePath.rotation.x=-Math.PI/2;
+for(const x of [-68,-50,50,68])for(const z of [-23,1,25]){
+  const shrub=sphere(x,.62,z,.85,foliage2);shrub.scale.set(1.3,.72,1);
+}
+// THE FAMILY BURIAL GARDEN — a secluded walled memorial plot.
+const graveWall=mat(0x66675e),graveStone=mat(0x969184),graveShadow=mat(0x4a4a43);
+box(59,.75,70,26,1.5,.55,graveWall);box(59,.75,94,26,1.5,.55,graveWall);
+box(46,.75,82,.55,1.5,24,graveWall);box(72,.75,82,.55,1.5,24,graveWall);
+for(const x of [46,59,72])for(const z of [70,94]){
+  box(x,1.65,z,.95,.45,.95,trim);sphere(x,2.15,z,.48,trim);
+}
+for(let row=0;row<3;row++)for(let col=0;col<4;col++){
+  const x=50+col*6,z=75+row*7;
+  box(x,.34,z,2.6,.5,1.2,graveShadow);
+  box(x,1.05,z,1.15,1.9,.38,graveStone);
+  box(x,2.12,z,1.4,.22,.55,graveStone);
+  box(x,1.2,z-.23,.09,1.05,.08,trim);
+}
+const memorial=sphere(59,2.2,68.8,1.15,trim);memorial.scale.set(1.25,1.7,.55);
+const cemeteryWalk=add(new THREE.PlaneGeometry(5,26),pathStone,59,.07,57,false);cemeteryWalk.rotation.x=-Math.PI/2;
+// THE HEDGE MAZE — deliberately open corridors, not a solid hedge block.
+const mazeX=-61,mazeZ=47,hedgeMat=mat(0x354a35);
+const mazeSegments=[
+  [mazeX-11,mazeZ-10,22,.95],[mazeX-11,mazeZ+1,22,.95],
+  [mazeX+11,mazeZ-4,22,.95],[mazeX+11,mazeZ+10,22,.95],
+  [mazeX,mazeZ-10,1,20],[mazeX-5,mazeZ-2,12,1],
+  [mazeX+5,mazeZ+5,12,1],[mazeX-4,mazeZ+10,14,1],
+  [mazeX-5,mazeZ+5,1,10],[mazeX+5,mazeZ-5,1,10]
+];
+for(const [x,z,w,d] of mazeSegments){
+  const hedge=box(x,1.65,z,w,3.3,d,hedgeMat);
+  hedge.castShadow=true;
+}
+for(const [x,z] of [[mazeX-11,mazeZ-10],[mazeX+11,mazeZ-10],[mazeX-11,mazeZ+10],[mazeX+11,mazeZ+10]]){
+  sphere(x,3.55,z,.8,foliage3);
+}
+const mazeApproach=add(new THREE.PlaneGeometry(5,22),pathStone,mazeX,.055,28,false);mazeApproach.rotation.x=-Math.PI/2;
 // Warm lamps illuminate the approach.
 for(const [x,z] of [[-12,8],[12,8],[-24,34],[24,34],[-40,4],[40,4],[-12,57],[12,57]]){box(x,1.5,z,.35,3,.35,iron);sphere(x,3.2,z,.28,warm);point(x,3.3,z,0xffb76c,2.0,17)}
 
@@ -413,6 +469,9 @@ function blocked(x,z){if(x< -92||x>92||z< -105||z>112)return true;
 const inside=(x>=-17.2&&x<=17.2&&z>=-36&&z<=-8.7)||(x>=-40&&x<=-16.2&&z>=-35.5&&z<=-7.2)||(x>=16.2&&x<=40&&z>=-35.5&&z<=-7.2)||(x>=37.5&&x<=51&&z>=-34&&z<=-10)||(x>=-14&&x<=14&&z>=-7.2&&z<=-5.2)||(x>=-13&&x<=13&&z>=-56&&z<=-44);if(inside)return true;
 if(Math.hypot(x,z-28)<3.4)return true;if(Math.hypot(x-55,z+3)<5.8)return true;
 for(const [tx,tz] of treeTrunks){if(Math.hypot(x-tx,z-tz)<1.25)return true}
+if((Math.abs(x+59)<10.2&&Math.abs(z+18)<7.8)||(Math.abs(x-59)<8.7&&Math.abs(z+14)<7.2))return true;
+if((x>45&&x<73&&z>69&&z<95)&&(x<46.8||x>71.2||z<71.5||z>92.5))return true;
+for(const [hx,hz,hw,hd] of mazeSegments){if(Math.abs(x-hx)<hw/2+.65&&Math.abs(z-hz)<hd/2+.65)return true}
 for(const side of [-1,1]){if(Math.abs(x-side*24)<1.3&&z> -10&&z<57)return true;if(Math.abs(x-side*78)<.8&&z> -12&&z<92)return true}
 return false}
 function move(dx,dz){const nx=px+dx,nz=pz+dz;if(!blocked(nx,pz))px=nx;if(!blocked(px,nz))pz=nz}
