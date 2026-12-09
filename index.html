@@ -73,7 +73,7 @@ body.contrast-mode .panel,body.contrast-mode .hint{background:#000!important;col
 <div id="mainView" class="menu-view active">
 <div class="menu-title">THE HOUSE<br>BEYOND THE GARDENS</div>
 <div class="menu-tag">Some doors remember who left.</div>
-<div class="menu-chapter-card"><div class="menu-chapter-top"><span>YOUR STORY</span><span class="menu-chapter-status">CHAPTER ONE</span></div><div class="menu-chapter-name">THE MANOR GROUNDS</div><p>The gates are open. The house is waiting.</p><button class="menu-btn menu-primary" id="playGame">BEGIN CHAPTER ONE <span aria-hidden="true">›</span></button></div>
+<div class="menu-chapter-card"><div class="menu-chapter-top"><span>YOUR STORY</span><span class="menu-chapter-status">CHAPTER ONE</span></div><div class="menu-chapter-name">THE MANOR GROUNDS</div><p>The path is open. The house is waiting.</p><button class="menu-btn menu-primary" id="playGame">BEGIN CHAPTER ONE <span aria-hidden="true">›</span></button></div>
 <div class="menu-section-label">GAME MENU</div>
 <div class="menu-grid">
 <button class="menu-btn secondary menu-tile" id="openChapters"><span class="tile-title">CHAPTER SELECT</span><span class="tile-copy">Explore the story chapters</span></button>
@@ -82,7 +82,7 @@ body.contrast-mode .panel,body.contrast-mode .hint{background:#000!important;col
 </div>
 <div class="menu-foot">RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</div>
 </div>
-<div id="chaptersView" class="menu-view"><div class="menu-heading">CHAPTER SELECT</div><div class="menu-title" style="font-size:clamp(23px,6vw,34px)">THE HOUSE<br>BEYOND THE GARDENS</div><p class="menu-copy">Chapter One · The estate is waiting. Your story begins at the gates.</p><div class="menu-actions"><button class="menu-btn" id="startChapter">ENTER CHAPTER ONE</button><button class="menu-btn secondary" id="backChapters">BACK TO MAIN MENU</button></div></div>
+<div id="chaptersView" class="menu-view"><div class="menu-heading">CHAPTER SELECT</div><div class="menu-title" style="font-size:clamp(23px,6vw,34px)">THE HOUSE<br>BEYOND THE GARDENS</div><p class="menu-copy">Chapter One · The estate is waiting. Your story begins at the threshold.</p><div class="menu-actions"><button class="menu-btn" id="startChapter">ENTER CHAPTER ONE</button><button class="menu-btn secondary" id="backChapters">BACK TO MAIN MENU</button></div></div>
 <div id="settingsView" class="menu-view"><div class="menu-heading">GAME SETTINGS</div>
 <div class="settings-organizer">
 <div class="setting-tools"><label class="setting-tool">QUICK PROFILE<select id="settingsProfile" class="setting-select"><option value="custom">CUSTOM SETTINGS</option><option value="standard">STANDARD HORROR</option><option value="cinematic">CINEMATIC EXPERIENCE</option><option value="performance">MAXIMUM PERFORMANCE</option><option value="accessibility">ACCESSIBILITY FRIENDLY</option></select></label>
@@ -203,16 +203,7 @@ function point(x,y,z,c,p,d){const l=new THREE.PointLight(c,p,d);l.position.set(x
  const slowGust=weatherAudioContext.createOscillator(),slowDepth=weatherAudioContext.createGain();slowGust.frequency.value=.031;slowDepth.gain.value=.025;slowGust.connect(slowDepth);slowDepth.connect(windGain.gain);slowGust.start();}
  const resumed=weatherAudioContext.resume();if(resumed&&typeof resumed.then==='function')resumed.then(()=>updateWeatherAudio()).catch(err=>console.warn('Weather audio resume failed',err));updateWeatherAudio();}catch(err){console.warn('Weather audio unavailable',err)}}
  function updateWeatherAudio(){if(!weatherAudioContext)return;const active=weatherAudioEnabled?weatherVolume:0;if(rainGain)rainGain.gain.setTargetAtTime(rainEnabled?active*.22:0,weatherAudioContext.currentTime,.25);if(windGain)windGain.gain.setTargetAtTime(windEnabled?active*.24:0,weatherAudioContext.currentTime,1.2);}
- let gateApproachSoundPlayed=false,gateAmbientClock=0;
- function playGateSound(kind='creak'){if(!weatherAudioContext||weatherAudioContext.state!=='running')return;const ctx=weatherAudioContext,now=ctx.currentTime;
-  const noise=ctx.createBufferSource();noise.buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*1.8),ctx.sampleRate);const data=noise.buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length);
-  const filter=ctx.createBiquadFilter(),gain=ctx.createGain();filter.type='bandpass';filter.frequency.setValueAtTime(kind==='chain'?1450:kind==='slam'?430:560,now);filter.Q.value=kind==='chain'?2.8:1.1;noise.connect(filter);filter.connect(gain);gain.connect(ctx.destination);
-  const dur=kind==='chain'?.55:kind==='slam'?.9:1.55;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(kind==='chain'?.12:kind==='slam'?.22:.16,now+.035);gain.gain.exponentialRampToValueAtTime(.0001,now+dur);
-  noise.start(now);noise.stop(now+dur);
-  if(kind!=='chain'){const osc=ctx.createOscillator(),og=ctx.createGain();osc.type='triangle';osc.frequency.setValueAtTime(kind==='slam'?92:185,now);osc.frequency.exponentialRampToValueAtTime(kind==='slam'?48:72,now+(kind==='slam'?.48:1.15));og.gain.setValueAtTime(.0001,now);og.gain.exponentialRampToValueAtTime(kind==='slam'?.13:.055,now+.06);og.gain.exponentialRampToValueAtTime(.0001,now+(kind==='slam'?.58:1.3));osc.connect(og);og.connect(ctx.destination);osc.start(now);osc.stop(now+(kind==='slam'?.62:1.35));}
- }
- function gateApproachAudio(dt){if(!started||paused||!weatherAudioContext||weatherAudioContext.state!=='running')return;const d=Math.hypot(px,pz-62);if(d<15&&!gateApproachSoundPlayed){gateApproachSoundPlayed=true;playGateSound('creak');setTimeout(()=>playGateSound('chain'),650);}if(d>24)gateApproachSoundPlayed=false;if(d<10){gateAmbientClock+=dt;if(gateAmbientClock>19){gateAmbientClock=0;playGateSound(Math.random()<.55?'chain':'creak')}}else gateAmbientClock=0;}
-scene.add(new THREE.HemisphereLight(0xc6d1c4,0x252b25,1.25));
+ scene.add(new THREE.HemisphereLight(0xc6d1c4,0x252b25,1.25));
 const moon=new THREE.DirectionalLight(0xd3dfd4,2.0);moon.position.set(-48,72,28);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
 const moonDisc=add(new THREE.SphereGeometry(4.2,20,14),new THREE.MeshBasicMaterial({color:0xd8e0d4}),-78,58,-105,false);
 const lawn=add(new THREE.PlaneGeometry(300,300),grassMat,0,-.2,0,false);lawn.rotation.x=-Math.PI/2;
@@ -289,39 +280,6 @@ for(const x of [-10,10]){
  const pierCap=add(new THREE.ConeGeometry(.62,.65,8),gateTrim,x,6.78,62);pierCap.rotation.y=Math.PI/8;
  for(const z of [61.15,62.85]){box(x,2.8,z,.12,3.2,.12,gateEdge);sphere(x,4.45,z,.12,gateRust)}
 }
-// Two massive hinged leaves meet at the centre. Each leaf is built from rails and individual forged bars.
-for(const side of [-1,1]){
- const inner=side<0?-0.12:.12,outer=side*9.05,mid=side*4.55;
- box(mid,1.05,62,8.95,.34,.34,gateBlack);box(mid,4.02,62,8.95,.34,.34,gateBlack);
- box(mid,2.65,62,8.95,.18,.22,gateEdge);
- box(outer,2.55,62,.42,4.25,.48,gateBlack);
- for(let j=0;j<9;j++){
-  const x=side<0?-8.55+j*1.02:.45+j*1.02;
-  box(x,2.52,62,.105,2.72,.13,gateBlack);
-  const spear=add(new THREE.ConeGeometry(.105,.42,5),gateEdge,x,4.12,62);spear.rotation.z=Math.PI;
-  sphere(x,1.05,62,.14,gateRust);
- }
- for(const y of [1.18,3.94])for(const x of [side<0?-8.55:-.45,side<0?-.45:8.55]){
-  const bolt=sphere(x,y,61.79,.105,gateRust);bolt.scale.set(1,1,.45);
- }
- // Decorative forged rings and paired inward scrolls.
- for(const x of [side*2.0,side*4.1,side*6.2]){
-  const ring=add(new THREE.TorusGeometry(.43,.065,7,20),gateEdge,x,2.72,61.91);ring.rotation.y=Math.PI/2;
-  const curl=add(new THREE.TorusGeometry(.28,.055,7,16,Math.PI*1.45),gateBlack,x-side*.48,2.72,61.9);curl.rotation.y=Math.PI/2;
- }
- // Heavy hinge barrels and straps on the outer edge.
- for(const y of [1.25,3.65]){
-  cyl(outer,y,61.62,.2,.2,.62,gateEdge,10);
-  box(outer-side*.35,y,61.62,.72,.16,.16,gateEdge);
- }
-}
-box(0,1.08,62,.34,.42,.42,gateBlack);box(0,3.98,62,.38,.36,.38,gateEdge);
-const gateCrest=add(new THREE.TorusGeometry(.7,.11,8,24),gateEdge,0,3.08,61.78);gateCrest.rotation.y=Math.PI/2;
-const gateCrestCore=sphere(0,3.08,61.78,.38,gateRust);gateCrestCore.scale.set(.45,1,1);
-// A shallow arched crown and a row of small iron finials finish the silhouette.
-const gateArchCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-9.1,4.15,62),new THREE.Vector3(-6.2,4.7,62),new THREE.Vector3(-3.2,5.05,62),new THREE.Vector3(0,5.18,62),new THREE.Vector3(3.2,5.05,62),new THREE.Vector3(6.2,4.7,62),new THREE.Vector3(9.1,4.15,62)]);
-add(new THREE.TubeGeometry(gateArchCurve,48,.12,8,false),gateEdge,0,0,0);
-for(let x=-8;x<=8;x+=2){const fin=add(new THREE.ConeGeometry(.13,.34,5),gateEdge,x,4.42+1.0*(1-Math.abs(x)/9),62);fin.rotation.z=Math.PI;}
 // Old trees frame the property; trunks and branching limbs remain sparse enough to see the manor.
 const bark=mat(0x34332b);function limb(ax,ay,az,bx,by,bz,r){const a=new THREE.Vector3(ax,ay,az),b=new THREE.Vector3(bx,by,bz),d=b.clone().sub(a);const o=add(new THREE.CylinderGeometry(r*.58,r,d.length(),7),bark,(ax+bx)/2,(ay+by)/2,(az+bz)/2);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
 const treeTrunks=[];const foliage=mat(0x26382a),foliage2=mat(0x35452f),foliage3=mat(0x40503a);for(let i=0;i<34;i++){const side=i%2?1:-1,x=side*(31+rnd()*38),z=-8+rnd()*105,h=9+rnd()*10;treeTrunks.push([x,z]);limb(x,0,z,x+(rnd()-.5)*3,h,z,.62);for(let j=0;j<4;j++){const bx=x+(rnd()-.5)*7,by=h*.5+rnd()*h*.48,bz=z+(rnd()-.5)*6;limb(x,h*.58,z,bx,by,bz,.2);limb(bx,by,bz,bx+(rnd()-.5)*5,by+2,bz+(rnd()-.5)*5,.1)}for(let j=0;j<7;j++){const a=rnd()*Math.PI*2,rr=rnd()*3.8,cy=h-1+rnd()*4,leaf=sphere(x+Math.cos(a)*rr,cy,z+Math.sin(a)*rr,2.5+rnd()*2.3,j%3===0?foliage3:j%2?foliage:foliage2);leaf.scale.set(.9+rnd()*.7,.65+rnd()*.55,.9+rnd()*.7)}}
@@ -592,33 +550,28 @@ for(const [x,z] of [[mazeX-11,mazeZ-10],[mazeX+11,mazeZ-10],[mazeX-11,mazeZ+10],
   sphere(x,3.55,z,.8,foliage3);
 }
 const mazeApproach=add(new THREE.PlaneGeometry(5,22),pathStone,mazeX,.055,28,false);mazeApproach.rotation.x=-Math.PI/2;
-// THE MEMORIAL GATE — a prominent stone arch on the main approach, visible from the starting viewpoint.
-for(const x of [-9,9]){
-  box(x,4.2,51,2.15,8.4,2.4,gateStone);
-  box(x,8.5,51,2.8,.55,3.05,gateTrim);
-  box(x,1,51,3.25,1.1,3.5,gateTrim);
-  box(x,9.25,51,1.25,.95,1.35,gateStone);
-  sphere(x,9.95,51,.72,gateTrim);
-  box(x,5.2,49.72,.13,2.7,.12,gateTrim);
-  box(x,5.2,49.72,1.35,.13,.12,gateTrim);
-  const lantern=box(x,10.75,51,.5,.75,.5,gateIron);
-  sphere(x,11.3,51,.35,warm);
-  point(x,11.35,51,0xffbd78,2.8,22);
-}
-box(0,9.25,51,17.8,1.2,2.5,gateStone);
-roofSlab(0,10.05,51,19,3.4,0,gateTrim);
-box(0,8.8,49.65,3.3,1.55,.25,gateTrim);
-const crest=sphere(0,8.85,49.42,.88,gateIron);crest.scale.set(1,.9,.28);
-box(0,8.85,49.2,.12,1.2,.1,gateTrim);
-box(0,8.85,49.2,1.15,.12,.1,gateTrim);
+// THE WEEPING THRESHOLD — a broken, overgrown passage framed by dead trees and fractured grave-stones.
+const deadStone=mat(0x55564f),deadEdge=mat(0x292e2a,.18,.86),deadBark=mat(0x252923),deadMetal=mat(0x39342c,.62,.72);
 for(const side of [-1,1]){
-  for(const z of [37,43,59]){
-    box(side*13,.65,z,1.15,1.3,.9,gateStone);
-    box(side*13,1.45,z,1.45,.3,1.2,gateTrim);
-    sphere(side*13,2.15,z,.52,gateTrim);
-  }
-  box(side*13,.48,48,1.05,.95,17,gateStone);
+ const x=side*8.1;const plinth=box(x,.72,51,2.9,1.35,3.1,deadStone);plinth.rotation.y=side*.08;
+ const monolith=box(x,4.05,51.1,1.75,6.6,1.95,deadStone);monolith.rotation.z=-side*.055;
+ box(x-side*.16,6.95,51.1,1.55,.34,1.72,deadEdge).rotation.z=side*.18;
+ box(x+side*.22,2.45,50.06,.16,2.3,.08,deadEdge);
+ for(let k=0;k<3;k++){const slash=box(x+side*(.48-k*.31),3.1+k*1.12,50.08,.07,1.05,.08,deadEdge);slash.rotation.z=side*(.22+k*.12);}
+ const trunkCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(x,.8,52.5),new THREE.Vector3(x-side*.45,2.8,52.1),new THREE.Vector3(x+side*.18,4.6,51.7),new THREE.Vector3(x-side*1.2,6.25,51.2),new THREE.Vector3(x-side*2.35,7.05,50.8)]);
+ add(new THREE.TubeGeometry(trunkCurve,18,.34,7,false),deadBark,0,0,0);
+ const branches=[
+ [[x+side*.08,4.4,51.8],[x+side*1.25,5.2,51.6],[x+side*2.05,5.35,50.8],[x+side*2.8,6.2,50.6]],
+ [[x-side*.48,5.3,51.5],[x-side*1.35,5.95,51.1],[x-side*1.65,6.75,50.6]],
+ [[x-side*.85,6.0,51.3],[x-side*1.05,7.15,50.9],[x-side*1.55,7.75,50.7]]
+ ];
+ for(const pts of branches){const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));add(new THREE.TubeGeometry(curve,12,.12,6,false),deadBark,0,0,0);}
+ for(let j=0;j<3;j++){add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(x,.2,52.4+j*.25),new THREE.Vector3(x+side*(1.2+j*.3),.18,52.1+j*.5),new THREE.Vector3(x+side*(2.1+j*.35),.12,51.7+j*.7)]),10,.075,5,false),deadBark,0,0,0);}
 }
+add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,6.25,50.8),new THREE.Vector3(.12,5.8,50.8),new THREE.Vector3(-.08,5.35,50.8)]),10,.045,6,false),deadMetal,0,0,0);
+const thresholdBell=add(new THREE.ConeGeometry(.48,.8,9),deadMetal,0,4.95,50.8);thresholdBell.rotation.x=Math.PI;
+cyl(0,5.38,50.8,.11,.11,.18,deadMetal,8);point(0,4.9,50.8,0x9aa88b,.85,12);
+for(const side of [-1,1])for(let j=0;j<4;j++){const marker=box(side*(11.4+j*.35),.42,43+j*5.2,1.1,.78,.8,deadStone);marker.rotation.y=side*.22;}
 // THE FORGOTTEN CHAPEL — a small stone chapel tucked into the eastern garden.
 const chapelX=76,chapelZ=2;
 box(chapelX,3.45,chapelZ,16,6.9,25,chapelStone);
@@ -681,7 +634,7 @@ if(Math.hypot(x,z-28)<3.4)return true;if(Math.hypot(x-55,z+3)<5.8)return true;
 for(const [tx,tz] of treeTrunks){if(Math.hypot(x-tx,z-tz)<1.25)return true}
 if(Math.abs(x-chapelX)<8.9&&Math.abs(z-chapelZ)<13.1)return true
 if(Math.abs(x-1)<4.0&&Math.abs(z+84)<3.7)return true
-if((Math.abs(x)<9.25&&Math.abs(z-62)<.72)||(Math.abs(x)>7.8&&Math.abs(x)<10.4&&z>49.5&&z<52.5)|| (Math.abs(x)>11.9&&Math.abs(x)<14.1&&z>39&&z<57))return true
+if(((Math.abs(x-8.1)<1.1||Math.abs(x+8.1)<1.1)&&Math.abs(z-51)<4.1))return true
 if((Math.abs(x+59)<10.2&&Math.abs(z+18)<7.8)||(Math.abs(x-59)<8.7&&Math.abs(z+14)<7.2))return true;
 if((x>45&&x<73&&z>69&&z<95)&&(x<46.8||x>71.2||z<71.5||z>92.5))return true;
 for(const [hx,hz,hw,hd] of mazeSegments){if(Math.abs(x-hx)<hw/2+.65&&Math.abs(z-hz)<hd/2+.65)return true}
@@ -707,7 +660,7 @@ const examinePoints=[
 {name:'THE FRONT ENTRANCE',x:0,z:-4.2,radius:4.8,text:'The manor doors rise above the broad entrance steps. Dark wood, aged brass and deep scratches frame a doorway that seems to swallow the light. The doors are not open yet.'},
 {name:'THE CONSERVATORY',x:53,z:-20,radius:5.5,text:'The glass conservatory sits against the manor wing. Several panes are clouded with age, and the garden beyond the glass is difficult to make out.'},
 {name:'THE GARDEN STATUE',x:61,z:-3,radius:5.5,text:'A weathered stone figure watches the garden path. Its face is softened by moss, but its gaze seems fixed on the manor entrance.'},
-{name:'THE IRON GATES',x:0,z:98,radius:5,text:'The estate gates are old wrought iron, decorated with the same crest seen on the fountain. From here, the manor looks distant and strangely unwelcoming.'}
+{name:'THE WEEPING THRESHOLD',x:0,z:51,radius:5,text:'Two dead trees twist above fractured grave-stones. An iron bell hangs over the path. There is no gate here, yet the air feels as though something is deciding whether to let you pass.'}
 ];
 function nearestExamine(){let best=null,bestDistance=Infinity;for(const p of examinePoints){const d=Math.hypot(px-p.x,pz-p.z);if(d<p.radius&&d<bestDistance){best=p;bestDistance=d}}return best}
 function examineNearby(){const p=nearestExamine();if(!p)return;document.getElementById('inspectTitle').textContent=p.name;document.getElementById('inspectText').textContent=p.text;inspectOverlay.style.display='grid';joyX=joyY=0;run=false}
@@ -789,9 +742,9 @@ settingsProfile.addEventListener('change',()=>{const values=profileValues[settin
 document.querySelectorAll('#settingsView input,#settingsView select').forEach(el=>{if(el.id!=='settingsProfile'&&el.id!=='settingsCategory'&&el.id!=='settingsSearch'){el.addEventListener('input',()=>{if(settingsProfile.value!=='custom')settingsProfile.value='custom'});el.addEventListener('change',()=>{if(settingsProfile.value!=='custom')settingsProfile.value='custom'})}});
 filterSettings();
 const clock=new THREE.Clock();
-function animate(now=0){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);weatherTime+=dt;gateApproachAudio(dt);const gust=windEnabled?Math.sin(weatherTime*.42)*.8+Math.sin(weatherTime*.19)*.45:0;for(const p of fogPatches){p.mesh.position.x=camera.position.x+p.offsetX+Math.sin(weatherTime*p.speed+p.phase)*2.2+(windEnabled?gust*.65:0);p.mesh.position.z=camera.position.z+p.offsetZ+Math.cos(weatherTime*p.speed*.7+p.phase)*1.25;}for(const b of fogBanks){b.mesh.position.x=camera.position.x-Math.sin(yaw)*(8+b.offset*8);b.mesh.position.y=.72+b.offset*.13;b.mesh.position.z=camera.position.z-Math.cos(yaw)*(8+b.offset*8);b.mesh.rotation.y=yaw;}if(rainEnabled){for(let i=0;i<rainDrops.length;i++){const d=rainDrops[i];d.y-=d.speed*dt;d.x+=(windEnabled?1.9+gust:0)*dt;if(d.y<0){d.y=17+Math.random()*5;d.x=(Math.random()-.5)*46;d.z=(Math.random()-.5)*46;}const k=i*6;rainPositions[k]=camera.position.x+d.x;rainPositions[k+1]=d.y;rainPositions[k+2]=camera.position.z+d.z;rainPositions[k+3]=camera.position.x+d.x+(windEnabled?.16:.05);rainPositions[k+4]=d.y-.58;rainPositions[k+5]=camera.position.z+d.z;}rainGeometry.attributes.position.needsUpdate=true;}let moving=false;if(started&&!paused&&inspectOverlay.style.display!=='grid'){let f=joyY+(keys.w?1:0)-(keys.s?1:0),s=joyX+(keys.d?1:0)-(keys.a?1:0),l=Math.hypot(f,s);if(l>1){f/=l;s/=l}moving=l>.08;const v=(run?runSpeed:walkSpeed)*dt;move((-Math.sin(yaw)*f+Math.cos(yaw)*s)*v,(-Math.cos(yaw)*f-Math.sin(yaw)*s)*v)}if(cameraBob&&!reduceMotion&&moving){bobTime+=dt*(run?13:8);camera.position.set(px,1.72+Math.sin(bobTime)*.045,pz)}else camera.position.set(px,1.72,pz);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);
+function animate(now=0){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);weatherTime+=dt;const gust=windEnabled?Math.sin(weatherTime*.42)*.8+Math.sin(weatherTime*.19)*.45:0;for(const p of fogPatches){p.mesh.position.x=camera.position.x+p.offsetX+Math.sin(weatherTime*p.speed+p.phase)*2.2+(windEnabled?gust*.65:0);p.mesh.position.z=camera.position.z+p.offsetZ+Math.cos(weatherTime*p.speed*.7+p.phase)*1.25;}for(const b of fogBanks){b.mesh.position.x=camera.position.x-Math.sin(yaw)*(8+b.offset*8);b.mesh.position.y=.72+b.offset*.13;b.mesh.position.z=camera.position.z-Math.cos(yaw)*(8+b.offset*8);b.mesh.rotation.y=yaw;}if(rainEnabled){for(let i=0;i<rainDrops.length;i++){const d=rainDrops[i];d.y-=d.speed*dt;d.x+=(windEnabled?1.9+gust:0)*dt;if(d.y<0){d.y=17+Math.random()*5;d.x=(Math.random()-.5)*46;d.z=(Math.random()-.5)*46;}const k=i*6;rainPositions[k]=camera.position.x+d.x;rainPositions[k+1]=d.y;rainPositions[k+2]=camera.position.z+d.z;rainPositions[k+3]=camera.position.x+d.x+(windEnabled?.16:.05);rainPositions[k+4]=d.y-.58;rainPositions[k+5]=camera.position.z+d.z;}rainGeometry.attributes.position.needsUpdate=true;}let moving=false;if(started&&!paused&&inspectOverlay.style.display!=='grid'){let f=joyY+(keys.w?1:0)-(keys.s?1:0),s=joyX+(keys.d?1:0)-(keys.a?1:0),l=Math.hypot(f,s);if(l>1){f/=l;s/=l}moving=l>.08;const v=(run?runSpeed:walkSpeed)*dt;move((-Math.sin(yaw)*f+Math.cos(yaw)*s)*v,(-Math.cos(yaw)*f-Math.sin(yaw)*s)*v)}if(cameraBob&&!reduceMotion&&moving){bobTime+=dt*(run?13:8);camera.position.set(px,1.72+Math.sin(bobTime)*.045,pz)}else camera.position.set(px,1.72,pz);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);
 
-const nearby=started&&!paused?nearestExamine():null;interactButton.disabled=!nearby;document.getElementById('room').style.display=locationLabel?'block':'none';document.getElementById('room').textContent=(pz< -3?'THE MANOR · FRONT TERRACE':pz<45?'THE MANOR · FORMAL GARDENS':'THE MANOR · IRON GATES')+(showCoordinates?' · '+px.toFixed(1)+', '+pz.toFixed(1):'');
+const nearby=started&&!paused?nearestExamine():null;interactButton.disabled=!nearby;document.getElementById('room').style.display=locationLabel?'block':'none';document.getElementById('room').textContent=(pz< -3?'THE MANOR · FRONT TERRACE':pz<45?'THE MANOR · FORMAL GARDENS':'THE MANOR · THE DEAD THRESHOLD')+(showCoordinates?' · '+px.toFixed(1)+', '+pz.toFixed(1):'');
 if(now-lastFrame>=1000/frameLimit){lastFrame=now;renderer.render(scene,camera);fpsFrames++;if(now-fpsStart>=500){document.getElementById('performance').textContent='FPS: '+Math.round(fpsFrames*1000/Math.max(1,now-fpsStart));fpsFrames=0;fpsStart=now}}}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.3))});
 renderer.render(scene,camera);loading.remove();animate();
