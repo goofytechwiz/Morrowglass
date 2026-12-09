@@ -17,7 +17,7 @@
 <body>
 <div id="loading">OPENING THE MANOR GROUNDS…</div>
 <div id="hud"><div class="top"><div class="panel"><div class="brand">EXCAPE FROM THE NIGHTMARE FORGE</div><div class="sub">RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</div></div><div class="panel"><div id="room">THE MANOR · FRONT LAWN</div></div></div><div class="bottom"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="hint" id="hint">Drag to look. Use the joystick to explore the manor grounds.</div><div class="actions"><button class="act" id="run">RUN</button><button class="act" id="light">LIGHT</button></div></div></div>
-<div id="intro"><div id="card"><div class="eyebrow">THE MANOR · 1:13 AM</div><h1>THE HOUSE<br>BEYOND THE GARDENS</h1><div class="tag">Some doors remember who left.</div><p>Beyond the iron gates stands an immense old manor, its windows glowing above the gardens. A conservatory leans into the mist. The front doors are open — and something inside is waiting.</p><button id="enter">ENTER THE GROUNDS</button></div></div>
+<div id="intro"><div id="card"><div class="eyebrow">THE MANOR · 1:13 AM</div><h1>THE HOUSE<br>BEYOND THE GARDENS</h1><div class="tag">Some doors remember who left.</div><p>Beyond the iron gates stands a vast country estate: a lantern-crowned manor, projecting wings, a glass conservatory and formal gardens stretching into the grounds. The front doors are open — and something inside is waiting.</p><button id="enter">ENTER THE GROUNDS</button></div></div>
 <script type="module">
 import * as THREE from 'three';
 const loading=document.getElementById('loading');
@@ -193,6 +193,43 @@ for(const [x,z] of [[-58,8],[58,15],[-61,48],[62,61],[-45,76],[45,82]]){
   }
 }
 
+// ESTATE REDESIGN — a larger country-house silhouette.
+box(0,33.1,-22,10,5.4,10,limestone);
+for(const x of [-4.2,-2.1,0,2.1,4.2])for(const z of [-26,-18])box(x,33.2,z,.16,4.5,.18,trim);
+for(const z of [-27,-17])box(0,35.7,z,10.8,.38,.45,trim);
+for(const x of [-5.1,5.1])box(x,35.7,-22,.4,.38,10,trim);
+const lanternRoof=add(new THREE.ConeGeometry(7.8,4.8,4),roof,0,39,-22);lanternRoof.rotation.y=Math.PI/4;
+box(0,41.5,-22,2.8,.45,2.8,trim);sphere(0,42.4,-22,.72,brass);
+for(const side of [-1,1]){
+ const cx=side*27.5,cz=-7.2;
+ box(cx,8.2,cz,12.5,16.4,11,limestone);box(cx,16.6,cz,13,.45,11.5,trim);
+ roofSlab(cx-3.2,21,cz,7,13,-.62,roof);roofSlab(cx+3.2,21,cz,7,13,.62,roof);
+ box(cx,23.2,cz,3.2,3.8,3.4,limestone);
+ const cap=add(new THREE.ConeGeometry(2.8,2.4,4),roof,cx,26.2,cz);cap.rotation.y=Math.PI/4;
+ for(const dx of [-3.7,0,3.7]){windowFront(cx+dx,8.1,cz-5.62,1.9,4.2,dx===0);box(cx+dx,10.35,cz-5.88,2.35,.2,.48,trim)}
+ for(const dx of [-2.8,2.8])column(cx+dx,cz-7.3,6,.36);
+ box(cx,6.2,cz-7.3,7,.5,1.5,trim);
+}
+box(0,8.9,-11.5,17,.7,7,trim);roofSlab(0,10.2,-11.5,19,9,0,roof);
+for(const x of [-7.2,-3.6,3.6,7.2])column(x,-14.5,8,.42);
+box(0,12.7,-14.5,19,.55,1.2,trim);
+const avenue=add(new THREE.PlaneGeometry(17,64),gravel,0,.025,37,false);avenue.rotation.x=-Math.PI/2;
+for(const side of [-1,1]){
+ for(const z of [7,20,33,46,58]){
+  const x=side*13.2;add(new THREE.CylinderGeometry(2.1,2.4,.3,20),trim,x,.13,z);
+  for(let k=0;k<9;k++){const a=k*Math.PI*2/9;const shrub=sphere(x+Math.cos(a)*1.25,.68,z+Math.sin(a)*1.25,.48,foliage2);shrub.scale.set(1,.8,1)}
+  sphere(x,.85,z,.42,rose);
+ }
+ box(side*54,.7,38,1.1,1.4,55,limestone);
+ for(const z of [12,27,42,57,68]){box(side*54,2.1,z,1.8,4.2,1.8,limestone);box(side*54,4.3,z,2.2,.35,2.2,trim);sphere(side*54,5,z,.48,trim)}
+}
+for(const side of [-1,1]){
+ const x=side*14.3;box(x,.9,2.6,2.1,1.8,3,limestone);
+ const lion=sphere(x,2.05,2.2,.92,trim);lion.scale.set(1.2,.8,1.6);sphere(x,2.8,1.2,.4,trim);
+ cyl(side*18,1.1,17,.85,1.1,2.2,trim,12);sphere(side*18,2.35,17,.85,foliage3);
+}
+for(let i=0;i<26;i++){const side=i%2?1:-1,x=side*(66+rnd()*26),z=-28+rnd()*125;const mound=sphere(x,-.9,z,9+rnd()*10,mat(i%3?0x344333:0x3c4937));mound.scale.set(1.8,.28,1.25)}
+
 // Warm lamps illuminate the approach.
 for(const [x,z] of [[-12,8],[12,8],[-24,34],[24,34],[-40,4],[40,4],[-12,57],[12,57]]){box(x,1.5,z,.35,3,.35,iron);sphere(x,3.2,z,.28,warm);point(x,3.3,z,0xffb76c,2.0,17)}
 
@@ -219,7 +256,7 @@ document.getElementById('run').addEventListener('pointerdown',()=>run=true);['po
 document.getElementById('light').addEventListener('click',toggleLight);
 // Audio and atmospheric effects intentionally disabled for this clean baseline build.
 const enterButton=document.getElementById('enter');
-enterButton.addEventListener('click',()=>{started=true;document.getElementById('intro').style.display='none';document.getElementById('hint').textContent='Follow the gravel drive to the manor entrance. Drag to look around.';});
+enterButton.addEventListener('click',()=>{started=true;document.getElementById('intro').style.display='none';document.getElementById('hint').textContent='Explore the grand estate grounds. The main entrance lies beyond the fountain.';});
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(started){let f=joyY+(keys.w?1:0)-(keys.s?1:0),s=joyX+(keys.d?1:0)-(keys.a?1:0),l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const v=(run?7:3.8)*dt;move((-Math.sin(yaw)*f+Math.cos(yaw)*s)*v,(-Math.cos(yaw)*f-Math.sin(yaw)*s)*v)}camera.position.set(px,1.72,pz);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);
 
