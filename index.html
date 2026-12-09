@@ -247,6 +247,64 @@ box(0,1.2,62,17,.18,.2,iron);for(const x of [-10,10]){box(x,2.3,62,1.3,4.6,1.3,l
 // Old trees frame the property; trunks and branching limbs remain sparse enough to see the manor.
 const bark=mat(0x34332b);function limb(ax,ay,az,bx,by,bz,r){const a=new THREE.Vector3(ax,ay,az),b=new THREE.Vector3(bx,by,bz),d=b.clone().sub(a);const o=add(new THREE.CylinderGeometry(r*.58,r,d.length(),7),bark,(ax+bx)/2,(ay+by)/2,(az+bz)/2);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())}
 const treeTrunks=[];const foliage=mat(0x26382a),foliage2=mat(0x35452f),foliage3=mat(0x40503a);for(let i=0;i<34;i++){const side=i%2?1:-1,x=side*(31+rnd()*38),z=-8+rnd()*105,h=9+rnd()*10;treeTrunks.push([x,z]);limb(x,0,z,x+(rnd()-.5)*3,h,z,.62);for(let j=0;j<4;j++){const bx=x+(rnd()-.5)*7,by=h*.5+rnd()*h*.48,bz=z+(rnd()-.5)*6;limb(x,h*.58,z,bx,by,bz,.2);limb(bx,by,bz,bx+(rnd()-.5)*5,by+2,bz+(rnd()-.5)*5,.1)}for(let j=0;j<7;j++){const a=rnd()*Math.PI*2,rr=rnd()*3.8,cy=h-1+rnd()*4,leaf=sphere(x+Math.cos(a)*rr,cy,z+Math.sin(a)*rr,2.5+rnd()*2.3,j%3===0?foliage3:j%2?foliage:foliage2);leaf.scale.set(.9+rnd()*.7,.65+rnd()*.55,.9+rnd()*.7)}}
+// THE CHAPEL WOODLAND — a winding footpath, old stream and stone footbridge beyond the manor.
+const woodlandPath=mat(0x777364,.98),streamMat=new THREE.MeshStandardMaterial({color:0x29474a,metalness:.22,roughness:.24});
+for(const [x,z,angle] of [[2,-63,-.12],[7,-75,.28],[3,-88,-.18],[1,-99,0]]){
+  const path=add(new THREE.PlaneGeometry(4.6,18),woodlandPath,x,.035,z,false);
+  path.rotation.x=-Math.PI/2;path.rotation.z=angle;
+}
+const stream=add(new THREE.PlaneGeometry(30,3.2),streamMat,1,.025,-84,false);stream.rotation.x=-Math.PI/2;
+for(const x of [-14,-10,-6,-2,2,6,10,14]){
+  const pebble=sphere(x,.16,-82.2+(x%4)*.12,.48,graveStone);pebble.scale.set(1.3,.35,.7);
+  const pebble2=sphere(x,.14,-85.7,.38,graveStone);pebble2.scale.set(1.2,.3,.7);
+}
+// Low stone bridge crossing the stream, with raised parapets and capped end posts.
+box(1,.55,-84,7.2,.55,6.4,chapelStone);
+for(const side of [-1,1]){
+  box(1+side*3.05,1.15,-84,.5,1.25,6.4,chapelTrim);
+  for(const z of [-86.6,-84,-81.4]){
+    box(1+side*3.05,1.95,z,.72,.32,.72,chapelStone);
+  }
+}
+for(const x of [-2.1,4.1])for(const z of [-86.8,-81.2]){
+  box(x,.95,z,.65,1.9,.65,chapelStone);
+  sphere(x,2,z,.4,chapelTrim);
+}
+// A small grove frames the trail; the trunks are registered for player collision.
+const woodlandTrees=[[-19,-70],[-25,-84],[-18,-98],[20,-69],[25,-84],[19,-98],[-30,-76],[30,-94]];
+for(let i=0;i<woodlandTrees.length;i++){
+  const [x,z]=woodlandTrees[i],h=12+(i%3)*2;
+  treeTrunks.push([x,z]);
+  limb(x,0,z,x+(i%2?1.1:-1.1),h,z+(i%3-1)*1.2,.72);
+  for(let b=0;b<3;b++){
+    const bx=x+(b-1)*2.2,bz=z+(b-1)*1.7;
+    limb(x,h*.58,z,bx,h+2,bz,.22);
+  }
+  for(let j=0;j<8;j++){
+    const a=j*Math.PI/4,rr=2.4+(j%3)*.7;
+    const leaf=sphere(x+Math.cos(a)*rr,h+1+(j%2)*1.3,z+Math.sin(a)*rr,2.8+(j%3)*.35,j%2?foliage:foliage2);
+    leaf.scale.set(1.15,.78,1.05);
+  }
+}
+// Fallen timber, mossy stones and low ferns give the path a sense of age.
+const fallen=limb(-12,.9,-91,-5,.65,-88,.72);fallen.material=bark;
+for(const [x,z] of [[-13,-78],[13,-74],[-12,-100],[13,-96],[8,-67]]){
+  const stone=sphere(x,.48,z,1.15,graveStone);stone.scale.set(1.4,.55,.9);
+  for(let j=0;j<4;j++){
+    const fern=sphere(x+(rnd()-.5)*2,.45,z+(rnd()-.5)*2,.42,foliage3);
+    fern.scale.set(.55,1.2,.55);
+  }
+}
+// One old marker stone stands beside the trail as a quiet environmental clue.
+box(12,1.5,-69,1.4,3,.8,chapelStone);
+box(12,3.08,-69,1.8,.28,1.05,chapelTrim);
+box(12,1.6,-69.45,.12,1.8,.1,gateTrim);
+for(const z of [-66,-73,-92,-101]){
+  const lx=z===-66?5:z===-73?9:z===-92?4:1;
+  box(lx,.95,z,.22,1.9,.22,iron);
+  sphere(lx,2,z,.32,warm);
+  point(lx,2.1,z,0xffbd78,1.15,10);
+}
 const grave=mat(0x77786c);for(let i=0;i<16;i++){const x=(rnd()-.5)*66,z=38+rnd()*30,h=1.1+rnd()*1.3;box(x,h/2,z,.8,h,.35,grave);box(x,h*.75,z,.95,.12,.4,grave)}
 // A connected gravel carriage approach from the iron gates to the circular drive.
 const approach=add(new THREE.PlaneGeometry(11,39),gravel,0,.015,47,false);approach.rotation.x=-Math.PI/2;
@@ -546,6 +604,7 @@ const inside=(x>=-17.2&&x<=17.2&&z>=-36&&z<=-8.7)||(x>=-40&&x<=-16.2&&z>=-35.5&&
 if(Math.hypot(x,z-28)<3.4)return true;if(Math.hypot(x-55,z+3)<5.8)return true;
 for(const [tx,tz] of treeTrunks){if(Math.hypot(x-tx,z-tz)<1.25)return true}
 if(Math.abs(x-chapelX)<8.9&&Math.abs(z-chapelZ)<13.1)return true
+if(Math.abs(x-1)<4.0&&Math.abs(z+84)<3.7)return true
 if((Math.abs(x)>7.8&&Math.abs(x)<10.4&&z>49.5&&z<52.5)|| (Math.abs(x)>11.9&&Math.abs(x)<14.1&&z>39&&z<57))return true
 if((Math.abs(x+59)<10.2&&Math.abs(z+18)<7.8)||(Math.abs(x-59)<8.7&&Math.abs(z+14)<7.2))return true;
 if((x>45&&x<73&&z>69&&z<95)&&(x<46.8||x>71.2||z<71.5||z>92.5))return true;
