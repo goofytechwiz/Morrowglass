@@ -248,7 +248,7 @@ box(0,1.2,62,17,.18,.2,iron);for(const x of [-10,10]){box(x,2.3,62,1.3,4.6,1.3,l
 const bark=mat(0x34332b);function limb(ax,ay,az,bx,by,bz,r){const a=new THREE.Vector3(ax,ay,az),b=new THREE.Vector3(bx,by,bz),d=b.clone().sub(a);const o=add(new THREE.CylinderGeometry(r*.58,r,d.length(),7),bark,(ax+bx)/2,(ay+by)/2,(az+bz)/2);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())}
 const treeTrunks=[];const foliage=mat(0x26382a),foliage2=mat(0x35452f),foliage3=mat(0x40503a);for(let i=0;i<34;i++){const side=i%2?1:-1,x=side*(31+rnd()*38),z=-8+rnd()*105,h=9+rnd()*10;treeTrunks.push([x,z]);limb(x,0,z,x+(rnd()-.5)*3,h,z,.62);for(let j=0;j<4;j++){const bx=x+(rnd()-.5)*7,by=h*.5+rnd()*h*.48,bz=z+(rnd()-.5)*6;limb(x,h*.58,z,bx,by,bz,.2);limb(bx,by,bz,bx+(rnd()-.5)*5,by+2,bz+(rnd()-.5)*5,.1)}for(let j=0;j<7;j++){const a=rnd()*Math.PI*2,rr=rnd()*3.8,cy=h-1+rnd()*4,leaf=sphere(x+Math.cos(a)*rr,cy,z+Math.sin(a)*rr,2.5+rnd()*2.3,j%3===0?foliage3:j%2?foliage:foliage2);leaf.scale.set(.9+rnd()*.7,.65+rnd()*.55,.9+rnd()*.7)}}
 // THE CHAPEL WOODLAND — a winding footpath, old stream and stone footbridge beyond the manor.
-const woodlandPath=mat(0x777364,.98),streamMat=new THREE.MeshStandardMaterial({color:0x29474a,metalness:.22,roughness:.24});
+const graveStone=mat(0x969184);const woodlandPath=mat(0x777364,.98),streamMat=new THREE.MeshStandardMaterial({color:0x29474a,metalness:.22,roughness:.24});
 for(const [x,z,angle] of [[2,-63,-.12],[7,-75,.28],[3,-88,-.18],[1,-99,0]]){
   const path=add(new THREE.PlaneGeometry(4.6,18),woodlandPath,x,.035,z,false);
   path.rotation.x=-Math.PI/2;path.rotation.z=angle;
@@ -482,7 +482,7 @@ for(const x of [-68,-50,50,68])for(const z of [-23,1,25]){
   const shrub=sphere(x,.62,z,.85,foliage2);shrub.scale.set(1.3,.72,1);
 }
 // THE FAMILY BURIAL GARDEN — a secluded walled memorial plot.
-const graveWall=mat(0x66675e),graveStone=mat(0x969184),graveShadow=mat(0x4a4a43);
+const graveWall=mat(0x66675e),graveShadow=mat(0x4a4a43);
 box(59,.75,70,26,1.5,.55,graveWall);box(59,.75,94,26,1.5,.55,graveWall);
 box(46,.75,82,.55,1.5,24,graveWall);box(72,.75,82,.55,1.5,24,graveWall);
 for(const x of [46,59,72])for(const z of [70,94]){
