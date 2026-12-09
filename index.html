@@ -16,13 +16,13 @@
 </head>
 <body>
 <div id="loading">OPENING THE MANOR GROUNDS…</div>
-<div id="hud"><div class="top"><div class="panel"><div class="brand">EXCAPE FROM THE NIGHTMARE FORGE</div><div class="sub">RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</div></div><div class="panel"><div id="room">THE MANOR · FRONT LAWN</div></div></div><div class="bottom"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="hint" id="hint">Drag to look. Use the joystick to explore the manor grounds.</div><div class="actions"><button class="act" id="run">RUN</button><button class="act" id="light">LIGHT</button><button class="act" id="spell">MAGIC</button><button class="act" id="sound">TEST</button></div></div></div>
+<div id="hud"><div class="top"><div class="panel"><div class="brand">EXCAPE FROM THE NIGHTMARE FORGE</div><div class="sub">RUN, DREAMER, RUN… THE NIGHTMARE KNOWS YOUR NAME.</div></div><div class="panel"><div id="room">THE MANOR · FRONT LAWN</div></div></div><div class="bottom"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="hint" id="hint">Drag to look. Use the joystick to explore the manor grounds.</div><div class="actions"><button class="act" id="run">RUN</button><button class="act" id="light">LIGHT</button></div></div></div>
 <div id="intro"><div id="card"><div class="eyebrow">THE MANOR · 1:13 AM</div><h1>THE HOUSE<br>BEYOND THE GARDENS</h1><div class="tag">Some doors remember who left.</div><p>Beyond the iron gates stands an immense old manor, its windows glowing above the gardens. A conservatory leans into the mist. The front doors are open — and something inside is waiting.</p><button id="enter">ENTER THE GROUNDS</button></div></div>
 <script type="module">
 import * as THREE from 'three';
 const loading=document.getElementById('loading');
 try{
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x18221e);scene.fog=new THREE.FogExp2(0x18221e,.0082);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x18221e);scene.fog=null;
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,420);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.3));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;document.body.insertBefore(renderer.domElement,document.body.firstChild);
 const mat=(c,r=.86,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
@@ -124,15 +124,11 @@ for(const [x,z,rot] of [[-20,5,0],[20,5,0],[-47,10,Math.PI/2],[47,10,Math.PI/2]]
 for(const side of [-1,1]){for(let z=-12;z<=92;z+=4){if(z> -4&&z<12)continue;box(side*78,1.05,z,.16,2.1,.16,iron);if(z%8===0) sphere(side*78,2.2,z,.16,brass)}box(side*78,.65,40,.45,1.3,104,shadow)}
 // Subtle ground cover: scattered mossy patches soften the perfectly flat lawn.
 for(let i=0;i<190;i++){const x=(rnd()-.5)*145,z=-4+rnd()*100;if(Math.abs(x)<8&&z>5&&z<62)continue;const patch=sphere(x,.015,z,.45+rnd()*.8, i%3===0?foliage3:grassMat);patch.scale.set(1.8,.025,.9)}
-// Warm lamps on the approach and subtle drifting ground mist.
+// Warm lamps illuminate the approach.
 for(const [x,z] of [[-12,8],[12,8],[-24,34],[24,34],[-40,4],[40,4],[-12,57],[12,57]]){box(x,1.5,z,.35,3,.35,iron);sphere(x,3.2,z,.28,warm);point(x,3.3,z,0xffb76c,2.0,17)}
-const mistMat=new THREE.MeshBasicMaterial({color:0xb7c4b4,transparent:true,opacity:.075,depthWrite:false});const mist=[];for(let i=0;i<52;i++){const m=add(new THREE.SphereGeometry(1,12,8),mistMat,(rnd()-.5)*118,.32+rnd()*.9,2+rnd()*96,false);m.scale.set(7+rnd()*10,.18+rnd()*.12,3+rnd()*5);m.userData.phase=rnd()*Math.PI*2;mist.push(m)}
-// Several broad, low fog banks drift across the lawns instead of forming a single flat fog wall.
-const bankMat=new THREE.MeshBasicMaterial({color:0xc0cbc0,transparent:true,opacity:.045,depthWrite:false});const fogBanks=[];for(let i=0;i<13;i++){const bank=add(new THREE.SphereGeometry(1,16,9),bankMat,(rnd()-.5)*115,.65+rnd()*.45,5+rnd()*90,false);bank.scale.set(12+rnd()*12,.22,4+rnd()*5);bank.userData.speed=.12+rnd()*.16;fogBanks.push(bank)}
-// Rain has been removed. The grounds are dry; the atmosphere is carried by wind, fog and thunder.
-// Haunted atmosphere: drifting spectral motes and a watcher between the trees.
-const moteMat=new THREE.MeshBasicMaterial({color:0xb8d9c7,transparent:true,opacity:.72});const motes=[];for(let i=0;i<46;i++){const m=add(new THREE.SphereGeometry(.045+rnd()*.055,6,5),moteMat,(rnd()-.5)*110,.5+rnd()*7,4+rnd()*88,false);m.userData.phase=rnd()*Math.PI*2;motes.push(m)}
-const ghostMat=new THREE.MeshBasicMaterial({color:0xc7d8cf,transparent:true,opacity:0,depthWrite:false});const watcher=new THREE.Group();const ghostBody=new THREE.Mesh(new THREE.CapsuleGeometry(.62,2.2,4,8),ghostMat);ghostBody.position.y=1.75;watcher.add(ghostBody);const ghostHead=new THREE.Mesh(new THREE.SphereGeometry(.48,12,9),ghostMat);ghostHead.position.y=3.25;watcher.add(ghostHead);watcher.position.set(-25,0,32);scene.add(watcher);
+
+
+
 const flashlight=new THREE.SpotLight(0xe8f2df,0,46,Math.PI/7,.55,1),target=new THREE.Object3D();target.position.set(0,0,-1);camera.add(flashlight,target);flashlight.target=target;
 const beam=add(new THREE.ConeGeometry(2.2,23,18,1,true),new THREE.MeshBasicMaterial({color:0xe4f0d8,transparent:true,opacity:.07,depthWrite:false,side:THREE.DoubleSide}),0,0,0,false);beam.rotation.x=-Math.PI/2;beam.position.set(0,-.1,-11.5);beam.visible=false;camera.add(beam);
 let lightOn=false;function toggleLight(){lightOn=!lightOn;flashlight.intensity=lightOn?155:0;beam.visible=lightOn;document.getElementById('light').classList.toggle('active',lightOn)}
@@ -151,40 +147,13 @@ function stickMove(e){const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-
 function stickEnd(e){if(e.pointerId!==pointer)return;pointer=null;joyX=joyY=0;nub.style.transform=''}['pointerup','pointercancel','lostpointercapture'].forEach(v=>stick.addEventListener(v,stickEnd));
 renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-lastX)*.004;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-lastY)*.003,-.8,.65);lastX=e.clientX;lastY=e.clientY});renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointercancel',()=>drag=false);
 document.getElementById('run').addEventListener('pointerdown',()=>run=true);['pointerup','pointercancel','pointerleave'].forEach(v=>document.getElementById('run').addEventListener(v,()=>run=false));
-document.getElementById('light').addEventListener('click',toggleLight);document.getElementById('spell').addEventListener('click',()=>{magic=!magic;document.getElementById('spell').classList.toggle('active',magic);scene.fog.density=magic?.0062:.0082;moon.intensity=magic?2.8:2.0});
-// Real CC0 audio recordings. No rain audio or synthesized weather noise is loaded.
-let audioOn=true,windTrack=null,windWhisper=null,thunderTrack=null,thunderRoll=null,audioReady=false;
-const soundButton=document.getElementById('sound');
-function startAudio(){
- if(audioReady)return;
- try{
-  windTrack=new Audio('https://sfxmint.com/dl/ambience-wind-48.mp3');windTrack.loop=true;windTrack.preload='auto';windTrack.volume=.72;
-  windWhisper=new Audio('https://sfxmint.com/dl/horror-wind-whisper-66.mp3');windWhisper.loop=true;windWhisper.preload='auto';windWhisper.volume=.22;
-  thunderTrack=new Audio('https://sfxmint.com/dl/ambience-thunder-10.mp3');thunderTrack.preload='auto';thunderTrack.volume=.95;
-  thunderRoll=new Audio('https://sfxmint.com/dl/ambience-thunder-11.mp3');thunderRoll.preload='auto';thunderRoll.volume=.72;
-  audioReady=true;
-  const p=windTrack.play();if(p&&p.catch)p.catch(()=>{audioReady=false;soundButton.textContent='TAP SOUND';});
-  const q=windWhisper.play();if(q&&q.catch)q.catch(()=>{});
- }catch(e){console.warn('Audio unavailable',e);soundButton.textContent='NO AUDIO';}
-}
-function playThunder(){
- if(!audioOn||!audioReady)return;
- [thunderTrack,thunderRoll].forEach((track,i)=>{try{track.pause();track.currentTime=0;const p=track.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}});
-}
-soundButton.textContent='TEST SOUND';soundButton.classList.add('active');
-soundButton.addEventListener('pointerdown',()=>startAudio());
-soundButton.addEventListener('click',()=>{audioOn=true;soundButton.textContent='PLAYING';startAudio();setTimeout(()=>{if(audioReady)playThunder();soundButton.textContent='TEST SOUND';},220);});
+document.getElementById('light').addEventListener('click',toggleLight);
+// Audio and atmospheric effects intentionally disabled for this clean baseline build.
 const enterButton=document.getElementById('enter');
-enterButton.addEventListener('pointerdown',()=>startAudio());
-enterButton.addEventListener('click',()=>{
- started=true;document.getElementById('intro').style.display='none';
- document.getElementById('hint').textContent='Follow the gravel drive to the manor entrance. Drag to look around.';
- startAudio();
- if(audioReady)playThunder();
-});
-const clock=new THREE.Clock(),bolt=new THREE.DirectionalLight(0xe4f0ed,0);bolt.position.set(-25,45,30);scene.add(bolt);let nextBolt=7,flash=0,nextThunder=4,ghostClock=0;
+enterButton.addEventListener('click',()=>{started=true;document.getElementById('intro').style.display='none';document.getElementById('hint').textContent='Follow the gravel drive to the manor entrance. Drag to look around.';});
+const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(started){let f=joyY+(keys.w?1:0)-(keys.s?1:0),s=joyX+(keys.d?1:0)-(keys.a?1:0),l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const v=(run?7:3.8)*dt;move((-Math.sin(yaw)*f+Math.cos(yaw)*s)*v,(-Math.cos(yaw)*f-Math.sin(yaw)*s)*v)}camera.position.set(px,1.72,pz);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);
-for(const m of mist){m.position.x+=Math.sin(clock.elapsedTime*.18+m.position.z*.03+m.userData.phase)*dt*.27}for(const b of fogBanks){b.position.x+=b.userData.speed*dt;if(b.position.x>68)b.position.x=-68;b.position.z+=Math.sin(clock.elapsedTime*.12+b.userData.phase)*dt*.12}for(const m of motes){m.position.y+=Math.sin(clock.elapsedTime*1.2+m.userData.phase)*dt*.18;m.position.x+=Math.sin(clock.elapsedTime*.45+m.userData.phase)*dt*.12}ghostClock+=dt;const ghostCycle=ghostClock%24;ghostMat.opacity=ghostCycle>7&&ghostCycle<14?.22*Math.sin((ghostCycle-7)/7*Math.PI):0;watcher.position.x=-25+Math.sin(clock.elapsedTime*.22)*1.3;watcher.rotation.y=Math.sin(clock.elapsedTime*.18)*.18;nextBolt-=dt;if(nextBolt<0){flash=.16;bolt.intensity=4.2;nextBolt=13+rnd()*16;if(window.playThunder)nextThunder=2.2+rnd()*2.4}if(flash>0){flash-=dt;if(flash<=0)bolt.intensity=0}if(nextThunder>0){nextThunder-=dt;if(nextThunder<=0){playThunder();nextThunder=0}}
+
 document.getElementById('room').textContent=pz< -3?'THE MANOR · FRONT TERRACE':pz<45?'THE MANOR · FORMAL GARDENS':'THE MANOR · IRON GATES';renderer.render(scene,camera)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.3))});
 renderer.render(scene,camera);loading.remove();animate();
