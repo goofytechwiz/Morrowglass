@@ -29,7 +29,7 @@
 <div id="intro"><div id="card"><div id="menuCopy"><div class="menu-heading">KAEVORYN STUDIOS PRESENTS</div><div class="title">EXCAPE FROM<br>THE NIGHTMARE<br>FORGE</div><div class="tag">Run, dreamer, run… the nightmare knows your name.</div><p class="copy">The gates are open. The manor is waiting. Step into a world where every path leads somewhere it would rather you did not go.</p><div class="menu-meta">CHAPTER ONE · THE MANOR GROUNDS<br>AN IMMERSIVE HORROR EXPERIENCE</div></div><div id="menuNav"><div id="menuHome"><div class="menu-kicker">MAIN MENU</div><button class="menu-btn" id="menuContinue">CONTINUE&nbsp; ›</button><button class="menu-btn secondary" id="menuNew">NEW GAME</button><button class="menu-btn secondary" id="menuChapters">CHAPTER SELECT</button><button class="menu-btn secondary" id="menuSettings">SETTINGS</button><button class="menu-btn secondary" id="menuCredits">CREDITS</button></div><div id="menuSub" style="display:none"><div class="menu-kicker" id="subKicker">CHAPTER SELECT</div><div class="menu-subtitle" id="subTitle">Choose your nightmare</div><div id="subContent"></div><button class="menu-btn secondary" id="subBack">‹&nbsp; BACK TO MAIN MENU</button></div></div></div></div>
 <div id="pausePanel" style="display:none;position:fixed;inset:0;z-index:6;place-items:center;background:#070b09ed;padding:20px"><div style="width:min(360px,100%);padding:28px;text-align:center;background:#111a15;border:1px solid #b99b67"><div class="eyebrow">THE MANOR IS WAITING</div><div class="title" style="font-size:30px">PAUSED</div><button class="menu-btn" id="resume">RETURN TO THE GROUNDS</button><button class="menu-btn secondary" id="restart" style="margin-top:9px">RESTART CHAPTER</button><button class="menu-btn secondary" id="toMenu" style="margin-top:9px">MAIN MENU</button></div></div>
 <script type="module">
-import * as THREE from 'three';
+import('three').catch(()=>import('https://unpkg.com/three@0.166.1/build/three.module.js')).then(THREE=>{
 try{
 const loading=document.getElementById('loading');
 const prefs=(()=>{try{return JSON.parse(localStorage.getItem('morrowglass-settings')||'{}')}catch{return {}}})();
@@ -406,5 +406,6 @@ document.getElementById('room').textContent=pz>153?'THE FOREST SHRINE':pz>127&&p
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25))});
 renderer.render(scene,camera);loading.remove();animate();
 }catch(e){console.error(e);document.getElementById('loading').textContent='THE MANOR COULD NOT START: '+(e.message||e)}
+}).catch(e=>{console.error('3D engine failed to load',e);const panel=document.getElementById('loading');panel.textContent='THE 3D ENGINE COULD NOT LOAD. CHECK YOUR CONNECTION AND RELOAD.';});
 </script>
 </body></html>
