@@ -32,7 +32,7 @@
 setTimeout(()=>{const panel=document.getElementById('loading');if(panel&&panel.isConnected&&panel.textContent.includes('PREPARING THE ESTATE')){panel.innerHTML='THE ESTATE IS TAKING TOO LONG TO START.<br><br><button id="retryEstate" style="padding:14px 22px;background:#b99a69;color:#111;border:0;border-radius:4px;font-weight:700">RETRY ESTATE</button><br><br><small>If retrying does not work, send this screen to support.</small>';document.getElementById('retryEstate')?.addEventListener('click',()=>{location.href=location.pathname+'?retry='+Date.now()})}},20000);
 </script>
 <script type="module">
-import('three').catch(()=>import('https://unpkg.com/three@0.166.1/build/three.module.js')).catch(()=>import('https://cdnjs.cloudflare.com/ajax/libs/three.js/0.166.1/three.module.min.js')).catch(()=>import('https://esm.sh/three@0.166.1')).then(THREE=>{
+import('./engine/three.module.js').then(THREE=>{
 try{
 const loading=document.getElementById('loading');
 const prefs=(()=>{try{return JSON.parse(localStorage.getItem('morrowglass-settings')||'{}')}catch{return {}}})();
