@@ -250,15 +250,56 @@ box(45,2.2,12,5.5,4.5,.35,stoneDark);
 const tunnelLamp=new THREE.PointLight(0xd18c50,3.5,10);tunnelLamp.position.set(45,3,5);scene.add(tunnelLamp);
 // Outer woodland: layered trunks and low undergrowth frame the bridge approach.
 for(let i=0;i<18;i++){const side=i%2?1:-1,x=side*(42+(i%4)*5.1),z=78+Math.floor(i/2)*4.4;cyl(x,4.1,z,.48,.72,8.2,mat(0x3d3027),8);for(let j=0;j<4;j++)sphere(x+(j-1.5)*1.15,7.8+(j%2)*1.1,z+(j%2)*.8,2.15,j%2?leaf:leaf2);for(let j=0;j<3;j++)sphere(x+(Math.random()-.5)*2,.5+j*.22,z+(Math.random()-.5)*2,.7,leaf)}
+// THE LIVING FOREST — a new explorable woodland beyond the stream.
+const forestPath=mat(0x625f50),moss=mat(0x40503a),bark=mat(0x382b22),warmGlass=mat(0xb68a54,.35,.25);
+for(let i=0;i<30;i++){const z=101+i*1.85,x=Math.sin(i*.57)*3.1;box(x,.015,z,2.15,.09,2.6,i%3===0?stoneLight:forestPath,Math.sin(i)*.18)}
+// Dense, irregular tree lines form a natural corridor without sealing the trail.
+const deepForestTrees=[];
+for(let i=0;i<34;i++){
+ const side=i%2?1:-1,x=side*(9+(i%5)*4.2+(i%3)*.7),z=105+Math.floor(i/2)*3.5;
+ deepForestTrees.push([x,z]);
+ const trunkH=8+(i%4)*.8;cyl(x,trunkH/2,z,.48+(i%3)*.09,.72,trunkH,bark,9);
+ for(let j=0;j<5;j++){const a=j*2.4+i,rr=1.1+(j%3)*.65;sphere(x+Math.cos(a)*rr,trunkH-1+(j%3)*1.05,z+Math.sin(a)*rr,2.1+(j%2)*.45,j%2?leaf:leaf2)}
+}
+// The abandoned ranger cabin: open doorway, warm interior glow and a covered porch.
+box(-17,.12,132,10.2,.22,8.4,wood);
+box(-22.1,2.35,132, .55,4.7,9,bark);box(-11.9,2.35,132,.55,4.7,9,bark);box(-17,2.35,136.25,10.2,4.7,.55,bark);
+box(-20.7,2.35,127.75,3.0,4.7,.55,bark);box(-13.3,2.35,127.75,3.0,4.7,.55,bark);
+for(const x of [-21.8,-12.2]){box(x,4.95,127.7,.22,.22,.22,gold)}
+roofSlab(-17,5.1,132,12,1.2,10,.04);
+box(-17,.22,127,7,.18,2.8,woodLight);
+for(const x of [-20,-14]){box(x,1.7,125.9,.18,3.4,.18,woodLight);const porchLamp=new THREE.PointLight(0xffb66d,2.2,9);porchLamp.position.set(x,2.8,126.2);scene.add(porchLamp)}
+box(-17,.18,132,8.8,.12,7.2,mat(0x514334));
+box(-17,1.45,131.9, .12,2.7,6.8,woodLight);box(-17,1.45,134.8,8.8,2.7,.12,woodLight);
+box(-17,2.8,129.2,1.1,.1,1.1,gold);box(-18.2,.65,133,2.2,.22,.8,woodLight);
+// A lantern-lit trail branches from the cabin toward a clearing.
+for(let i=0;i<9;i++){const x= -10+i*2.4,z=137+i*1.65;box(x,.025,z,1.55,.08,2.1,i%2?stoneLight:forestPath,.12)}
+for(const [x,z] of [[-8,139],[5,147],[2,157],[-7,151]]){cyl(x,1.5,z,.09,.12,3,iron,8);sphere(x,3.1,z,.24,warmGlass);const l=new THREE.PointLight(0xc99a5c,1.7,8);l.position.set(x,2.9,z);scene.add(l)}
+// The Hollow Tree: an ancient split trunk with a dark, walk-up opening.
+cyl(16,4.2,124,2.15,2.45,8.4,bark,12);
+cyl(16,4.1,124,1.45,1.75,8.2,mat(0x171b16),12);
+box(16,2.15,121.72,1.45,3.8,.18,mat(0x090d0b));
+for(let i=0;i<5;i++){const limb=box(16+(i-2)*.9,8.2+i*.45,124,.42,4.2,.48,bark,(i-2)*.16);limb.rotation.z=(i-2)*.16}
+for(let i=0;i<8;i++)sphere(16+Math.cos(i*.8)*3.1,8.1+(i%3)*.9,124+Math.sin(i*.8)*2.6,2.2,i%2?leaf:leaf2);
+// The Forest Shrine, half-swallowed by roots at the end of the trail.
+box(0,.12,160,15,.24,10,stoneDark);
+for(const x of [-5.2,5.2]){cyl(x,2.6,157,.42,.58,5.2,stoneLight,12);cyl(x,5.3,157,.7,.7,.3,gold,12)}
+box(0,5.45,157,12,.55,1.2,stoneLight);roofSlab(0,6.3,157,13,1.4,2.2);
+box(0,1.45,155.9,2.3,2.9,.42,stoneDark);box(0,1.45,155.62,1.65,2.3,.12,mat(0x111713));
+cyl(0,.45,153.4,1.8,1.8,.45,stoneLight,12);cyl(0,.72,153.4,1.1,1.1,.12,water,16);
+const shrineGlow=new THREE.PointLight(0x9db5a0,2.6,17);shrineGlow.position.set(0,3.2,155);scene.add(shrineGlow);
+// Forest floor details: exposed roots, fallen timber, ferns and pale mushrooms.
+for(let i=0;i<16;i++){const x=Math.sin(i*2.4)*23,z=108+i*2.8;const root=box(x,.22,z,4.2,.28,.38,bark,(i%2?1:-1)*.32);root.rotation.z=.08}
+for(let i=0;i<32;i++){const x=Math.sin(i*4.17)*27,z=106+(i%16)*3.15;sphere(x,.35,z,.48,i%2?moss:leaf);cyl(x,.35,z,.16,.22,.7,mat(0xb5b09a),7);sphere(x,.73,z,.34,mat(0xc8c3ad))}
 // Ground fog is a set of fixed world-space wisps. It is never attached to or repositioned with the camera.
 const fogCanvas=document.createElement('canvas');fogCanvas.width=fogCanvas.height=128;const ctx=fogCanvas.getContext('2d'),grad=ctx.createRadialGradient(64,64,4,64,64,62);grad.addColorStop(0,'rgba(220,230,225,.38)');grad.addColorStop(.5,'rgba(200,215,210,.17)');grad.addColorStop(1,'rgba(190,205,200,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);const fogTex=new THREE.CanvasTexture(fogCanvas);const fogMat=new THREE.MeshBasicMaterial({map:fogTex,transparent:true,opacity:.72,depthWrite:false,side:THREE.DoubleSide});for(let i=0;i<22;i++){const f=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fogMat);f.rotation.x=-Math.PI/2;f.position.set(Math.sin(i*17.1)*29,.16+(i%3)*.025,4+Math.cos(i*9.2)*58);f.scale.set(12+(i%4)*3,7+(i%3)*2,1);scene.add(f)}
 // World-space collision volumes: solid rectangles and circles, tested for every movement step.
-const rects=[[39.8,41.6,3.8,5.1],[48.4,50.2,3.8,5.1],[40.5,49.5,11.7,12.4],[-2.95,-2.75,83.5,92.5],[2.75,2.95,83.5,92.5],[45,45.2,46,69],[69.8,70.2,46,70],[45,57,45.8,46.2],[63,70,45.8,46.2],[45,57,69.8,70.2],[63,70,69.8,70.2],[-61.5,-42.5,18.8,19.5],[-61.5,-61,5.1,18.9],[-43,-42.5,5.1,18.9],[-61.5,-54.6,4.5,5.1],[-49.4,-42.5,4.5,5.1],[-66.45,-49.55,47.5,48.5],[-66.45,-49.55,71.5,72.5],[-66.5,-65.5,48,72],[-50.5,-49.5,48,72],[-66,-58,54.6,55.5],[-54,-50,63.6,64.5],[-58.5,-57.5,66,72],[-54.5,-53.5,49,55],[-62.5,-61.5,59,65],[30.1,39.9,25.5,36.5],[-18,-2.15,-14,-13.2],[2.15,18,-14,-13.2],[-18,-17,-40,-14],[17,18,-40,-14],[-18,18,-40,-39.2],[-31,-17,-35,-13],[17,38,-35,-13],[-5.9,-5.1,-12,-6],[5.1,5.9,-12,-6],[25.2,36.8,-27,-11]];
-const circles=[[57,58,1.1],...Array.from({length:11},(_,i)=>[48+(i%4)*5.4,49+Math.floor(i/4)*6.1,.72]),[-37,20,2.15],[-34,47,4.15],[35,25.8,1.5],[28,33,0.35],[42,33,0.35],[0,30,5.1],[-13,17,1.1],[13,17,1.1],[-13,37,2.1],[13,37,2.1],[-5.2,-9.2,.86],[-2.7,-9.2,.78],[2.7,-9.2,.78],[5.2,-9.2,.86]];
+const rects=[[-22.5,-22,127.4,136.6],[-12,-11.5,127.4,136.6],[-22.5,-19,127.4,128],[-15,-11.5,127.4,128],[-22.5,-11.5,136,136.6],[39.8,41.6,3.8,5.1],[48.4,50.2,3.8,5.1],[40.5,49.5,11.7,12.4],[-2.95,-2.75,83.5,92.5],[2.75,2.95,83.5,92.5],[45,45.2,46,69],[69.8,70.2,46,70],[45,57,45.8,46.2],[63,70,45.8,46.2],[45,57,69.8,70.2],[63,70,69.8,70.2],[-61.5,-42.5,18.8,19.5],[-61.5,-61,5.1,18.9],[-43,-42.5,5.1,18.9],[-61.5,-54.6,4.5,5.1],[-49.4,-42.5,4.5,5.1],[-66.45,-49.55,47.5,48.5],[-66.45,-49.55,71.5,72.5],[-66.5,-65.5,48,72],[-50.5,-49.5,48,72],[-66,-58,54.6,55.5],[-54,-50,63.6,64.5],[-58.5,-57.5,66,72],[-54.5,-53.5,49,55],[-62.5,-61.5,59,65],[30.1,39.9,25.5,36.5],[-18,-2.15,-14,-13.2],[2.15,18,-14,-13.2],[-18,-17,-40,-14],[17,18,-40,-14],[-18,18,-40,-39.2],[-31,-17,-35,-13],[17,38,-35,-13],[-5.9,-5.1,-12,-6],[5.1,5.9,-12,-6],[25.2,36.8,-27,-11]];
+const circles=[[16,124,2.25],[...Array.from({length:34},(_,i)=>{const side=i%2?1:-1;return [side*(9+(i%5)*4.2+(i%3)*.7),105+Math.floor(i/2)*3.5,.85]})],[57,58,1.1],...Array.from({length:11},(_,i)=>[48+(i%4)*5.4,49+Math.floor(i/4)*6.1,.72]),[-37,20,2.15],[-34,47,4.15],[35,25.8,1.5],[28,33,0.35],[42,33,0.35],[0,30,5.1],[-13,17,1.1],[13,17,1.1],[-13,37,2.1],[13,37,2.1],[-5.2,-9.2,.86],[-2.7,-9.2,.78],[2.7,-9.2,.78],[5.2,-9.2,.86]];
 for(const [x,z] of treeSites)circles.push([x,z,1.15]);
 for(const x of [-8,8])circles.push([x,79,1.0]);
 for(const side of [-1,1])for(let i=0;i<6;i++)circles.push([side*(10+i%2*3),8+i*7,1.8]);
-function blocked(x,z){const r=.48;if(x< -105||x>105||z< -125||z>112)return true;for(const [x1,x2,z1,z2] of rects)if(x>x1-r&&x<x2+r&&z>z1-r&&z<z2+r)return true;for(const [cx,cz,cr] of circles)if(Math.hypot(x-cx,z-cz)<cr+r)return true;return false}
+function blocked(x,z){const r=.48;if(x< -105||x>105||z< -125||z>172)return true;for(const [x1,x2,z1,z2] of rects)if(x>x1-r&&x<x2+r&&z>z1-r&&z<z2+r)return true;for(const [cx,cz,cr] of circles)if(Math.hypot(x-cx,z-cz)<cr+r)return true;return false}
 function stairHeight(z){if(z> -3.8||z< -21.4)return 0;if(z>=-13.4)return THREE.MathUtils.clamp((-3.8-z)/9.6*2.45,0,2.45);return THREE.MathUtils.clamp((z+21.4)/8*2.45,0,2.45)}
 // Player and controls.
 let px=0,pz=96,yaw=0,pitch=0,joyX=0,joyY=0,run=false,started=false,paused=false,drag=false,lastX=0,lastY=0,lightOn=false;
