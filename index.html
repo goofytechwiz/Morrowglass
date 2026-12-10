@@ -300,7 +300,7 @@ for(let i=0;i<32;i++){const x=Math.sin(i*4.17)*27,z=106+(i%16)*3.15;sphere(x,.35
 const forestWatcher=new THREE.Group();
 const watcherSkin=mat(0x090d0d,.98),watcherCloth=mat(0x111716,.96),watcherEye=mat(0x8c4930,.35,.15);
 const forestWatcherBody=new THREE.Mesh(new THREE.CapsuleGeometry(.62,2.15,5,8),watcherCloth);forestWatcherBody.position.y=2.0;forestWatcherBody.scale.set(.72,1.12,.52);forestWatcher.add(forestWatcherBody);
-const watcherHead=new THREE.Mesh(new THREE.SphereGeometry(.48,10,8),watcherSkin);watcherHead.position.set(0,3.65,0);watcherHead.scale.set(.78,1.22,.72);forestWatcher.add(watcherHead);
+const forestWatcherHead=new THREE.Mesh(new THREE.SphereGeometry(.48,10,8),watcherSkin);forestWatcherHead.position.set(0,3.65,0);forestWatcherHead.scale.set(.78,1.22,.72);forestWatcher.add(forestWatcherHead);
 for(const side of [-1,1]){
  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.19,1.9,4,7),watcherCloth);arm.position.set(side*.62,2.05,0);arm.rotation.z=side*-.12;forestWatcher.add(arm);
  const hand=new THREE.Mesh(new THREE.SphereGeometry(.19,7,6),watcherSkin);hand.position.set(side*.7,.92,.02);forestWatcher.add(hand);
