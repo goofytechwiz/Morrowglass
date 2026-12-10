@@ -152,11 +152,43 @@ for(const x of [27,43]){box(x,1.35,27,.18,2.7,.18,iron);sphere(x,2.85,27,.22,gol
 for(let i=0;i<6;i++){const x=28+i*2.8,z=39+(i%2)*1.8;box(x,.75,z,.72,1.5,.42,stoneLight);roofSlab(x,1.58,z,.82,.3,.5);box(x,.85,z-.23,.35,.12,.04,stoneDark)}
 for(const x of [29,41]){box(x,.7,33,.22,1.4,.22,iron);box(x,.7,37,.22,1.4,.22,iron);box(x,.7,35,4,.16,.16,iron)}
 const chapelLamp=new THREE.PointLight(0x9bbac0,5,16);chapelLamp.position.set(35,4.2,25);scene.add(chapelLamp);
+// West grounds: an abandoned carriage house, a forgotten wishing well and a hedge maze.
+box(-28,-.005,15,42,.1,3,pathMat,-.42);box(-42,-.005,36,3,.1,38,pathMat,.02);
+box(-52,.02,12,20,.12,3,pathMat);
+box(-52,.08,12,18,.16,14,stoneDark);
+box(-52,3.2,5.1,18,6.4,.65,stone);box(-52,3.2,18.9,18,6.4,.65,stone);
+box(-61.1,3.2,12, .65,6.4,13.8,stone);box(-42.9,3.2,12,.65,6.4,13.8,stone);
+box(-52,6.45,12,19,.45,15,stoneLight);roofSlab(-52,8.2,12,20,3.4,16,-.04);
+for(const x of [-59,-45]){box(x,2.7,4.72,.32,5.4,.35,stoneLight);box(x,5.6,4.72,.65,.35,.65,stoneDark)}
+box(-52,2.5,4.68,5.2,5,.18,wood);box(-52,2.5,4.55,4.5,4.5,.08,woodLight);
+for(const x of [-53.6,-50.4])box(x,2.5,4.42,.12,4.4,.08,iron);
+box(-52,.18,12,13,.12,9,mat(0x51483d));
+for(const x of [-60,-44]){box(x,1.3,8,.18,2.6,.18,iron);sphere(x,2.7,8,.22,gold)}
+const carriageLamp=new THREE.PointLight(0xffa45e,4,13);carriageLamp.position.set(-52,4,4.3);scene.add(carriageLamp);
+for(let i=0;i<5;i++){const x=-60+i*4;box(x,.5,22,.55,1,.5,stoneDark);sphere(x,1.2,22,.42,leaf2)}
+// A neglected circular well with a crooked timber canopy.
+cyl(-37,.15,20,2.1,2.1,.35,stoneDark,16);cyl(-37,.55,20,1.7,1.9,.55,stoneLight,16);cyl(-37,.85,20,1.22,1.22,.12,water,16);
+for(const x of [-38.35,-35.65])box(x,2.15,20,.18,2.7,.18,wood);box(-37,3.45,20,3.4,.18,.2,wood);roofSlab(-37,4.1,20,3.8,.25,2.2,.08);box(-37,2.5,20,.12,1.6,.12,iron);
+const wellLamp=new THREE.PointLight(0x9db6ae,2.5,8);wellLamp.position.set(-37,2.2,18);scene.add(wellLamp);
+// The overgrown maze: deliberate gaps make a winding but walkable route.
+const hedgeMat=mat(0x26382b),hedgeTop=mat(0x3d4b35);
+function hedge(x,z,w,d){box(x,1.45,z,w,2.9,d,hedgeMat);box(x,2.92,z,w+.12,.16,d+.12,hedgeTop)}
+hedge(-58,48,16,.9);hedge(-58,72,16,.9);hedge(-66,60,.9,24);hedge(-50,60,.9,24);
+hedge(-62,55,8,.85);hedge(-54,64,8,.85);hedge(-58,69,.85,6);hedge(-54,52,.85,6);hedge(-62,62,.85,6);
+for(const x of [-66,-58,-50]){cyl(x,1.4,47,.2,.2,2.8,iron,8);sphere(x,2.95,47,.28,gold)}
+box(-45,0,60,7,.08,3,pathMat);
+for(let i=0;i<7;i++){const x=-69+(i%4)*7,z=42+Math.floor(i/4)*32;sphere(x,.55,z,.65,i%2?leaf:leaf2)}
+// A collapsed garden gazebo on the route between the lawn and maze.
+cyl(-34,.15,47,5.2,5.2,.3,stoneDark,16);cyl(-34,.34,47,4.6,4.6,.12,stoneLight,16);
+for(let i=0;i<6;i++){const a=i*Math.PI/3,x=-34+Math.cos(a)*4,z=47+Math.sin(a)*4;box(x,2.1,z,.38,4.2,.38,stoneLight);box(x,4.25,z,.62,.25,.62,stoneDark)}
+roofSlab(-34,4.55,47,10,.35,10,.08);roofSlab(-34,5.05,47,7,.45,7,.08);
+box(-34,5.55,47,.3,.8,.3,iron);sphere(-34,6.05,47,.38,gold);
+box(-34,2.1,43,4,.28,.45,wood);box(-34,2.1,51,4,.28,.45,wood);
 // Ground fog is a set of fixed world-space wisps. It is never attached to or repositioned with the camera.
 const fogCanvas=document.createElement('canvas');fogCanvas.width=fogCanvas.height=128;const ctx=fogCanvas.getContext('2d'),grad=ctx.createRadialGradient(64,64,4,64,64,62);grad.addColorStop(0,'rgba(220,230,225,.38)');grad.addColorStop(.5,'rgba(200,215,210,.17)');grad.addColorStop(1,'rgba(190,205,200,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);const fogTex=new THREE.CanvasTexture(fogCanvas);const fogMat=new THREE.MeshBasicMaterial({map:fogTex,transparent:true,opacity:.72,depthWrite:false,side:THREE.DoubleSide});for(let i=0;i<22;i++){const f=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fogMat);f.rotation.x=-Math.PI/2;f.position.set(Math.sin(i*17.1)*29,.16+(i%3)*.025,4+Math.cos(i*9.2)*58);f.scale.set(12+(i%4)*3,7+(i%3)*2,1);scene.add(f)}
 // World-space collision volumes: solid rectangles and circles, tested for every movement step.
-const rects=[[30.1,39.9,25.5,36.5],[-18,-2.15,-14,-13.2],[2.15,18,-14,-13.2],[-18,-17,-40,-14],[17,18,-40,-14],[-18,18,-40,-39.2],[-31,-17,-35,-13],[17,38,-35,-13],[-5.9,-5.1,-12,-6],[5.1,5.9,-12,-6],[25.2,36.8,-27,-11]];
-const circles=[[35,25.8,1.5],[28,33,0.35],[42,33,0.35],[0,30,5.1],[-13,17,1.1],[13,17,1.1],[-13,37,2.1],[13,37,2.1],[-5.2,-9.2,.86],[-2.7,-9.2,.78],[2.7,-9.2,.78],[5.2,-9.2,.86]];
+const rects=[[-61.5,-42.5,18.8,19.5],[-61.5,-61,5.1,18.9],[-43,-42.5,5.1,18.9],[-61.5,-54.6,4.5,5.1],[-49.4,-42.5,4.5,5.1],[-66.45,-49.55,47.5,48.5],[-66.45,-49.55,71.5,72.5],[-66.5,-65.5,48,72],[-50.5,-49.5,48,72],[-66,-58,54.6,55.5],[-54,-50,63.6,64.5],[-58.5,-57.5,66,72],[-54.5,-53.5,49,55],[-62.5,-61.5,59,65],[30.1,39.9,25.5,36.5],[-18,-2.15,-14,-13.2],[2.15,18,-14,-13.2],[-18,-17,-40,-14],[17,18,-40,-14],[-18,18,-40,-39.2],[-31,-17,-35,-13],[17,38,-35,-13],[-5.9,-5.1,-12,-6],[5.1,5.9,-12,-6],[25.2,36.8,-27,-11]];
+const circles=[[-37,20,2.15],[-34,47,4.15],[35,25.8,1.5],[28,33,0.35],[42,33,0.35],[0,30,5.1],[-13,17,1.1],[13,17,1.1],[-13,37,2.1],[13,37,2.1],[-5.2,-9.2,.86],[-2.7,-9.2,.78],[2.7,-9.2,.78],[5.2,-9.2,.86]];
 for(const [x,z] of treeSites)circles.push([x,z,1.15]);
 for(const x of [-8,8])circles.push([x,79,1.0]);
 for(const side of [-1,1])for(let i=0;i<6;i++)circles.push([side*(10+i%2*3),8+i*7,1.8]);
