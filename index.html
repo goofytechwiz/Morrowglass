@@ -402,7 +402,7 @@ if(started&&ambienceEnabled&&audioContext&&worldTime>nextRavenCall){playRavenCal
 manorWindowLights.forEach((lamp,i)=>{const pulse=Math.max(0,Math.sin(worldTime*.63+i*2.17));lamp.intensity=started?(.65+pulse*1.05):.22});
 if(started&&!hauntingTriggered&&pz<12){hauntingTriggered=true;hauntingTime=worldTime;watcher.visible=true}
 if(watcher.visible&&worldTime-hauntingTime>4.2)watcher.visible=false;
-document.getElementById('room').textContent=pz>79?'THE OPEN GATES':pz>45?'THE FRONT LAWN':pz>5?'THE FORMAL GARDENS':pz>-4?'THE GRAND STAIRCASE':pz>-39?'THE GRAND FOYER':'THE MANOR';renderer.render(scene,camera)}
+document.getElementById('room').textContent=pz>153?'THE FOREST SHRINE':pz>127&&px< -9&&px> -25?'THE RANGER CABIN':pz>118&&px>10?'THE HOLLOW TREE':pz>105?'THE LIVING FOREST':pz>79?'THE OPEN GATES':pz>45?'THE FRONT LAWN':pz>5?'THE FORMAL GARDENS':pz>-4?'THE GRAND STAIRCASE':pz>-39?'THE GRAND FOYER':'THE MANOR';renderer.render(scene,camera)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25))});
 renderer.render(scene,camera);loading.remove();animate();
 }catch(e){console.error(e);document.getElementById('loading').textContent='THE MANOR COULD NOT START: '+(e.message||e)}
