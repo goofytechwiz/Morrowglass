@@ -139,6 +139,26 @@ for(const side of [-1,1]){const x=side*13;box(x,1.6,17,1.3,3.2,1.3,stoneLight);s
 for(const side of [-1,1])for(let i=0;i<6;i++){const x=side*(10+i%2*3),z=8+i*7;cyl(x,.25,z,1.8,1.8,.45,stoneDark,12);for(let j=0;j<5;j++)sphere(x+(Math.random()-.5)*2,.8+Math.random()*.5,z+(Math.random()-.5)*2,.35,j%2?leaf:leaf2);box(side*8,2.2,z, .16,4.4,.16,iron);sphere(side*8,4.5,z,.3,gold)}
 // Trees with substantial trunks and fixed collision footprints.
 const treeSites=[];for(let i=0;i<30;i++){const side=i%2?1:-1,x=side*(19+(i%5)*4.1),z=70-i*4.5;treeSites.push([x,z]);cyl(x,4.2,z,.62,.9,8.4,mat(0x49392b),9);for(let j=0;j<5;j++){const a=j*2.4,rr=1.3+(j%3)*.8;sphere(x+Math.cos(a)*rr,8.2+(j%3)*1.1,z+Math.sin(a)*rr,2.5+(j%2)*.5,j%2?leaf:leaf2)}}
+// Wind-touched branches: fixed to the trees, with a slow independent sway.
+const swayingBranches=[];
+for(let i=0;i<12;i++){
+ const site=treeSites[i*2],branch=new THREE.Group();branch.position.set(site[0],6.7,site[1]);scene.add(branch);
+ const limb=new THREE.Mesh(new THREE.CylinderGeometry(.09,.17,4.2,6),mat(0x49392b));limb.position.set(.7,.25,0);limb.rotation.z=-.48;branch.add(limb);
+ for(let j=0;j<3;j++){const twig=new THREE.Mesh(new THREE.CylinderGeometry(.035,.075,2.3,5),mat(0x49392b));twig.position.set(1.35+j*.32,1.35+j*.42,(j-1)*.5);twig.rotation.z=-.85;branch.add(twig);const crown=new THREE.Mesh(new THREE.SphereGeometry(.9,8,7),j%2?leaf:leaf2);crown.position.set(2+j*.35,2.25+j*.35,(j-1)*.6);branch.add(crown)}
+ swayingBranches.push({branch,phase:i*.73});
+}
+// A small murder of ravens circles above the outer gardens.
+const ravens=[];
+const ravenMat=mat(0x111714,.92),wingMat=mat(0x202724,.9);
+for(let i=0;i<4;i++){
+ const bird=new THREE.Group(),body=new THREE.Mesh(new THREE.SphereGeometry(.34,9,7),ravenMat);body.scale.set(1.35,.72,.72);bird.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.19,8,7),ravenMat);head.position.set(.35,.12,-.02);bird.add(head);
+ const beak=new THREE.Mesh(new THREE.ConeGeometry(.075,.28,5),mat(0x655a45));beak.rotation.z=-Math.PI/2;beak.position.set(.58,.08,-.02);bird.add(beak);
+ const wings=[];
+ for(const side of [-1,1]){const wing=new THREE.Mesh(new THREE.BoxGeometry(.18,.08,1.35),wingMat);wing.position.set(-.08,.02,side*.68);wing.rotation.x=side*.12;bird.add(wing);wings.push({mesh:wing,side})}
+ scene.add(bird);ravens.push({bird,wings,phase:i*1.55,radius:12+i*3,height:19+i*1.6});
+}
+
 // The Mourning Chapel: a second destination beyond the formal garden.
 box(24,.02,31,20,.12,3,pathMat,-.08);
 box(35,3.6,31,9,7.2,10,stone);box(35,7.25,31,9.6,.55,10.6,stoneLight);
@@ -212,6 +232,7 @@ let ambienceEnabled=!!prefs.ambienceEnabled,effectsEnabled=prefs.effectsEnabled!
 function savePrefs(){try{localStorage.setItem('morrowglass-settings',JSON.stringify({lookSensitivity:Math.round(lookSensitivity*1000),invertLook,runSpeed,walkSpeed,reducedMotion,brightness:Math.round(renderer.toneMappingExposure*10),fogDensity:prefs.fogDensity??3,ambienceEnabled,effectsEnabled,masterVolume:Math.round(masterVolume*100),ambienceVolume:Math.round(ambienceVolume*100),effectsVolume:Math.round(effectsVolume*100),fov:camera.fov,quality:prefs.quality??'balanced',highContrast:!!prefs.highContrast,hudSize:prefs.hudSize??43,stickSize:prefs.stickSize??94}))}catch{}}
 function ensureAudio(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audioContext){audioContext=new AC();masterGain=audioContext.createGain();masterGain.gain.value=masterVolume;masterGain.connect(audioContext.destination);ambienceGain=audioContext.createGain();ambienceGain.gain.value=0;const filter=audioContext.createBiquadFilter();filter.type='lowpass';filter.frequency.value=330;const high=audioContext.createBiquadFilter();high.type='highpass';high.frequency.value=75;const buffer=audioContext.createBuffer(1,audioContext.sampleRate*4,audioContext.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.65;noiseSource=audioContext.createBufferSource();noiseSource.buffer=buffer;noiseSource.loop=true;noiseSource.connect(high);high.connect(filter);filter.connect(ambienceGain);ambienceGain.connect(masterGain);noiseSource.start()}if(audioContext.state==='suspended')audioContext.resume();syncAudio()}
 function syncAudio(){if(!audioContext)return;masterGain.gain.setTargetAtTime(masterVolume,audioContext.currentTime,.08);ambienceGain.gain.setTargetAtTime(ambienceEnabled?ambienceVolume*.045:0,audioContext.currentTime,.8)}
+function playRavenCall(){if(!audioContext||!masterGain||!effectsEnabled||effectsVolume<=0)return;const now=audioContext.currentTime,filter=audioContext.createBiquadFilter(),gain=audioContext.createGain();filter.type='bandpass';filter.frequency.setValueAtTime(950,now);filter.Q.value=1.8;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,effectsVolume*.012),now+.035);gain.gain.exponentialRampToValueAtTime(.0001,now+.72);filter.connect(gain);gain.connect(masterGain);for(let i=0;i<2;i++){const osc=audioContext.createOscillator();osc.type='sawtooth';osc.frequency.setValueAtTime(620-i*95,now);osc.frequency.exponentialRampToValueAtTime(235-i*35,now+.34);osc.connect(filter);osc.start(now+i*.12);osc.stop(now+.74)}}
 function playUiSound(on){if(!effectsEnabled||effectsVolume<=0)return;ensureAudio();if(!audioContext)return;const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.setValueAtTime(on?660:440,audioContext.currentTime);osc.frequency.exponentialRampToValueAtTime(on?880:330,audioContext.currentTime+.11);gain.gain.setValueAtTime(0,audioContext.currentTime);gain.gain.linearRampToValueAtTime(effectsVolume*.045,audioContext.currentTime+.012);gain.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+.16);osc.connect(gain);gain.connect(masterGain);osc.start();osc.stop(audioContext.currentTime+.17)}
 function resetPlayer(){px=0;pz=96;yaw=0;pitch=0;joyX=joyY=0;lightOn=false;flashlight.intensity=0;document.getElementById('light').classList.remove('active')}
 let cinematic=null;
@@ -245,7 +266,7 @@ byId('masterVolume').value=Math.round(masterVolume*100);byId('masterVolume').add
 }if(which==='credits'){kicker.textContent='CREDITS';title.textContent='A world of shadows';content.innerHTML='<p class="copy">EXCAPE FROM THE NIGHTMARE FORGE<br><br>A Kaevoryn Studios experience.<br>Independent interactive horror world.<br><br>Chapter One · The Manor Grounds</p><div class="menu-divider"></div><p class="copy">“Run, dreamer, run… the nightmare knows your name.”</p>'}}
 document.getElementById('menuContinue').addEventListener('click',()=>begin(false));document.getElementById('menuNew').addEventListener('click',()=>begin(true));document.getElementById('menuChapters').addEventListener('click',()=>showMenuPage('chapters'));document.getElementById('menuSettings').addEventListener('click',()=>showMenuPage('settings'));document.getElementById('menuCredits').addEventListener('click',()=>showMenuPage('credits'));document.getElementById('subBack').addEventListener('click',()=>{menuSub.style.display='none';menuHome.style.display='block'});
 document.getElementById('pause').addEventListener('click',togglePause);document.getElementById('resume').addEventListener('click',togglePause);document.getElementById('restart').addEventListener('click',()=>{resetPlayer();paused=false;pausePanel.style.display='none'});document.getElementById('toMenu').addEventListener('click',returnToMenu);
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+let nextRavenCall=17+Math.random()*13;const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
 if(cinematic){cinematic.time+=dt;const t=cinematic.time;const points=[new THREE.Vector3(0,3.2,116),new THREE.Vector3(0,3.0,91),new THREE.Vector3(-1,2.8,62),new THREE.Vector3(0,3.0,35),new THREE.Vector3(0,2.5,13)];const segment=Math.min(3,Math.floor(t/2.25)),local=Math.min(1,(t-segment*2.25)/2.25);const eased=local*local*(3-2*local);camera.position.lerpVectors(points[segment],points[segment+1],eased);camera.lookAt(0,5,-8);
 const lines=[['THE ROAD ENDS HERE.','A house waits beyond the iron gates.'],['THE GARDENS HAVE GONE QUIET.','Even the wind seems afraid to cross the grounds.'],['SOMEWHERE, A BELL IS RINGING.','No one has lived here for years.'],['BUT SOMEONE KNOWS YOU HAVE ARRIVED.','Run, dreamer, run… the nightmare knows your name.']];
 const idx=Math.min(3,Math.floor(t/2.25));const phase=Math.floor((t%2.25)/1.125);const line=lines[idx][phase];if(cinematicText.textContent!==line){cinematicText.style.opacity='0';setTimeout(()=>{if(cinematic){cinematicText.textContent=line;cinematicText.style.opacity='1'}},180)}
@@ -254,6 +275,9 @@ if(t>=9){finishCinematic()}
 
 // Keep the manor subtly alive; these lights remain fixed to the building.
 const worldTime=clock.elapsedTime;
+swayingBranches.forEach(({branch,phase})=>{branch.rotation.z=Math.sin(worldTime*.48+phase)*.055+Math.sin(worldTime*.19+phase)*.025});
+ravens.forEach(({bird,wings,phase,radius,height})=>{const t=worldTime*.13+phase;bird.position.set(Math.cos(t)*radius, height+Math.sin(t*1.7)*1.4, 38+Math.sin(t)*radius*.72);bird.rotation.y=-t+Math.PI/2;wings.forEach(({mesh,side})=>{mesh.rotation.x=side*(.18+Math.sin(worldTime*5.2+phase)*.48)})});
+if(started&&ambienceEnabled&&audioContext&&worldTime>nextRavenCall){playRavenCall();nextRavenCall=worldTime+24+Math.random()*24}
 manorWindowLights.forEach((lamp,i)=>{const pulse=Math.max(0,Math.sin(worldTime*.63+i*2.17));lamp.intensity=started?(.65+pulse*1.05):.22});
 if(started&&!hauntingTriggered&&pz<12){hauntingTriggered=true;hauntingTime=worldTime;watcher.visible=true}
 if(watcher.visible&&worldTime-hauntingTime>4.2)watcher.visible=false;
