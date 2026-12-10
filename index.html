@@ -116,8 +116,15 @@ cyl(0,0,0,.55,.55,.18,gold,12);
 for(let i=0;i<6;i++){const a=i*Math.PI/3,x=Math.cos(a)*1.65,z=Math.sin(a)*1.65;box(x,-.55,z,.12,1.15,.12,gold);sphere(x,-1.15,z,.18,mat(0xffc77c));}
 const foyerGlow=new THREE.PointLight(0xffc47b,12,25);foyerGlow.position.set(0,8.2,-23);scene.add(foyerGlow);
 
-// Staircase: visible individual treads over a walkable rising approach.
-for(let i=0;i<12;i++){const z=-4.1-i*.73,y=.13+i*.205;box(0,y,z,10.8,.32,.95,i%2?stoneLight:stone);box(0,y+.16,z-.39,11,.07,.12,stoneLight)}
+// Exterior staircase rises to the portico; a matching inner stair descends into the foyer.
+for(let i=0;i<12;i++){
+ const z=-4.1-i*.73,top=THREE.MathUtils.clamp((-3.8-z)/9.6*2.45,0,2.45);
+ box(0,top-.16,z,10.8,.32,.95,i%2?stoneLight:stone);
+}
+for(let i=0;i<12;i++){
+ const z=-14.05-i*.65,top=THREE.MathUtils.clamp((z+21.4)/8*2.45,0,2.45);
+ box(0,top-.16,z,7.2,.32,.82,i%2?stoneLight:stone);
+}
 box(0,2.55,-13.2,12,.35,3.1,stoneLight);
 // Roof details, chimneys, aged lanterns.
 for(const x of [-11,11]){box(x,22,-29,1.8,5,2,stoneDark);box(x,24.7,-29,2.3,.35,2.4,stoneLight)}
@@ -154,7 +161,7 @@ for(const [x,z] of treeSites)circles.push([x,z,1.15]);
 for(const x of [-8,8])circles.push([x,79,1.0]);
 for(const side of [-1,1])for(let i=0;i<6;i++)circles.push([side*(10+i%2*3),8+i*7,1.8]);
 function blocked(x,z){const r=.48;if(x< -105||x>105||z< -125||z>112)return true;for(const [x1,x2,z1,z2] of rects)if(x>x1-r&&x<x2+r&&z>z1-r&&z<z2+r)return true;for(const [cx,cz,cr] of circles)if(Math.hypot(x-cx,z-cz)<cr+r)return true;return false}
-function stairHeight(z){if(z< -13.4||z> -3.8)return 0;return THREE.MathUtils.clamp((-3.8-z)/9.6*2.45,0,2.45)}
+function stairHeight(z){if(z> -3.8||z< -21.4)return 0;if(z>=-13.4)return THREE.MathUtils.clamp((-3.8-z)/9.6*2.45,0,2.45);return THREE.MathUtils.clamp((z+21.4)/8*2.45,0,2.45)}
 // Player and controls.
 let px=0,pz=96,yaw=0,pitch=0,joyX=0,joyY=0,run=false,started=false,paused=false,drag=false,lastX=0,lastY=0,lightOn=false;
 camera.position.set(px,1.72,pz);camera.rotation.order='YXZ';
