@@ -56,8 +56,9 @@ const warm=new THREE.PointLight(0xffbd72,22,34);warm.position.set(0,7,-7);scene.
 function mat(color,rough=.88,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
 const stone=mat(0x77766c),stoneLight=mat(0xaaa28e),stoneDark=mat(0x4a4b43),roof=mat(0x303936),roofEdge=mat(0x202a28),wood=mat(0x30231b),woodLight=mat(0x60452d),iron=mat(0x252c29,.56,.72),rust=mat(0x594435,.7,.65),glass=new THREE.MeshStandardMaterial({color:0x526d72,roughness:.24,metalness:.22,transparent:true,opacity:.48}),grass=mat(0x344332),pathMat=mat(0x777467),gold=mat(0xa58a55,.42,.68),leaf=mat(0x293a2b),leaf2=mat(0x3e4a35),water=new THREE.MeshStandardMaterial({color:0x405c5b,roughness:.16,metalness:.32,transparent:true,opacity:.83});
 const boxGeo=new THREE.BoxGeometry(1,1,1);
-function box(x,y,z,w,h,d,m,rot=0){const o=new THREE.Mesh(boxGeo,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.y=rot;scene.add(o);return o}
-function cyl(x,y,z,r1,r2,h,m,n=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),m);o.position.set(x,y,z);scene.add(o);return o}
+const generatedRects=[],generatedCircles=[];
+function box(x,y,z,w,h,d,m,rot=0){const o=new THREE.Mesh(boxGeo,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.y=rot;scene.add(o);if(y-h/2<1.85&&y+h/2>.15&&w>.42&&d>.42){const c=Math.abs(Math.cos(rot)),q=Math.abs(Math.sin(rot)),ex=(c*w+q*d)/2,ez=(q*w+c*d)/2;generatedRects.push([x-ex,x+ex,z-ez,z+ez])}return o}
+function cyl(x,y,z,r1,r2,h,m,n=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),m);o.position.set(x,y,z);scene.add(o);const r=Math.max(r1,r2);if(y-h/2<1.85&&y+h/2>.15&&r>.32)generatedCircles.push([x,z,r]);return o}
 function sphere(x,y,z,r,m){const o=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),m);o.position.set(x,y,z);scene.add(o);return o}
 function roofSlab(x,y,z,w,h,d,rot=0){return box(x,y,z,w,h,d,roof,rot)}
 // Estate grounds: one continuous, fixed world surface.
@@ -339,7 +340,7 @@ const circles=[[16,124,2.25],...Array.from({length:34},(_,i)=>{const side=i%2?1:
 for(const [x,z] of treeSites)circles.push([x,z,1.15]);
 for(const x of [-8,8])circles.push([x,79,1.0]);
 for(const side of [-1,1])for(let i=0;i<6;i++)circles.push([side*(10+i%2*3),8+i*7,1.8]);
-function blocked(x,z){const r=.48;if(x< -105+r||x>105-r||z< -125+r||z>172-r)return true;for(const [x1,x2,z1,z2] of rects){const qx=THREE.MathUtils.clamp(x,x1,x2),qz=THREE.MathUtils.clamp(z,z1,z2);if((x-qx)*(x-qx)+(z-qz)*(z-qz)<r*r)return true}for(const [cx,cz,cr] of circles)if(Math.hypot(x-cx,z-cz)<cr+r)return true;return false}
+function blocked(x,z){const r=.48;if(x< -105+r||x>105-r||z< -125+r||z>172-r)return true;for(const [x1,x2,z1,z2] of rects.concat(generatedRects)){const qx=THREE.MathUtils.clamp(x,x1,x2),qz=THREE.MathUtils.clamp(z,z1,z2);if((x-qx)*(x-qx)+(z-qz)*(z-qz)<r*r)return true}for(const [cx,cz,cr] of circles.concat(generatedCircles))if(Math.hypot(x-cx,z-cz)<cr+r)return true;return false}
 function stairHeight(z){if(z> -3.8||z< -21.4)return 0;if(z>=-13.4)return THREE.MathUtils.clamp((-3.8-z)/9.6*2.45,0,2.45);return THREE.MathUtils.clamp((z+21.4)/8*2.45,0,2.45)}
 // Player and controls.
 let px=0,pz=96,yaw=0,pitch=0,joyX=0,joyY=0,run=false,started=false,paused=false,drag=false,lastX=0,lastY=0,lightOn=false;
