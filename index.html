@@ -57,8 +57,8 @@ function mat(color,rough=.88,metal=0){return new THREE.MeshStandardMaterial({col
 const stone=mat(0x77766c),stoneLight=mat(0xaaa28e),stoneDark=mat(0x4a4b43),roof=mat(0x303936),roofEdge=mat(0x202a28),wood=mat(0x30231b),woodLight=mat(0x60452d),iron=mat(0x252c29,.56,.72),rust=mat(0x594435,.7,.65),glass=new THREE.MeshStandardMaterial({color:0x526d72,roughness:.24,metalness:.22,transparent:true,opacity:.48}),grass=mat(0x344332),pathMat=mat(0x777467),gold=mat(0xa58a55,.42,.68),leaf=mat(0x293a2b),leaf2=mat(0x3e4a35),water=new THREE.MeshStandardMaterial({color:0x405c5b,roughness:.16,metalness:.32,transparent:true,opacity:.83});
 const boxGeo=new THREE.BoxGeometry(1,1,1);
 const generatedRects=[],generatedCircles=[];
-function box(x,y,z,w,h,d,m,rot=0){const o=new THREE.Mesh(boxGeo,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.y=rot;scene.add(o);if(y-h/2<1.85&&y+h/2>.15&&w>.42&&d>.42){const c=Math.abs(Math.cos(rot)),q=Math.abs(Math.sin(rot)),ex=(c*w+q*d)/2,ez=(q*w+c*d)/2;generatedRects.push([x-ex,x+ex,z-ez,z+ez])}return o}
-function cyl(x,y,z,r1,r2,h,m,n=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),m);o.position.set(x,y,z);scene.add(o);const r=Math.max(r1,r2);if(y-h/2<1.85&&y+h/2>.15&&r>.32)generatedCircles.push([x,z,r]);return o}
+function box(x,y,z,w,h,d,m,rot=0){const o=new THREE.Mesh(boxGeo,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.y=rot;scene.add(o);if(h>1.05&&y-h/2<1.85&&y+h/2>.15&&w>.42&&d>.42){const c=Math.abs(Math.cos(rot)),q=Math.abs(Math.sin(rot)),ex=(c*w+q*d)/2,ez=(q*w+c*d)/2;generatedRects.push([x-ex,x+ex,z-ez,z+ez])}return o}
+function cyl(x,y,z,r1,r2,h,m,n=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),m);o.position.set(x,y,z);scene.add(o);const r=Math.max(r1,r2);if(h>1.05&&y-h/2<1.85&&y+h/2>.15&&r>.32)generatedCircles.push([x,z,r]);return o}
 function sphere(x,y,z,r,m){const o=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),m);o.position.set(x,y,z);scene.add(o);return o}
 function roofSlab(x,y,z,w,h,d,rot=0){return box(x,y,z,w,h,d,roof,rot)}
 // Estate grounds: one continuous, fixed world surface.
